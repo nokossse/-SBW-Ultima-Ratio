@@ -10,7 +10,7 @@ public class MicaRenderer extends BasicProjectileRenderer<MicaEntity> {
             new ResourceLocation("ultimaratio", "textures/bedrock/projectile/mica.png");
 
     public MicaRenderer(EntityRendererProvider.Context context) {
-        super(context);
+        super(context, 1f);
     }
 
     @Override
