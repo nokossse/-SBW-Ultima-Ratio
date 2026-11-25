@@ -10,7 +10,7 @@ public class HadesMissileRenderer extends BasicProjectileRenderer<HadesMissileEn
             new ResourceLocation("ultimaratio", "textures/bedrock/projectile/hades_missile.png");
 
     public HadesMissileRenderer(EntityRendererProvider.Context context) {
-        super(context);
+        super(context, 1f);
         HadesMissileEntity.ensureClientAssets();
     }
 

@@ -68,9 +68,9 @@ public class ThundartHud {
             g.fill(0, 0, (int) Math.floor(x) + 1, h, 0xFF000000);
             g.fill((int) Math.ceil(x + frameW) - 1, 0, w, h, 0xFF000000);
             RenderSystem.enableBlend();
-            RenderHelper.preciseBlit(g, FRAME, x, 0, 10f, 0f, 0f, frameW, h, frameW, h);
+            RenderHelper.INSTANCE.blit(g.pose(), FRAME, x, 0f, frameW, h, 0f, 0f, frameW, h, -1, 10f);
         } else {
-            RenderHelper.preciseBlit(g, FRAME, 0, 0, 10f, (frameW - w) / 2f, 0f, w, h, frameW, h);
+            RenderHelper.INSTANCE.blit(g.pose(), FRAME, 0f, 0f, w, h, (frameW - w) / 2f, 0f, frameW, h, -1, 10f);
         }
 
         Vec3 shootVec = vehicle.getShootVec(player, partialTick);

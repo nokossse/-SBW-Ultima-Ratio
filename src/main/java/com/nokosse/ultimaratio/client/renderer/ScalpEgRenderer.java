@@ -10,7 +10,7 @@ public class ScalpEgRenderer extends BasicProjectileRenderer<ScalpEgEntity> {
             new ResourceLocation("ultimaratio", "textures/bedrock/projectile/scalp_eg.png");
 
     public ScalpEgRenderer(EntityRendererProvider.Context context) {
-        super(context);
+        super(context, 1f);
     }
 
     @Override

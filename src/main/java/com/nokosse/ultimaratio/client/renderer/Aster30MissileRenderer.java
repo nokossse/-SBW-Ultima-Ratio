@@ -17,7 +17,7 @@ public class Aster30MissileRenderer extends BasicProjectileRenderer<Aster30Missi
     private Entity dummyKh39;
 
     public Aster30MissileRenderer(EntityRendererProvider.Context context) {
-        super(context);
+        super(context, 1f);
     }
 
     /** The silo dummy is a never-spawned entity: draw the Mi-28's KH-39 there, as SBW does for its own dummies. */

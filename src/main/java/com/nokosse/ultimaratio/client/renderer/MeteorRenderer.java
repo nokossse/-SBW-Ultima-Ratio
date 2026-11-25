@@ -10,7 +10,7 @@ public class MeteorRenderer extends BasicProjectileRenderer<MeteorEntity> {
             new ResourceLocation("ultimaratio", "textures/bedrock/projectile/meteor.png");
 
     public MeteorRenderer(EntityRendererProvider.Context context) {
-        super(context);
+        super(context, 1f);
     }
 
     @Override

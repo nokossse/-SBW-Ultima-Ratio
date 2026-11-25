@@ -10,7 +10,7 @@ public class ThundartRocketRenderer extends BasicProjectileRenderer<ThundartRock
             new ResourceLocation("ultimaratio", "textures/bedrock/projectile/thundart_rocket.png");
 
     public ThundartRocketRenderer(EntityRendererProvider.Context context) {
-        super(context);
+        super(context, 1f);
     }
 
     @Override
