@@ -14,10 +14,19 @@
     "SeekToolBuilderMixin",
     "IglaMissileMixin",
     "Agm65Mixin",
+    "OwnDroneHitMixin",
+    "RemoteFireMixin",
     "SbwPilotMessagesMixin",
     "SbwStopRidingMixin",
     "VehicleEntityMixin",
-    "RadarScannerMixin"
+    "RadarScannerMixin",
+    "VssServerViewMixin",
+    "DistantPlayersViewMixin",
+    "VehicleMenuStillValidMixin",
+    "EntityPassengersAccessor",
+    "HoldPassengersPacketMixin",
+    "CarriedVehicleMixin",
+    "DroppedVehicleSupportMixin"
   ],
   "client": [
     "ClientLevelMixin",
@@ -30,7 +39,11 @@
     "BetterFpsDistMixin",
     "EngineSoundMixin",
     "TacticalMapScreenMixin",
-    "ContainerBlockItemRendererMixin"
+    "ContainerBlockItemRendererMixin",
+    "VssClientViewMixin",
+    "HoldRotorsMixin",
+    "SkinScreenPagingMixin",
+    "SkinDefaultNameMixin"
   ],
   "injectors": {
     "defaultRequire": 1

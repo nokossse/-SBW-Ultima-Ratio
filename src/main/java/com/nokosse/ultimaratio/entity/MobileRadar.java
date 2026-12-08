@@ -18,7 +18,6 @@ import java.util.Comparator;
  * deploys it and energy lasts, at twice the FuMO-25's energy cost.
  */
 final class MobileRadar {
-    private static final int CYCLE_TICKS = 100;
     private static final double SWEEP_ANGLE = 150.0;
 
     private static final int OPERATOR_SEAT = 1;
@@ -26,10 +25,22 @@ final class MobileRadar {
             TicketType.create("ultimaratio_radar", Comparator.comparingLong(ChunkPos::toLong), 60);
 
     private final ForgeConfigSpec.DoubleValue range;
+    private final int cycleTicks;
+    private final int energyCost;
+    private final RealisticRadar kind;
     private boolean active;
 
+    /** Truck radar: one turn every 5 s, twice the FuMO-25's cost, sees everything. */
     MobileRadar(ForgeConfigSpec.DoubleValue range) {
+        this(range, 100, FuMO25BlockEntity.DEFAULT_ENERGY_COST * 2, null);
+    }
+
+    /** A radar with a block's figures (Gf300Block: turn time, energy per tick, realisticRadar kind). */
+    MobileRadar(ForgeConfigSpec.DoubleValue range, int cycleTicks, int energyCost, RealisticRadar kind) {
         this.range = range;
+        this.cycleTicks = cycleTicks;
+        this.energyCost = energyCost;
+        this.kind = kind;
     }
 
     boolean isActive() {
@@ -55,7 +66,7 @@ final class MobileRadar {
     }
 
     private boolean drain(VehicleEntity vehicle) {
-        int cost = FuMO25BlockEntity.DEFAULT_ENERGY_COST * 2;
+        int cost = this.energyCost;
         active = vehicle.getEnergy() >= (active ? cost : FuMO25BlockEntity.DEFAULT_MIN_ENERGY);
         if (active) vehicle.consumeEnergy(cost);
         return active;
@@ -63,17 +74,30 @@ final class MobileRadar {
 
     private void scan(VehicleEntity vehicle, ServerLevel level, Player player) {
         double range = this.range.get();
-        Vec3 center = vehicle.position().add(0, 3.5, 0);
-        double yRot = (vehicle.tickCount % CYCLE_TICKS) * (360.0 / CYCLE_TICKS);
-        String sourceId = "vehicle_" + vehicle.getId();
+        double yRot = (vehicle.tickCount % cycleTicks) * (360.0 / cycleTicks);
+        scan(level, player, vehicle.position().add(0, 3.5, 0), range, Math.min(128.0, range), yRot, "vehicle_" + vehicle.getId(), kind);
+    }
 
+    /** One sweep step of SBW's radar scan (150 degree sector) for {@code player}, vehicles then living things. */
+    static void scan(ServerLevel level, Player player, Vec3 center, double range, double livingRange, double yRot,
+                     String sourceId) {
+        scan(level, player, center, range, livingRange, yRot, sourceId, null);
+    }
+
+    /** {@code kind} null: no realisticRadar filter (truck radars). */
+    static void scan(ServerLevel level, Player player, Vec3 center, double range, double livingRange, double yRot,
+                     String sourceId, RealisticRadar kind) {
         var vehicles = new RadarScanner.RadarConfig(player, center, range, SWEEP_ANGLE, yRot, 0.0,
                 RadarScanner.SearchType.VEHICLES, null, null, true, true, sourceId, true);
         RadarScanner.INSTANCE.sendRadarConfig(vehicles, level);
-        RadarScanner.INSTANCE.scan(level, vehicles).sendToClients(player, level, vehicles.getShareWithTeammates());
+        filter(kind, level, RadarScanner.INSTANCE.scan(level, vehicles)).sendToClients(player, level, vehicles.getShareWithTeammates());
 
-        var living = new RadarScanner.RadarConfig(player, center, Math.min(128.0, range), SWEEP_ANGLE, yRot, 0.0,
+        var living = new RadarScanner.RadarConfig(player, center, livingRange, SWEEP_ANGLE, yRot, 0.0,
                 RadarScanner.SearchType.LIVING, null, null, true, true, sourceId, true);
-        RadarScanner.INSTANCE.scan(level, living).sendToClients(player, level, living.getShareWithTeammates());
+        filter(kind, level, RadarScanner.INSTANCE.scan(level, living)).sendToClients(player, level, living.getShareWithTeammates());
+    }
+
+    private static RadarScanner.ScanResult filter(RealisticRadar kind, ServerLevel level, RadarScanner.ScanResult r) {
+        return kind == null ? r : kind.filter(level, r);
     }
 }

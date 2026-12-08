@@ -6,6 +6,7 @@ import com.atsuishio.superbwarfare.init.ModTags;
 import com.atsuishio.superbwarfare.tools.RangeTool;
 import com.atsuishio.superbwarfare.tools.SeekTool;
 import com.atsuishio.superbwarfare.tools.VectorTool;
+import com.atsuishio.superbwarfare.world.saveddata.RemoteBindingData;
 import net.minecraft.ChatFormatting;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.nbt.CompoundTag;
@@ -84,7 +85,7 @@ public class ServalLadEntity extends ServalEntity {
     }
 
     /**
-     * Like the CIWS: shift + right click toggles the automatic turret. The first user becomes the owner; the owner and
+     * Like the CIWS: shift + right click toggles the automatic turret. The first driver (else the first user) becomes the owner; the owner and
      * their team may switch it.
      */
     @Override
@@ -118,6 +119,9 @@ public class ServalLadEntity extends ServalEntity {
     @Override
     public void baseTick() {
         super.baseTick();
+        if (!this.level().isClientSide) {
+            this.owner = OwnerTeam.firstDriver(this.owner, this);
+        }
         this.tickAutoTurret();
     }
 
@@ -188,21 +192,19 @@ public class ServalLadEntity extends ServalEntity {
                 ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this)).getType() != HitResult.Type.BLOCK;
     }
 
-    // SBW 0.8.10 removed DroneEntity: matched by id + reflection so UR still loads on both 0.8.9.x and 0.8.10
     private static final ResourceLocation SBW_DRONE = new ResourceLocation("superbwarfare", "drone");
 
+    /** The player whose monitor is bound to this drone (server side only). */
     @Nullable
-    private static Entity droneController(Entity drone) {
-        try {
-            return drone.getClass().getMethod("getController").invoke(drone) instanceof Entity c ? c : null;
-        } catch (ReflectiveOperationException ex) {
-            return null;
-        }
+    private Entity droneController(Entity drone) {
+        UUID operator = RemoteBindingData.get(this.level().getServer()).getOperator(drone.getUUID());
+        return operator == null ? null : this.level().getPlayerByUUID(operator);
     }
 
     private boolean isFriendly(@Nullable Player ownerPlayer, @Nullable Entity controller, Entity target) {
         if (ownerPlayer == null) {
-            return false;
+            // owner offline: their scoreboard team still tells friend from foe
+            return controller != null && OwnerTeam.canControl(this.level(), this.owner, controller);
         }
         return controller == ownerPlayer
                 || (controller != null && (SeekTool.IN_SAME_TEAM.test(ownerPlayer, controller) || controller.isAlliedTo(ownerPlayer)))
