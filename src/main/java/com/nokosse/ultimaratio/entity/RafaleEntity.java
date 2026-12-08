@@ -22,9 +22,9 @@ public class RafaleEntity extends VehicleEntity {
     /** Client-only turbine spin angle in degrees; spins faster the faster the jet flies. */
     public float reactorSpin;
     public float reactorSpinO;
-    public static final double DRY_MAX_KMH = 270;
+    public static final double DRY_MAX_KMH = 250;
     /** The violet cone starts to show here and reaches its first full size at DRY_MAX_KMH. */
-    public static final double FADE_IN_KMH = 200;
+    public static final double FADE_IN_KMH = 185;
 
     /** Client-only reheat stage 0..1 (0.2-0.55 partial from speed, 1 = full boost), smoothed from synced data. */
     public float afterburner;
