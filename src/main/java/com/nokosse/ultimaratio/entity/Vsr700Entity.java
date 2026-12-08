@@ -1,10 +1,10 @@
 package com.nokosse.ultimaratio.entity;
 
+import com.nokosse.ultimaratio.client.NacelleCam;
 import com.atsuishio.superbwarfare.data.gun.GunData;
 import com.atsuishio.superbwarfare.data.gun.GunProp;
 import com.atsuishio.superbwarfare.entity.vehicle.base.VehicleEntity;
 import com.atsuishio.superbwarfare.entity.vehicle.utils.VehicleVecUtils;
-import com.atsuishio.superbwarfare.event.ClientMouseHandler;
 import com.nokosse.ultimaratio.UltimaRatioConfig;
 import com.nokosse.ultimaratio.init.ModGameRules;
 import com.nokosse.ultimaratio.inventory.Vsr700Menu;
@@ -134,8 +134,8 @@ public class Vsr700Entity extends VehicleEntity {
         if (!level().isClientSide || entity != clientPilot || !isLaserSelected(entity)) {
             return super.getViewPos(entity, partialTicks);
         }
-        double yaw = Math.toRadians(-ClientMouseHandler.nacelleCameraYaw);
-        double pitch = Math.toRadians(ClientMouseHandler.nacelleCameraPitch);
+        double yaw = Math.toRadians(-NacelleCam.yaw);
+        double pitch = Math.toRadians(NacelleCam.pitch);
         Vec3 pivot = lensPivot();
         Vector4d p = VehicleVecUtils.transformPosition(getTransformFromString("Vehicle", partialTicks),
                 pivot.x - Math.sin(yaw) * Math.cos(pitch) * lensReach(),

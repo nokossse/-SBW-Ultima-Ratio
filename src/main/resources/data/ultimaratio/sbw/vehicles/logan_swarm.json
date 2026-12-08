@@ -1,4 +1,7 @@
 {
+  "Turrets": [
+    {"Id": "passenger", "YawBone": "move_cam_right_left", "PitchBone": "move_cap_up_down", "TurnSpeed": [20, 20], "PitchRange": [-30, 85], "MaxHealth": 100, "HasTurnSounds": false}
+  ],
   "MaxHealth": 180,
   "MaxEnergy": 10000000,
   "UpStep": 1.1,
@@ -156,6 +159,7 @@
   ],
   "Seats": [
     {
+      "ThirdPersonCameraPos": [ 0, 1.2, 4.5 ],
       "IsEnclosed": true,
       "Transform": "Vehicle",
       "Position": [
@@ -178,6 +182,8 @@
       }
     },
     {
+      "ThirdPersonCameraPos": [ 0, 1.2, 4.5 ],
+      "Turrets": ["passenger"],
       "IsEnclosed": true,
       "Transform": "Vehicle",
       "Position": [
@@ -203,7 +209,7 @@
       ],
       "HasThermalImaging": true,
       "CameraPos": {
-        "Transform": "WeaponStationBarrel",
+        "Transform": "Barrel:passenger",
         "Position": [
           0.0,
           0.0,
@@ -215,7 +221,7 @@
           0.0,
           0.15
         ],
-        "Direction": "WeaponStationBarrel"
+        "Direction": "Barrel:passenger"
       }
     }
   ],
@@ -268,11 +274,6 @@
   },
   "EngineSound": "superbwarfare:sodayo_pick_up_engine",
   "HornSound": "superbwarfare:car_horn",
-  "ThirdPersonCameraPos": [
-    0,
-    1.2,
-    4.5
-  ],
   "RotateOffsetHeight": 1.4,
   "VehicleIcon": "superbwarfare:textures/vehicle_icon/sodayo_pick_up_icon.png",
   "ContainerIcon": "superbwarfare:textures/gui/vehicle/type/land.png",
@@ -322,14 +323,6 @@
   ],
   "TerrainCompatRotateRate": 1.5,
   "InertiaRotateRate": 0.6,
-  "PassengerWeaponStationTurnSpeed": [
-    20,
-    20
-  ],
-  "PassengerWeaponStationPitchRange": [
-    -30,
-    85
-  ],
   "Weapons": {
     "SwarmDrone": {
       "Icon": "superbwarfare:textures/overlay/vehicle/weapon/icons/swarm_drone.png",
@@ -410,15 +403,5 @@
       },
       "SoundRadius": 4
     }
-  },
-  "PassengerWeaponStationPos": [
-    -0.5744,
-    1.8753,
-    0.2813
-  ],
-  "PassengerWeaponStationBarrelPos": [
-    0.0,
-    0.1242,
-    0.0
-  ]
+  }
 }

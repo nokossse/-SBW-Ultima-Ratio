@@ -16,11 +16,6 @@ public class VbmrRenderer extends GeoVehicleRenderer<VbmrEntity> {
     }
 
     @Override
-    public boolean hideForTurretControllerWhileZooming() {
-        return true;
-    }
-
-    @Override
     public void transformCustomModelPart(
             VbmrEntity entity,
             VehicleModelInstance instance,
@@ -29,6 +24,7 @@ public class VbmrRenderer extends GeoVehicleRenderer<VbmrEntity> {
             float partialTicks
     ) {
         super.transformCustomModelPart(entity, instance, poseStack, entityYaw, partialTicks);
+        TruckRenderer.hideWhileAiming(entity, instance);
         float steer = Mth.lerp(partialTicks, entity.getRudderRotO(), entity.getRudderRot());
         BoneState volant = instance.getBone("volant");
         if (volant != null && volant.rotation != null) {

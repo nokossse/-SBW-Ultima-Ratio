@@ -198,10 +198,21 @@ public class MambaEntity extends SpArtilleryEntity {
         return super.interact(player, hand);
     }
 
+    /** The launch operator's seat: the one that holds the missiles. */
+    public int operatorSeat() {
+        var seats = this.computed().seats();
+        for (int i = 0; i < seats.size(); i++) {
+            if (seats.get(i).weapons().contains("Main")) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
     private void tickAutoFire() {
         if (!this.hasAutoMode() || !this.isAuto() || !this.isDeployed() || this.isWreck()
                 || this.tickCount % AUTO_SEARCH_INTERVAL != 0
-                || this.getNthEntity(this.getTurretControllerIndex()) != null
+                || this.getNthEntity(this.operatorSeat()) != null
                 || this.tickCount - this.lastAutoShotTick < AUTO_COOLDOWN_TICKS
                 || this.getAmmoCount("Main") <= 0) {
             return;
@@ -327,7 +338,7 @@ public class MambaEntity extends SpArtilleryEntity {
             return;
         }
 
-        Entity gunner = this.getNthEntity(this.getTurretControllerIndex());
+        Entity gunner = this.getNthEntity(this.operatorSeat());
         int phase = this.getPhase();
         this.setLockTurret(true);
 
@@ -404,8 +415,6 @@ public class MambaEntity extends SpArtilleryEntity {
     private void finishPackUp() {
         this.setPhase(PHASE_IDLE);
         this.setPhaseTicks(0);
-        this.setTurretXRot(0.0F);
-        this.setTurretYRot(0.0F);
         this.setLockTurret(true);
     }
 
@@ -471,15 +480,5 @@ public class MambaEntity extends SpArtilleryEntity {
     @Override
     public boolean canBind() {
         return false;
-    }
-
-    @Override
-    public float getTurretTurnXSpeed() {
-        return 0.0F;
-    }
-
-    @Override
-    public float getTurretTurnYSpeed() {
-        return 0.0F;
     }
 }

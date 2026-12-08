@@ -32,7 +32,7 @@ public class VbmrDecoyMessage {
             if (!(player.getVehicle() instanceof VbmrEntity vbmr)) {
                 return;
             }
-            if (vbmr.getSeatIndex(player) != vbmr.getTurretControllerIndex()) {
+            if (vbmr.getSeatIndex(player) != vbmr.turretControllerSeat("main")) {
                 return;
             }
             vbmr.setDecoyInputDown(true);

@@ -1,5 +1,6 @@
 package com.nokosse.ultimaratio.entity;
 
+import com.atsuishio.superbwarfare.entity.vehicle.turret.VehicleTurretRuntime;
 import com.atsuishio.superbwarfare.client.animation.AnimationPlayType;
 import com.atsuishio.superbwarfare.client.animation.entity.VehicleAnimationContext;
 import com.atsuishio.superbwarfare.client.animation.entity.VehicleAnimationInstance;
@@ -157,15 +158,15 @@ public class VbmrMepacEntity extends SpArtilleryEntity {
         this.captureMachineGunPose();
         super.baseTick();
         boolean tryMove = this.forwardInputDown() || this.backInputDown();
-        Entity gunner = this.getNthEntity(this.getTurretControllerIndex());
+        Entity gunner = this.getNthEntity(this.turretControllerSeat("main"));
         if (gunner == null) {
             this.trapOpenTicks = 0;
             if (this.getDeltaMovement().horizontalDistanceSqr() > 0.007 || tryMove) {
-                this.setTurretXRot(Mth.approach(this.getTurretXRot(), 0.0F, 2.5F));
-                this.setTurretYRot(Mth.approach(this.getTurretYRot(), 0.0F, 2.5F));
+                this.setTurretPitch(0, Mth.approach(this.getTurretPitch(0), 0.0F, 2.5F));
+                this.setTurretYaw(0, Mth.approach(this.getTurretYaw(0), 0.0F, 2.5F));
                 this.setOut(false);
                 this.setLockTurret(true);
-                if (Mth.abs(this.getTurretXRot()) < 0.5F && Mth.abs(this.getTurretYRot()) < 0.5F) {
+                if (Mth.abs(this.getTurretPitch(0)) < 0.5F && Mth.abs(this.getTurretYaw(0)) < 0.5F) {
                     this.setClose(true);
                 }
             } else if (!this.getLockTurret()) {
@@ -173,6 +174,7 @@ public class VbmrMepacEntity extends SpArtilleryEntity {
             }
             this.setOpened(false);
         } else {
+            this.setOpened(true); // the view is stuck to the barrel, so manning the mortar deploys it
             if (this.getClose()) {
                 this.setClose(false);
                 this.trapOpenTicks = TRAP_OPEN_TICKS;
@@ -187,17 +189,14 @@ public class VbmrMepacEntity extends SpArtilleryEntity {
                 }
             }
         }
-        if (gunner != null && VectorTool.calculateAngle(gunner.getLookAngle(), this.getShootVec("Main", 1.0F)) > 25.0) {
-            this.setOpened(true);
-        }
         if (this.level().isClientSide) {
             this.tickCoverAnimation();
             this.tickFireAnimation();
         }
         if (!this.getLockTurret()) {
             this.setPower(0.0F);
-            if (this.getTurretXRot() > -AIM_MIN_PITCH) {
-                this.setTurretXRot(-AIM_MIN_PITCH);
+            if (this.getTurretPitch(0) > -AIM_MIN_PITCH) {
+                this.setTurretPitch(0, -AIM_MIN_PITCH);
             }
         }
     }
@@ -207,7 +206,7 @@ public class VbmrMepacEntity extends SpArtilleryEntity {
         if (gunner == null) {
             return;
         }
-        Vec3 defaultVec = this.getDefaultBarrelDirection(MACHINE_GUN_SEAT, 1.0F);
+        Vec3 defaultVec = this.getViewVector(1.0F); // the hull's forward
         Vec3 targetVec = this.getShootVec(MACHINE_GUN_SEAT, 1.0F);
         if (defaultVec == null || targetVec == null) {
             return;
@@ -341,7 +340,7 @@ public class VbmrMepacEntity extends SpArtilleryEntity {
 
     @Override
     public boolean canShoot(@Nullable LivingEntity living) {
-        if (living != null && living == this.getNthEntity(this.getTurretControllerIndex()) && this.mortarBlockedByMovement()) {
+        if (living != null && living == this.getNthEntity(this.turretControllerSeat("main")) && this.mortarBlockedByMovement()) {
             this.warnNotStopped(living);
             return false;
         }
@@ -354,12 +353,12 @@ public class VbmrMepacEntity extends SpArtilleryEntity {
     }
 
     @Override
-    public float getTurretTurnXSpeed() {
-        return this.getLockTurret() ? 0.0F : super.getTurretTurnXSpeed();
+    public float turretYawSpeedFor(VehicleTurretRuntime turret) {
+        return this.getLockTurret() ? 0.0F : super.turretYawSpeedFor(turret);
     }
 
     @Override
-    public float getTurretTurnYSpeed() {
-        return this.getLockTurret() ? 0.0F : super.getTurretTurnYSpeed();
+    public float turretPitchSpeedFor(VehicleTurretRuntime turret) {
+        return this.getLockTurret() ? 0.0F : super.turretPitchSpeedFor(turret);
     }
 }

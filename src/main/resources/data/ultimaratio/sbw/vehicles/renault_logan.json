@@ -132,6 +132,7 @@
   ],
   "Seats": [
     {
+      "ThirdPersonCameraPos": [ 0, 1.2, 4.5 ],
       "IsEnclosed": true,
       "Transform": "Vehicle",
       "Position": [
@@ -154,6 +155,7 @@
       }
     },
     {
+      "ThirdPersonCameraPos": [ 0, 1.2, 4.5 ],
       "IsEnclosed": true,
       "Transform": "Vehicle",
       "Position": [
@@ -176,6 +178,7 @@
       }
     },
     {
+      "ThirdPersonCameraPos": [ 0, 1.2, 4.5 ],
       "IsEnclosed": true,
       "Transform": "Vehicle",
       "Position": [
@@ -198,6 +201,7 @@
       }
     },
     {
+      "ThirdPersonCameraPos": [ 0, 1.2, 4.5 ],
       "IsEnclosed": true,
       "Transform": "Vehicle",
       "Position": [
@@ -220,6 +224,7 @@
       }
     },
     {
+      "ThirdPersonCameraPos": [ 0, 1.2, 4.5 ],
       "IsEnclosed": true,
       "Transform": "Vehicle",
       "Position": [
@@ -291,11 +296,6 @@
   },
   "EngineSound": "superbwarfare:sodayo_pick_up_engine",
   "HornSound": "superbwarfare:car_horn",
-  "ThirdPersonCameraPos": [
-    0,
-    1.2,
-    4.5
-  ],
   "RotateOffsetHeight": 1.4,
   "VehicleIcon": "superbwarfare:textures/vehicle_icon/sodayo_pick_up_icon.png",
   "ContainerIcon": "superbwarfare:textures/gui/vehicle/type/civilian.png",

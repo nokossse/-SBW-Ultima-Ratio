@@ -1,35 +1,40 @@
 {
   "MaxHealth": 5,
-  "MaxEnergy": 300000,
+  "MaxEnergy": 30000,
   "Mass": 0.0001,
   "VehicleContainerType": "Empty",
   "SendHitParticles": false,
   "EngineSound": "superbwarfare:drone_engine",
-  "Type": "Helicopter",
+  "Type": "RC",
   "HasLowHealthWarning": false,
   "SelfHurtPercent": 0,
-  "EngineType": "Helicopter",
+  "EngineType": "Drone",
   "EngineInfo": {
-    "EnergyCostRate": 8,
-    "Increment": 2.0,
-    "Decrement": 1.25,
-    "PitchSpeed": 0.65,
-    "YawSpeed": 0.8,
-    "RollSpeed": 0.5,
-    "LiftSpeed": 1.0,
-    "Speed": 0.8,
-    "ClampPitch": 55,
-    "ClampRoll": 55,
+    "EnergyCostRate": 1,
+    "Increment": 1,
+    "Decrement": 1,
+    "PitchSpeed": 1,
+    "YawSpeed": 1,
+    "RollSpeed": 1,
+    "LiftSpeed": 1,
+    "Speed": 1,
+    "ClampPitch": 30,
+    "ClampRoll": 30,
     "EngineSoundVolume": 0.55
   },
   "AllowFreeCam": true,
-  "KeepChunkLoaded": false,
+  "KeepChunkLoaded": true,
   "CollisionLevel": {
     "Level": 0
   },
   "RotateOffsetHeight": 0.1,
   "Seats": [
     {
+      "ThirdPersonCameraPos": [
+        0,
+        0.4,
+        1.5
+      ],
       "HidePassenger": true,
       "IsEnclosed": false,
       "BanHand": true,
@@ -39,10 +44,12 @@
         0,
         0
       ],
+      "MinPitch": -90,
+      "MaxPitch": 10,
       "Sensitivity": [
-        0,
-        0,
-        0
+        0.8,
+        0.8,
+        0.8
       ],
       "CameraPos": {
         "Position": [
@@ -50,18 +57,39 @@
           0.08,
           0.12
         ],
-        "UseFixedCameraPos": true,
-        "UseAircraftCamera": true,
-        "AircraftCameraPos": [
-          0,
-          0.3,
-          -1.2
-        ]
-      }
+        "UseFixedCameraPos": true
+      },
+      "Turrets": [
+        "main"
+      ]
     }
   ],
   "DestroyInfo": {
     "NoWreck": true,
     "ExplodePassengers": false
-  }
+  },
+  "HudType": "@FPVDrone",
+  "HUDColor": "0xFFFFFF",
+  "Turrets": [
+    {
+      "Id": "main",
+      "MaxHealth": 50,
+      "YawBone": "turret",
+      "PitchBone": "barrel",
+      "TurnSpeed": [
+        10,
+        10
+      ],
+      "YawRange": [
+        0,
+        0
+      ],
+      "PitchRange": [
+        -90,
+        10
+      ],
+      "HasTurnSounds": false,
+      "Stabilized": false
+    }
+  ]
 }

@@ -1,25 +1,9 @@
 {
+  "Turrets": [
+    {"Id": "main", "YawBone": "turret", "PitchBone": "barrel", "TurnSpeed": [15, 15], "PitchRange": [-45, 11], "MaxHealth": 100}
+  ],
   "MaxHealth": 300,
   "MaxEnergy": 10000000,
-  "TurretPos": [
-    0,
-    0.863,
-    4.331
-  ],
-  "TurretTurnSpeed": [
-    15,
-    15
-  ],
-  "TurretPitchRange": [
-    -45,
-    11
-  ],
-  "BarrelPos": [
-    0,
-    -0.321,
-    0.014
-  ],
-  "TurretControllerIndex": 1,
   "OBB": [
     {
       "Size": [
@@ -149,6 +133,7 @@
   "MouseSensitivity": 0.35,
   "Seats": [
     {
+      "ThirdPersonCameraPos": [ 2.025, 3, 9 ],
       "IsEnclosed": true,
       "Transform": "Vehicle",
       "Position": [
@@ -193,6 +178,8 @@
       "HasThermalImaging": true
     },
     {
+      "ThirdPersonCameraPos": [ 2.025, 3, 9 ],
+      "Turrets": ["main"],
       "Transform": "Vehicle",
       "Position": [
         0,
@@ -217,7 +204,7 @@
           0.675,
           4.769
         ],
-        "ZoomDirection": "Barrel"
+        "ZoomDirection": "Barrel:main"
       },
       "MinPitch": -45,
       "MaxPitch": 11,
@@ -282,7 +269,7 @@
         }
       ],
       "ShootPos": {
-        "Transform": "Barrel",
+        "Transform": "Barrel:main",
         "Positions": [
           [
             0,
@@ -291,7 +278,7 @@
           ]
         ],
         "Directions": [
-          "Barrel"
+          "Barrel:main"
         ]
       }
     },
@@ -404,7 +391,7 @@
           ]
         ],
         "BoundUpWithAmmoAmount": true,
-        "ViewDirection": "Barrel"
+        "ViewDirection": "Barrel:main"
       },
       "EmptyReloadTime": 80,
       "RPM": 30
@@ -515,11 +502,6 @@
     "EngineSoundVolume": 2
   },
   "EngineSound": "superbwarfare:mi_28_engine",
-  "ThirdPersonCameraPos": [
-    2.025,
-    3,
-    9
-  ],
   "UpStep": 1.1,
   "RotateOffsetHeight": 1.35,
   "Mass": 6.5,

@@ -14,11 +14,6 @@ public class LeclercXlrRenderer extends GeoVehicleRenderer<VehicleEntity> {
     }
 
     @Override
-    public boolean hideForTurretControllerWhileZooming() {
-        return true;
-    }
-
-    @Override
     public void transformCustomModelPart(
             VehicleEntity entity,
             VehicleModelInstance instance,
@@ -27,6 +22,7 @@ public class LeclercXlrRenderer extends GeoVehicleRenderer<VehicleEntity> {
             float partialTicks
     ) {
         super.transformCustomModelPart(entity, instance, poseStack, entityYaw, partialTicks);
+        TruckRenderer.hideWhileAiming(entity, instance);
         this.hideBone(instance, "hitboxes");
         this.hideBone(instance, "colission_hitbox");
         this.hideBone(instance, "hull_hitbox");

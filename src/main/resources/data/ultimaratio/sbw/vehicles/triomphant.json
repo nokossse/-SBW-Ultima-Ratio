@@ -4,6 +4,7 @@
   "MaxEnergy": 1000000000,
   "Seats": [
     {
+      "ThirdPersonCameraPos": [ 0.0, 10.0, 45.0 ],
       "Transform": "Vehicle",
       "Position": [
         0.0,
@@ -36,6 +37,7 @@
       }
     },
     {
+      "ThirdPersonCameraPos": [ 0.0, 10.0, 45.0 ],
       "Transform": "Vehicle",
       "Position": [
         0.0,
@@ -281,11 +283,6 @@
     "EngineSoundVolume": 0.2
   },
   "EngineSound": "superbwarfare:speedboat_engine",
-  "ThirdPersonCameraPos": [
-    0.0,
-    10.0,
-    45.0
-  ],
   "RotateOffsetHeight": 3.1,
   "VehicleIcon": "superbwarfare:textures/vehicle_icon/speedboat_icon.png",
   "ContainerIcon": "superbwarfare:textures/gui/vehicle/type/water.png",

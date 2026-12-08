@@ -1,28 +1,13 @@
 {
+  "Turrets": [
+    {"Id": "main", "YawBone": "turret", "PitchBone": "barrel", "TurnSpeed": [10, 10], "PitchRange": [-50, 50], "MaxHealth": 100}
+  ],
   "MaxHealth": 220,
   "MaxEnergy": 5000000,
   "UpStep": 1.4,
-  "TurretPos": [
-    0.0194,
-    2.71875,
-    0.8062
-  ],
-  "TurretTurnSpeed": [
-    10,
-    10
-  ],
-  "TurretPitchRange": [
-    -50,
-    50
-  ],
-  "BarrelPos": [
-    0.0125,
-    0.71875,
-    0.325
-  ],
-  "TurretControllerIndex": 1,
   "Seats": [
     {
+      "ThirdPersonCameraPos": [ 0.0, 1.6, 4.2 ],
       "Transform": "Vehicle",
       "Position": [
         0.625,
@@ -45,6 +30,8 @@
       }
     },
     {
+      "ThirdPersonCameraPos": [ 0.0, 1.6, 4.2 ],
+      "Turrets": ["main"],
       "HidePassenger": false,
       "Transform": "Vehicle",
       "Position": [
@@ -66,7 +53,7 @@
       ],
       "HasThermalImaging": true,
       "CameraPos": {
-        "Transform": "Barrel",
+        "Transform": "Barrel:main",
         "UseFixedCameraPos": true,
         "Position": [
           -0.45,
@@ -78,7 +65,7 @@
           0.18,
           0.15
         ],
-        "Direction": "Barrel"
+        "Direction": "Barrel:main"
       },
       "DismountInfo": {
         "Transform": "Vehicle",
@@ -90,6 +77,7 @@
       }
     },
     {
+      "ThirdPersonCameraPos": [ 0.0, 1.6, 4.2 ],
       "Transform": "Vehicle",
       "Position": [
         0.881,
@@ -113,6 +101,7 @@
       }
     },
     {
+      "ThirdPersonCameraPos": [ 0.0, 1.6, 4.2 ],
       "Transform": "Vehicle",
       "Position": [
         0.881,
@@ -136,6 +125,7 @@
       }
     },
     {
+      "ThirdPersonCameraPos": [ 0.0, 1.6, 4.2 ],
       "Transform": "Vehicle",
       "Position": [
         -0.881,
@@ -159,6 +149,7 @@
       }
     },
     {
+      "ThirdPersonCameraPos": [ 0.0, 1.6, 4.2 ],
       "Transform": "Vehicle",
       "Position": [
         -0.881,
@@ -204,7 +195,7 @@
       "Name": "weapon.ultimaratio.mg_12_7",
       "AmmoType": "@HeavyAmmo",
       "ShootPos": {
-        "Transform": "Barrel",
+        "Transform": "Barrel:main",
         "Positions": [
           [
             0.0,
@@ -213,7 +204,7 @@
           ]
         ],
         "Directions": [
-          "Barrel"
+          "Barrel:main"
         ]
       },
       "SoundInfo": {
@@ -241,11 +232,6 @@
   },
   "EngineSound": "superbwarfare:lav_150_engine",
   "HornSound": "superbwarfare:car_horn",
-  "ThirdPersonCameraPos": [
-    0.0,
-    1.6,
-    4.2
-  ],
   "RotateOffsetHeight": 2.0,
   "Mass": 12,
   "TowForceFactor": 2.0,
@@ -377,8 +363,8 @@
     },
     {
       "Part": "Turret",
-      "Transform": "Turret",
-      "Rotation": "Turret",
+      "Transform": "Turret:main",
+      "Rotation": "Turret:main",
       "Size": [
         0.65625,
         0.34375,
@@ -391,8 +377,8 @@
       ]
     },
     {
-      "Transform": "Barrel",
-      "Rotation": "Barrel",
+      "Transform": "Barrel:main",
+      "Rotation": "Barrel:main",
       "Size": [
         0.21875,
         0.125,

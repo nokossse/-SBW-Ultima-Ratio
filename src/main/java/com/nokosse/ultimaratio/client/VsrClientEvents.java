@@ -2,7 +2,6 @@ package com.nokosse.ultimaratio.client;
 
 import com.atsuishio.superbwarfare.event.ClientEventHandler;
 import com.mojang.blaze3d.platform.InputConstants;
-import com.atsuishio.superbwarfare.event.ClientMouseHandler;
 import com.atsuishio.superbwarfare.init.ModItems;
 import com.atsuishio.superbwarfare.init.ModKeyMappings;
 import com.atsuishio.superbwarfare.tools.EntityFindUtil;
@@ -246,8 +245,8 @@ public final class VsrClientEvents {
         float min = Vsr700Entity.clientPiloted instanceof Mq9ReaperEntity ? 0F : -MAX_CAMERA_PITCH;
         float limited = Mth.clamp(pitch, min, MAX_CAMERA_PITCH);
         if (limited != pitch) {
-            ClientMouseHandler.nacelleCameraPitch += limited - pitch;
-            usedPitchOffset = ClientMouseHandler.nacelleCameraPitch;
+            NacelleCam.pitch += limited - pitch;
+            usedPitchOffset = NacelleCam.pitch;
             event.setPitch(limited);
         }
     }
@@ -273,8 +272,8 @@ public final class VsrClientEvents {
         boolean mouseMoved = mc.mouseHandler.xpos() != lastMouseX || mc.mouseHandler.ypos() != lastMouseY;
         lastMouseX = mc.mouseHandler.xpos();
         lastMouseY = mc.mouseHandler.ypos();
-        usedYawOffset = ClientMouseHandler.nacelleCameraYaw;
-        usedPitchOffset = ClientMouseHandler.nacelleCameraPitch;
+        usedYawOffset = NacelleCam.yaw;
+        usedPitchOffset = NacelleCam.pitch;
         haveUsedOffsets = true;
         boolean click = lockClick;
         lockClick = false;
@@ -344,8 +343,8 @@ public final class VsrClientEvents {
         double basePitch = event.getPitch() - usedPitch;
         usedYawOffset = Mth.wrapDegrees(baseYaw - wantedYaw);
         usedPitchOffset = Mth.wrapDegrees(wantedPitch - basePitch);
-        ClientMouseHandler.nacelleCameraYaw = usedYawOffset;
-        ClientMouseHandler.nacelleCameraPitch = usedPitchOffset;
+        NacelleCam.yaw = usedYawOffset;
+        NacelleCam.pitch = usedPitchOffset;
         event.setYaw(wantedYaw);
         event.setPitch(wantedPitch);
     }

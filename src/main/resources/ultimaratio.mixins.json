@@ -43,7 +43,10 @@
     "VssClientViewMixin",
     "HoldRotorsMixin",
     "SkinScreenPagingMixin",
-    "SkinDefaultNameMixin"
+    "SkinDefaultNameMixin",
+    "NacelleControlMixin",
+    "NacelleLookMixin",
+    "StationCameraMixin"
   ],
   "injectors": {
     "defaultRequire": 1

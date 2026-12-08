@@ -1,32 +1,13 @@
 {
+  "Turrets": [
+    {"Id": "main", "YawBone": "turret", "PitchBone": "barrel", "TurnSpeed": [0.75, 0.375], "PitchRange": [10, 85], "MaxHealth": 100, "YawRange": [-17, 17], "Stabilized": false}
+  ],
   "MaxHealth": 450,
   "MaxEnergy": 5000000,
   "UpStep": 2.1,
-  "TurretPos": [
-    -0.00375,
-    1.85312,
-    -3.16688
-  ],
-  "TurretTurnSpeed": [
-    0.75,
-    0.375
-  ],
-  "TurretPitchRange": [
-    10,
-    85
-  ],
-  "TurretYawRange": [
-    -17,
-    17
-  ],
-  "BarrelPos": [
-    0.00375,
-    0.54937,
-    -0.99562
-  ],
-  "TurretControllerIndex": 1,
   "Seats": [
     {
+      "ThirdPersonCameraPos": [ 0.0, 1.2, 6.0 ],
       "Transform": "Vehicle",
       "Position": [
         0.61125,
@@ -49,6 +30,8 @@
       }
     },
     {
+      "ThirdPersonCameraPos": [ 0.0, 1.2, 6.0 ],
+      "Turrets": ["main"],
       "HidePassenger": false,
       "Transform": "Vehicle",
       "Position": [
@@ -60,7 +43,7 @@
       "RotateWithVehicle": true,
       "Pose": "Stand",
       "CameraPos": {
-        "Transform": "Barrel",
+        "Transform": "Barrel:main",
         "UseFixedCameraPos": true,
         "Position": [
           0.42,
@@ -72,7 +55,7 @@
           1.80525,
           10.1625
         ],
-        "Direction": "Barrel"
+        "Direction": "Barrel:main"
       },
       "MinPitch": 0,
       "MaxPitch": 75,
@@ -98,6 +81,7 @@
       "MaxYaw": 17
     },
     {
+      "ThirdPersonCameraPos": [ 0.0, 1.2, 6.0 ],
       "Transform": "Vehicle",
       "Position": [
         0.61125,
@@ -124,6 +108,7 @@
       }
     },
     {
+      "ThirdPersonCameraPos": [ 0.0, 1.2, 6.0 ],
       "Transform": "Vehicle",
       "Position": [
         -0.58875,
@@ -227,7 +212,7 @@
         }
       ],
       "ShootPos": {
-        "Transform": "Barrel",
+        "Transform": "Barrel:main",
         "Positions": [
           [
             0.0,
@@ -236,7 +221,7 @@
           ]
         ],
         "Directions": [
-          "Barrel"
+          "Barrel:main"
         ]
       }
     },
@@ -320,7 +305,7 @@
         }
       ],
       "ShootPos": {
-        "Transform": "Barrel",
+        "Transform": "Barrel:main",
         "Positions": [
           [
             0.0,
@@ -329,7 +314,7 @@
           ]
         ],
         "Directions": [
-          "Barrel"
+          "Barrel:main"
         ]
       }
     }
@@ -379,11 +364,6 @@
     "EngineSoundVolume": 0.7
   },
   "EngineSound": "superbwarfare:truck_engine",
-  "ThirdPersonCameraPos": [
-    0.0,
-    1.2,
-    6.0
-  ],
   "VehicleIcon": "ultimaratio:textures/vehicle_icon/caesar_icon.png",
   "ContainerIcon": "superbwarfare:textures/gui/vehicle/type/land.png",
   "VehicleContainerType": "Small",
@@ -590,8 +570,8 @@
     },
     {
       "Part": "Turret",
-      "Transform": "Turret",
-      "Rotation": "Turret",
+      "Transform": "Turret:main",
+      "Rotation": "Turret:main",
       "Size": [
         1.1025,
         0.41099,
@@ -605,8 +585,8 @@
     },
     {
       "Part": "Turret",
-      "Transform": "Barrel",
-      "Rotation": "Barrel",
+      "Transform": "Barrel:main",
+      "Rotation": "Barrel:main",
       "Size": [
         0.625,
         0.4375,
@@ -620,8 +600,8 @@
     },
     {
       "Part": "Turret",
-      "Transform": "Barrel",
-      "Rotation": "Barrel",
+      "Transform": "Barrel:main",
+      "Rotation": "Barrel:main",
       "Size": [
         0.1875,
         0.1875,

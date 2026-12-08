@@ -4,6 +4,7 @@
   "UpStep": 1.5,
   "Seats": [
     {
+      "ThirdPersonCameraPos": [ 0, 3.2, 4.0 ],
       "Transform": "Vehicle",
       "Position": [
         0.625,
@@ -26,6 +27,7 @@
       }
     },
     {
+      "ThirdPersonCameraPos": [ 0, 3.2, 4.0 ],
       "Transform": "Vehicle",
       "Position": [
         -0.625,
@@ -97,11 +99,6 @@
   },
   "EngineSound": "superbwarfare:truck_engine",
   "HornSound": "superbwarfare:truck_horn",
-  "ThirdPersonCameraPos": [
-    0,
-    3.2,
-    4.0
-  ],
   "RotateOffsetHeight": 2.2,
   "VehicleIcon": "superbwarfare:textures/vehicle_icon/truck_icon.png",
   "ContainerIcon": "superbwarfare:textures/gui/vehicle/type/land.png",
