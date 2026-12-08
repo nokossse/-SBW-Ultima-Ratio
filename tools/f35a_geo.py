@@ -44,6 +44,8 @@ for b in g['bones']:
         for i, poly in enumerate(mesh['polys']):
             for v in poly:
                 v[1] = i
+# SBW's rigid cockpit and chase cameras, like the A-10's
+g['bones'] += [{'name': 'driver_camera', 'pivot': [0, 45.6, -73.6]}, {'name': 'driver_3p_camera', 'pivot': [0, 57.6, 224]}]
 json.dump(geo, open(RES + 'assets/ultimaratio/models/bedrock/vehicle/f35a.geo.json', 'w'), separators=(',', ':'))
 
 

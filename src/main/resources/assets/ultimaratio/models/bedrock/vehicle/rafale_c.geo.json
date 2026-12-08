@@ -14,7 +14,7 @@
      0
     ]
    },
-   "bones": [
+   "bones": [{"name": "driver_camera", "pivot": [0, 46.4, -75.2]},{"name": "driver_3p_camera", "pivot": [0, 54.4, 184]},
     {
      "name": "root",
      "pivot": [
