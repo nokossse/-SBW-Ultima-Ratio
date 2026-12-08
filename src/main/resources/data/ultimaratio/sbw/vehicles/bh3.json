@@ -1,0 +1,67 @@
+{
+  "MaxHealth": 5,
+  "MaxEnergy": 300000,
+  "Mass": 0.0001,
+  "VehicleContainerType": "Empty",
+  "SendHitParticles": false,
+  "EngineSound": "superbwarfare:drone_engine",
+  "Type": "Helicopter",
+  "HasLowHealthWarning": false,
+  "SelfHurtPercent": 0,
+  "EngineType": "Helicopter",
+  "EngineInfo": {
+    "EnergyCostRate": 8,
+    "Increment": 2.0,
+    "Decrement": 1.25,
+    "PitchSpeed": 0.65,
+    "YawSpeed": 0.8,
+    "RollSpeed": 0.5,
+    "LiftSpeed": 1.0,
+    "Speed": 0.8,
+    "ClampPitch": 55,
+    "ClampRoll": 55,
+    "EngineSoundVolume": 0.55
+  },
+  "AllowFreeCam": true,
+  "KeepChunkLoaded": false,
+  "CollisionLevel": {
+    "Level": 0
+  },
+  "RotateOffsetHeight": 0.1,
+  "Seats": [
+    {
+      "HidePassenger": true,
+      "IsEnclosed": false,
+      "BanHand": true,
+      "CanRotateHead": false,
+      "Position": [
+        0,
+        0,
+        0
+      ],
+      "Sensitivity": [
+        0,
+        0,
+        0
+      ],
+      "CameraPos": {
+        "Position": [
+          0,
+          0.08,
+          0.12
+        ],
+        "UseFixedCameraPos": true,
+        "UseAircraftCamera": true,
+        "AircraftCameraPos": [
+          0,
+          0.3,
+          -1.2
+        ]
+      }
+    }
+  ],
+  "DestroyInfo": {
+    "NoWreck": true,
+    "ExplodePassengers": false
+  }
+}
