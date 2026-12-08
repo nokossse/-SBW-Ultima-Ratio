@@ -154,6 +154,7 @@
       0
     ],
     "Pose": "Pilot",
+    "CameraBone": {"Bone": "driver_camera", "Direction": "driver_camera", "ThirdPersonBone": "driver_3p_camera"},
     "CameraPos": {
       "Transform": "Vehicle",
       "Position": [
@@ -726,11 +727,11 @@
     "EnergyCostRate": 384,
     "Increment": 1,
     "Decrement": 1,
-    "PitchSpeed": 1.1,
+    "PitchSpeed": 1,
     "YawSpeed": 1,
-    "RollSpeed": 1.15,
+    "RollSpeed": 1,
     "LiftSpeed": 1,
-    "SpeedRate": 1.7,
+    "SpeedRate": 1,
     "GearRotateAngle": 85,
     "EngineStartSound": "ultimaratio:rafale_engine_start",
     "EngineSoundVolume": 0.8

@@ -45,6 +45,7 @@
     "SkinScreenPagingMixin",
     "SkinDefaultNameMixin",
     "NacelleControlMixin",
+    "NacelleCameraBoneMixin",
     "NacelleLookMixin",
     "StationCameraMixin"
   ],
