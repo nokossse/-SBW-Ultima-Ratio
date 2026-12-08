@@ -1,6 +1,8 @@
 package com.nokosse.ultimaratio.entity.projectile;
 
 import com.atsuishio.superbwarfare.client.particle.CustomCloudOption;
+import com.atsuishio.superbwarfare.entity.projectile.NuclearBombEntity;
+import com.atsuishio.superbwarfare.init.ModEntities;
 import com.nokosse.ultimaratio.entity.TriomphantEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
@@ -9,12 +11,14 @@ import net.minecraft.tags.FluidTags;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * M51: the submarine-launched ballistic missile. It reuses the HADES model and flight; only the launch differs. Fired
  * from under water it is ejected cold, at a steady speed and with its motor off, up through the water; it keeps coasting
  * a few blocks into the air and only then ignites (the base missile's ignition, from its tick 8 on). Fired from the
- * surface it flies like a HADES. Its warhead is the Kalibr's explosion (the base class's); SBW 0.8.10's nuke will replace it once released.
+ * surface it flies like a HADES. Its warhead is SBW's nuclear bomb.
  */
 public class M51MissileEntity extends HadesMissileEntity {
     public static final ResourceLocation MODEL_FILE =
@@ -51,6 +55,23 @@ public class M51MissileEntity extends HadesMissileEntity {
     @Override
     protected ResourceLocation modelFile() {
         return MODEL_FILE;
+    }
+
+    /** Every way the base missile goes off ends here: SBW's nuke bomb, never added to the world, does the whole blast. */
+    @Override
+    public void causeExplode(@NotNull Vec3 at, @Nullable Vec3 splitNormal) {
+        if (this.level().isClientSide || this.getExploded()) {
+            return;
+        }
+        this.setExploded(true);
+        NuclearBombEntity bomb = ModEntities.SMELLY_BOY.get().create(this.level());
+        if (bomb != null) {
+            bomb.setOwner(this.getOwner());
+            bomb.setPos(at);
+            bomb.setExplosionDestroy(this.hasExplosionDestroy());
+            bomb.causeExplode(at, null);
+        }
+        this.discard();
     }
 
     /** While ejecting, water is no wall: the base ray would hit the surface and blow the missile up on the boat. */
