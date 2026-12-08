@@ -1,32 +1,13 @@
 {
+  "Turrets": [
+    {"Id": "main", "YawBone": "turret", "PitchBone": "barrel", "TurnSpeed": [1.5, 1.5], "PitchRange": [0, 67], "MaxHealth": 100, "YawRange": [-225, 225], "Stabilized": false}
+  ],
   "MaxHealth": 300,
   "MaxEnergy": 5000000,
   "UpStep": 1.5,
-  "TurretPos": [
-    -0.0063,
-    1.7606,
-    -4.3158
-  ],
-  "TurretTurnSpeed": [
-    1.5,
-    1.5
-  ],
-  "TurretPitchRange": [
-    0,
-    67
-  ],
-  "TurretYawRange": [
-    -225,
-    225
-  ],
-  "BarrelPos": [
-    0.0,
-    0.4659,
-    -0.9975
-  ],
-  "TurretControllerIndex": 2,
   "Seats": [
     {
+      "ThirdPersonCameraPos": [ -0.1875, 2.8, 3.6 ],
       "Transform": "Vehicle",
       "Position": [
         0.7788,
@@ -49,6 +30,7 @@
       }
     },
     {
+      "ThirdPersonCameraPos": [ -0.1875, 2.8, 3.6 ],
       "Transform": "Vehicle",
       "Position": [
         -0.7788,
@@ -71,8 +53,10 @@
       }
     },
     {
+      "ThirdPersonCameraPos": [ -0.1875, 2.8, 3.6 ],
+      "Turrets": ["main"],
       "HidePassenger": true,
-      "Transform": "Turret",
+      "Transform": "Turret:main",
       "Position": [
         0,
         1.0,
@@ -80,7 +64,7 @@
       ],
       "IsEnclosed": true,
       "CameraPos": {
-        "Transform": "Barrel",
+        "Transform": "Barrel:main",
         "UseFixedCameraPos": true,
         "Position": [
           1.575,
@@ -92,7 +76,7 @@
           1.0656,
           5.9937
         ],
-        "Direction": "Barrel"
+        "Direction": "Barrel:main"
       },
       "MinPitch": 0,
       "MaxPitch": 67,
@@ -157,7 +141,7 @@
         "Change": "superbwarfare:into_missile"
       },
       "ShootPos": {
-        "Transform": "Barrel",
+        "Transform": "Barrel:main",
         "Positions": [
           [
             1.0172,
@@ -201,7 +185,7 @@
           ]
         ],
         "Directions": [
-          "Barrel"
+          "Barrel:main"
         ],
         "BoundUpWithAmmoAmount": true
       }
@@ -256,11 +240,6 @@
   },
   "EngineSound": "superbwarfare:truck_engine",
   "HornSound": "superbwarfare:truck_horn",
-  "ThirdPersonCameraPos": [
-    -0.1875,
-    2.8,
-    3.6
-  ],
   "RotateOffsetHeight": 2.2,
   "VehicleIcon": "superbwarfare:textures/vehicle_icon/truck_icon.png",
   "ContainerIcon": "superbwarfare:textures/gui/vehicle/type/land.png",

@@ -2,7 +2,7 @@ package com.nokosse.ultimaratio.entity;
 
 import com.atsuishio.superbwarfare.entity.projectile.MissileProjectile;
 import com.atsuishio.superbwarfare.entity.projectile.SwarmDroneEntity;
-import com.atsuishio.superbwarfare.entity.vehicle.DroneEntity;
+import com.atsuishio.superbwarfare.entity.vehicle.base.RCEntity;
 import com.atsuishio.superbwarfare.entity.vehicle.base.VehicleEntity;
 import com.atsuishio.superbwarfare.tools.RadarScanner;
 import com.nokosse.ultimaratio.UltimaRatioConfig;
@@ -57,7 +57,7 @@ public enum RealisticRadar {
     }
 
     static boolean large(Entity e) {
-        if (e instanceof DroneEntity || e instanceof SwarmDroneEntity) return false;
+        if (e instanceof RCEntity || e instanceof SwarmDroneEntity) return false;
         if (e instanceof VehicleEntity || e instanceof MissileProjectile) return true;
         return Math.max(e.getBbWidth(), e.getBbHeight()) >= 2.0F;
     }

@@ -1,5 +1,6 @@
 package com.nokosse.ultimaratio.entity;
 
+import com.atsuishio.superbwarfare.entity.vehicle.turret.VehicleTurretRuntime;
 import com.atsuishio.superbwarfare.client.animation.AnimationPlayType;
 import com.atsuishio.superbwarfare.client.animation.entity.VehicleAnimationContext;
 import com.atsuishio.superbwarfare.client.animation.entity.VehicleAnimationInstance;
@@ -7,7 +8,6 @@ import com.atsuishio.superbwarfare.data.gun.GunData;
 import com.atsuishio.superbwarfare.data.gun.value.ReloadState;
 import com.atsuishio.superbwarfare.event.GunEventHandler;
 import com.atsuishio.superbwarfare.entity.vehicle.base.SpArtilleryEntity;
-import com.atsuishio.superbwarfare.tools.VectorTool;
 import com.nokosse.ultimaratio.client.MotorSounds;
 import com.nokosse.ultimaratio.init.ModSounds;
 import net.minecraft.nbt.CompoundTag;
@@ -18,7 +18,6 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.phys.Vec3;
 
 public class CaesarEntity extends SpArtilleryEntity {
     public static final EntityDataAccessor<Boolean> STABILIZED =
@@ -157,7 +156,7 @@ public class CaesarEntity extends SpArtilleryEntity {
     }
 
     private void tickStabilization() {
-        Entity gunner = this.getNthEntity(this.getTurretControllerIndex());
+        Entity gunner = this.getNthEntity(this.turretControllerSeat("main"));
 
         if (this.isPacking()) {
             this.setLockTurret(true);
@@ -190,23 +189,24 @@ public class CaesarEntity extends SpArtilleryEntity {
             return;
         }
 
-        this.setLockTurret(true);
-        this.homeTurret();
-        if (!this.level().isClientSide && gunner != null && this.gunnerWantsToAim(gunner)) {
+        // A gunner's first person view is stuck to the barrel: he asks to deploy by moving it off its rest.
+        this.setLockTurret(gunner == null);
+        if (gunner == null) {
+            this.homeTurret();
+        } else if (!this.level().isClientSide && this.gunnerWantsToAim()) {
             this.startStabilization();
         }
     }
 
     /** Slew barrel/yaw back to travel rest (10° up) like the FH77 when packing up. */
     private void homeTurret() {
-        this.setTurretXRot(Mth.approach(this.getTurretXRot(), REST_TURRET_X_ROT, TURRET_HOME_SPEED));
-        this.setTurretYRot(Mth.approach(this.getTurretYRot(), 0.0F, TURRET_HOME_SPEED));
+        this.setTurretPitch(0, Mth.approach(this.getTurretPitch(0), REST_TURRET_X_ROT, TURRET_HOME_SPEED));
+        this.setTurretYaw(0, Mth.approach(this.getTurretYaw(0), 0.0F, TURRET_HOME_SPEED));
     }
 
-    private boolean gunnerWantsToAim(Entity gunner) {
-        Vec3 wanted = gunner.getViewVector(1.0F);
-        Vec3 barrel = this.getShootVec("Main", 1.0F);
-        return VectorTool.calculateAngle(wanted, barrel) > AIM_START_DEGREES;
+    private boolean gunnerWantsToAim() {
+        return Math.abs(Mth.wrapDegrees(this.getTurretYaw(0))) > AIM_START_DEGREES
+                || Math.abs(this.getTurretPitch(0) - REST_TURRET_X_ROT) > AIM_START_DEGREES;
     }
 
     private void startStabilization() {
@@ -239,8 +239,8 @@ public class CaesarEntity extends SpArtilleryEntity {
         this.setStabilized(false);
         this.packTicks = 0;
         this.stabilizeTicks = 0;
-        this.setTurretXRot(REST_TURRET_X_ROT);
-        this.setTurretYRot(0.0F);
+        this.setTurretPitch(0, REST_TURRET_X_ROT);
+        this.setTurretYaw(0, 0.0F);
         this.setLockTurret(true);
     }
 
@@ -357,12 +357,12 @@ public class CaesarEntity extends SpArtilleryEntity {
     }
 
     @Override
-    public float getTurretTurnXSpeed() {
-        return this.getLockTurret() ? 0.0F : super.getTurretTurnXSpeed();
+    public float turretYawSpeedFor(VehicleTurretRuntime turret) {
+        return this.getLockTurret() ? 0.0F : super.turretYawSpeedFor(turret);
     }
 
     @Override
-    public float getTurretTurnYSpeed() {
-        return this.getLockTurret() ? 0.0F : super.getTurretTurnYSpeed();
+    public float turretPitchSpeedFor(VehicleTurretRuntime turret) {
+        return this.getLockTurret() ? 0.0F : super.turretPitchSpeedFor(turret);
     }
 }

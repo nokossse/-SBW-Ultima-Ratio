@@ -47,7 +47,7 @@ public class ThundartHud {
                 || thundart instanceof VbmrMepacEntity)) {
             return;
         }
-        if (thundart.getSeatIndex(player) != thundart.computed().getTurretControllerIndex()) {
+        if (thundart.getSeatIndex(player) != thundart.turretControllerSeat("main")) {
             return;
         }
         if (mc.options.getCameraType() != CameraType.FIRST_PERSON && !ClientEventHandler.zoomVehicle) {

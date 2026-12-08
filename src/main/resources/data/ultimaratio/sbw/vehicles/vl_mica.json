@@ -2,31 +2,9 @@
   "MaxHealth": 110,
   "MaxEnergy": 5000000,
   "UpStep": 1.5,
-  "TurretPos": [
-    0,
-    1.75,
-    -4.5625
-  ],
-  "TurretTurnSpeed": [
-    0.0,
-    0.0
-  ],
-  "TurretPitchRange": [
-    0,
-    0
-  ],
-  "TurretYawRange": [
-    0,
-    0
-  ],
-  "BarrelPos": [
-    0.0,
-    0.0,
-    0.0
-  ],
-  "TurretControllerIndex": 1,
   "Seats": [
     {
+      "ThirdPersonCameraPos": [ 0, 2.8, 0 ],
       "Transform": "Vehicle",
       "Position": [
         0.625,
@@ -49,6 +27,7 @@
       }
     },
     {
+      "ThirdPersonCameraPos": [ 0, 2.8, 0 ],
       "Transform": "Vehicle",
       "Position": [
         -0.625,
@@ -235,11 +214,6 @@
   },
   "EngineSound": "superbwarfare:truck_engine",
   "HornSound": "superbwarfare:truck_horn",
-  "ThirdPersonCameraPos": [
-    0,
-    2.8,
-    0
-  ],
   "RotateOffsetHeight": 2.2,
   "VehicleIcon": "superbwarfare:textures/vehicle_icon/truck_icon.png",
   "ContainerIcon": "superbwarfare:textures/gui/vehicle/type/land.png",

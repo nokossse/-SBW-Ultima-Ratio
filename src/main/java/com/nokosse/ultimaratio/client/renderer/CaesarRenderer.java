@@ -34,11 +34,6 @@ public class CaesarRenderer extends GeoVehicleRenderer<CaesarEntity> {
     }
 
     @Override
-    public boolean hideForTurretControllerWhileZooming() {
-        return true;
-    }
-
-    @Override
     public void transformCustomModelPart(
             CaesarEntity entity,
             VehicleModelInstance instance,
@@ -47,8 +42,9 @@ public class CaesarRenderer extends GeoVehicleRenderer<CaesarEntity> {
             float partialTicks
     ) {
         super.transformCustomModelPart(entity, instance, poseStack, entityYaw, partialTicks);
+        TruckRenderer.hideWhileAiming(entity, instance);
         float pitch = Mth.clamp(
-                -this.getTurretXRot(),
+                -entity.getTurretPitch(0, partialTicks),
                 entity.getTurretMinPitch(),
                 entity.getTurretMaxPitch()
         ) * ((float) Math.PI / 180.0F);

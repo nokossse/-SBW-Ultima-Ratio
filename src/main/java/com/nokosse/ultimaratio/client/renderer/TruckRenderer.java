@@ -1,5 +1,10 @@
 package com.nokosse.ultimaratio.client.renderer;
 
+import com.atsuishio.superbwarfare.event.ClientEventHandler;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.nokosse.ultimaratio.entity.MambaEntity;
+import net.minecraft.client.Minecraft;
+import net.minecraft.world.entity.player.Player;
 import com.atsuishio.superbwarfare.client.model.entity.VehicleModelInstance;
 import com.atsuishio.superbwarfare.client.renderer.entity.GeoVehicleRenderer;
 import com.atsuishio.superbwarfare.entity.vehicle.base.VehicleEntity;
@@ -22,8 +27,22 @@ public abstract class TruckRenderer<T extends VehicleEntity> extends GeoVehicleR
     }
 
     @Override
-    public boolean hideForTurretControllerWhileZooming() {
-        return true;
+    public void transformCustomModelPart(T entity, VehicleModelInstance instance, PoseStack poseStack,
+                                         float entityYaw, float partialTicks) {
+        super.transformCustomModelPart(entity, instance, poseStack, entityYaw, partialTicks);
+        hideWhileAiming(entity, instance);
+    }
+
+    /** While zooming, the gunner's own vehicle is not drawn (SBW dropped its renderer hook for this). */
+    static void hideWhileAiming(VehicleEntity entity, VehicleModelInstance instance) {
+        BoneState root = instance.getBone("root");
+        Player player = Minecraft.getInstance().player;
+        if (root == null || player == null) {
+            return;
+        }
+        int gunner = entity instanceof MambaEntity launcher ? launcher.operatorSeat() : entity.turretControllerSeat("main");
+        root.visible = !(ClientEventHandler.zoomVehicle && player.getVehicle() == entity
+                && entity.getSeatIndex(player) == gunner);
     }
 
     /**

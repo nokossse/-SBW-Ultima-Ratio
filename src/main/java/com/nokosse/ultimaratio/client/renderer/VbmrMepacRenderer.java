@@ -16,11 +16,6 @@ public class VbmrMepacRenderer extends GeoVehicleRenderer<VbmrMepacEntity> {
     }
 
     @Override
-    public boolean hideForTurretControllerWhileZooming() {
-        return true;
-    }
-
-    @Override
     public void transformCustomModelPart(
             VbmrMepacEntity entity,
             VehicleModelInstance instance,
@@ -29,6 +24,7 @@ public class VbmrMepacRenderer extends GeoVehicleRenderer<VbmrMepacEntity> {
             float partialTicks
     ) {
         super.transformCustomModelPart(entity, instance, poseStack, entityYaw, partialTicks);
+        TruckRenderer.hideWhileAiming(entity, instance);
         BoneState hitboxes = instance.getBone("hitboxes");
         if (hitboxes != null) {
             hitboxes.y = -4096.0F;
@@ -43,12 +39,12 @@ public class VbmrMepacRenderer extends GeoVehicleRenderer<VbmrMepacEntity> {
         BoneState turret = instance.getBone("turret");
         if (turret != null && turret.rotation != null) {
             turret.rotation.set(turret.definition().bindRotation());
-            turret.rotation.rotateY(this.getTurretYRot() * deg);
+            turret.rotation.rotateY(entity.getTurretYaw(0, partialTicks) * deg);
         }
         BoneState barrel = instance.getBone("barrel");
         if (barrel != null && barrel.rotation != null) {
             barrel.rotation.set(barrel.definition().bindRotation());
-            barrel.rotation.rotateX(this.getTurretXRot() * deg);
+            barrel.rotation.rotateX(entity.getTurretPitch(0, partialTicks) * deg);
         }
         if (entity.getNthEntity(VbmrMepacEntity.MACHINE_GUN_SEAT) == null) {
             BoneState hmgYaw = instance.getBone("passengerWeaponStationYaw");

@@ -2,13 +2,13 @@ package com.nokosse.ultimaratio.entity;
 
 import com.atsuishio.superbwarfare.entity.projectile.SwarmDroneEntity;
 import com.atsuishio.superbwarfare.event.GunEventHandler;
+import com.atsuishio.superbwarfare.init.ModEntities;
 import com.atsuishio.superbwarfare.init.ModTags;
 import com.atsuishio.superbwarfare.tools.RangeTool;
 import com.atsuishio.superbwarfare.tools.SeekTool;
 import com.atsuishio.superbwarfare.tools.VectorTool;
 import com.atsuishio.superbwarfare.world.saveddata.RemoteBindingData;
 import net.minecraft.ChatFormatting;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -128,7 +128,7 @@ public class ServalLadEntity extends ServalEntity {
     /** Runs on both sides: the server picks and syncs the target, each side then turns the turret towards it. */
     private void tickAutoTurret() {
         boolean server = !this.level().isClientSide;
-        if (!this.isAuto() || this.isWreck() || this.getNthEntity(this.getTurretControllerIndex()) != null) {
+        if (!this.isAuto() || this.isWreck() || this.getNthEntity(this.turretControllerSeat("main")) != null) {
             if (server && this.entityData.get(TARGET) != -1) {
                 this.entityData.set(TARGET, -1);
             }
@@ -156,7 +156,7 @@ public class ServalLadEntity extends ServalEntity {
         Vec3 targetPos = target.getBoundingBox().getCenter();
         Vec3 aim = RangeTool.calculateFiringSolution(muzzle, targetPos, target.getDeltaMovement(),
                 this.getProjectileVelocity(CANNON), this.getProjectileGravity(CANNON));
-        this.turretAutoAimFromVector(aim);
+        this.turretAutoAimFromVector(aim, "main");
         if (!server) {
             return;
         }
@@ -179,7 +179,7 @@ public class ServalLadEntity extends ServalEntity {
         boolean hostile;
         if (e instanceof Phantom) {
             hostile = true;
-        } else if (SBW_DRONE.equals(net.minecraftforge.registries.ForgeRegistries.ENTITY_TYPES.getKey(e.getType()))) {
+        } else if (e.getType() == ModEntities.DRONE.get() || e.getType() == ModEntities.FPV_DRONE.get()) {
             // an uncontrolled drone that is not flying is not a threat
             hostile = !e.onGround() && !this.isFriendly(ownerPlayer, droneController(e), e);
         } else if (e instanceof SwarmDroneEntity swarm) {
@@ -191,8 +191,6 @@ public class ServalLadEntity extends ServalEntity {
         return hostile && this.level().clip(new ClipContext(muzzle, e.getBoundingBox().getCenter(),
                 ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this)).getType() != HitResult.Type.BLOCK;
     }
-
-    private static final ResourceLocation SBW_DRONE = new ResourceLocation("superbwarfare", "drone");
 
     /** The player whose monitor is bound to this drone (server side only). */
     @Nullable

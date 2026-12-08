@@ -1,4 +1,8 @@
 {
+  "Turrets": [
+    {"Id": "main", "YawBone": "turret", "PitchBone": "barrel", "TurnSpeed": [4.0, 3.5], "PitchRange": [-8, 15], "MaxHealth": 100},
+    {"Id": "passenger", "YawBone": "passengerWeaponStationYaw", "PitchBone": "passengerWeaponStationPitch", "TurnSpeed": [15, 15], "PitchRange": [-10, 66], "MaxHealth": 100, "HasTurnSounds": false, "Parent": "main"}
+  ],
   "MaxHealth": 500,
   "MaxEnergy": 10000000,
   "OBB": [
@@ -38,21 +42,24 @@
       "Part": "Turret",
       "Size": [2.25, 0.6562, 3.1875],
       "Position": [0, 0.6335, -1.2194],
-      "Transform": "Turret",
-      "Rotation": "Turret"
+      "Transform": "Turret:main",
+      "Rotation": "Turret:main",
+      "Turret": "main"
     }
   ],
   "Seats": [
     {
+      "ThirdPersonCameraPos": [-0.9, 1.6, 6.0],
+      "Turrets": ["main"],
       "HidePassenger": true,
       "CameraPos": {
-        "Transform": "Turret",
+        "Transform": "Turret:main",
         "UseFixedCameraPos": true,
         "Position": [-0.775, 0.9148, 2.4681],
         "ZoomPosition": [0, 0.55, 2.4],
-        "Direction": "Barrel"
+        "Direction": "Barrel:main"
       },
-      "Transform": "Turret",
+      "Transform": "Turret:main",
       "Position": [0.55, -0.45, 0.25],
       "Weapons": ["Cannon", "MachineGun"],
       "CanRotateHead": false,
@@ -66,13 +73,15 @@
       "HasThermalImaging": true
     },
     {
+      "ThirdPersonCameraPos": [-0.9, 1.6, 6.0],
+      "Turrets": ["passenger"],
       "HidePassenger": true,
-      "Transform": "Turret",
+      "Transform": "Turret:main",
       "CameraPos": {
-        "Transform": "WeaponStation",
+        "Transform": "Turret:passenger",
         "UseFixedCameraPos": true,
         "Position": [0.1778, 0.5493, 0.5677],
-        "Direction": "WeaponStationBarrel"
+        "Direction": "Barrel:passenger"
       },
       "Position": [-0.6, -0.35, -0.9],
       "Weapons": ["PassengerMachineGun"],
@@ -87,6 +96,7 @@
       "HasThermalImaging": true
     },
     {
+      "ThirdPersonCameraPos": [-0.9, 1.6, 6.0],
       "Transform": "Vehicle",
       "Position": [0.35, 1.15, 2.55],
       "IsEnclosed": true,
@@ -168,9 +178,9 @@
       },
       "SoundRadius": 32,
       "ShootPos": {
-        "Transform": "Barrel",
+        "Transform": "Barrel:main",
         "Positions": [[0, 0.13, 6.7]],
-        "Directions": ["Barrel"]
+        "Directions": ["Barrel:main"]
       }
     },
     "MachineGun": {
@@ -191,9 +201,9 @@
       "RecoilForce": 0.08,
       "Spread": 0.5,
       "ShootPos": {
-        "Transform": "Barrel",
+        "Transform": "Barrel:main",
         "Positions": [[-0.14, 0.25, 1.0]],
-        "Directions": ["Barrel"]
+        "Directions": ["Barrel:main"]
       },
       "Crosshair": "@VehicleCommonGun",
       "Name": "weapon.superbwarfare.7_62mm_coax",
@@ -226,9 +236,9 @@
       "ShootAnimationTime": 1,
       "AmmoType": "@RifleAmmo",
       "ShootPos": {
-        "Transform": "WeaponStationBarrel",
+        "Transform": "Barrel:passenger",
         "Positions": [[0, 0.05, 1.45]],
-        "Directions": ["WeaponStationBarrel"]
+        "Directions": ["Barrel:passenger"]
       },
       "Crosshair": "@VehicleCommonGun",
       "Name": "weapon.ultimaratio.mg_7_62",
@@ -258,14 +268,6 @@
     "SteeringSpeed": 0.1,
     "EngineSoundVolume": 0.6
   },
-  "TurretPos": [0, 2.0227, 0.0319],
-  "BarrelPos": [0.0552, 0.5021, 1.681],
-  "TurretTurnSpeed": [4.0, 3.5],
-  "TurretPitchRange": [-8, 15],
-  "PassengerWeaponStationPos": [-0.6746, 1.3847, -1.1887],
-  "PassengerWeaponStationBarrelPos": [0.0354, 0.4591, -0.1939],
-  "PassengerWeaponStationTurnSpeed": [15, 15],
-  "PassengerWeaponStationPitchRange": [-10, 66],
   "HasDecoy": true,
   "UpStep": 2.25,
   "RotateOffsetHeight": 2.75,
@@ -311,7 +313,6 @@
     "SympatheticDetonationForce": 1.8,
     "SympatheticDetonationChance": 0.2
   },
-  "ThirdPersonCameraPos": [-0.9, 1.6, 6.0],
   "VehicleIcon": "superbwarfare:textures/vehicle_icon/m_1a_2_icon.png",
   "ContainerIcon": "superbwarfare:textures/gui/vehicle/type/land.png",
   "VehicleContainerType": "Small",
@@ -338,7 +339,6 @@
     [1.94, 0, -4.385], [-1.94, 0, -4.385]
   ],
   "PartHealth": {
-    "Turret": 100,
     "LeftWheel": 100,
     "RightWheel": 100,
     "MainEngine": 150,

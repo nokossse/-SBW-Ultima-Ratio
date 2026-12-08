@@ -42,7 +42,7 @@ public class ThundartRenderer extends TruckRenderer<VehicleEntity> {
         this.driveTruck(entity, instance, partialTicks, 1F, 1F);
 
         float pitch = Mth.clamp(
-                -this.getTurretXRot(),
+                -entity.getTurretPitch(0, partialTicks),
                 entity.getTurretMinPitch(),
                 entity.getTurretMaxPitch()
         ) * Mth.DEG_TO_RAD;

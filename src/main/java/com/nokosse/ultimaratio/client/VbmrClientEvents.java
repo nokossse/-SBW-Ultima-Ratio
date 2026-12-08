@@ -41,7 +41,7 @@ public class VbmrClientEvents {
         if (!(player.getVehicle() instanceof VbmrEntity vbmr)) {
             return;
         }
-        if (vbmr.getSeatIndex(player) != vbmr.getTurretControllerIndex()) {
+        if (vbmr.getSeatIndex(player) != vbmr.turretControllerSeat("main")) {
             return;
         }
         ModNetwork.CHANNEL.sendToServer(new VbmrDecoyMessage());

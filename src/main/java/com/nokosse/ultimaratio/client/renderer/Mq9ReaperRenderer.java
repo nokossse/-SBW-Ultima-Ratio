@@ -1,10 +1,10 @@
 package com.nokosse.ultimaratio.client.renderer;
 
+import com.nokosse.ultimaratio.client.NacelleCam;
 import com.atsuishio.superbwarfare.client.model.entity.VehicleModelInstance;
 import com.atsuishio.superbwarfare.client.renderer.entity.GeoVehicleRenderer;
 import com.github.mcmodderanchor.simplebedrockmodel.v2.common.model.runtime.BoneState;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.atsuishio.superbwarfare.event.ClientMouseHandler;
 import com.nokosse.ultimaratio.entity.Mq9ReaperEntity;
 import com.nokosse.ultimaratio.entity.Vsr700Entity;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -39,11 +39,11 @@ public class Mq9ReaperRenderer extends GeoVehicleRenderer<Mq9ReaperEntity> {
         if (entity == Vsr700Entity.clientPiloted) {
             BoneState ball = instance.getBone("move_kamera");
             if (ball != null && ball.rotation != null) {
-                ball.rotation.rotateY((float) Math.toRadians(ClientMouseHandler.nacelleCameraYaw));
+                ball.rotation.rotateY((float) Math.toRadians(NacelleCam.yaw));
             }
             BoneState camera = instance.getBone("move_cam");
             if (camera != null && camera.rotation != null) {
-                camera.rotation.rotateX((float) -Math.toRadians(ClientMouseHandler.nacelleCameraPitch));
+                camera.rotation.rotateX((float) -Math.toRadians(NacelleCam.pitch));
             }
         }
     }

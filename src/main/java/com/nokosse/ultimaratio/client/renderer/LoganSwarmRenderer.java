@@ -36,10 +36,14 @@ public class LoganSwarmRenderer extends TruckRenderer<LoganSwarmEntity> {
         if (yawBone == null || yawBone.rotation == null || pitchBone == null || pitchBone.rotation == null) {
             return;
         }
-        // same angles as SBW's passengerWeaponStationYaw / Pitch
-        float yaw = Mth.lerp(partialTicks, entity.getGunYRotO(), entity.getGunYRot()) * Mth.DEG_TO_RAD;
-        float pitch = Mth.clamp(-Mth.lerp(partialTicks, entity.getGunXRotO(), entity.getGunXRot()),
-                entity.getPassengerWeaponMinPitch(), entity.getPassengerWeaponMaxPitch()) * Mth.DEG_TO_RAD;
+        // same angles SBW gives its turret bones; only the pitch axis differs (below)
+        var turret = entity.turretRuntime("passenger");
+        if (turret == null) {
+            return;
+        }
+        float yaw = entity.getTurretYaw(0, partialTicks) * Mth.DEG_TO_RAD;
+        float pitch = Mth.clamp(-entity.getTurretPitch(0, partialTicks),
+                turret.getRenderMinPitch(), turret.getRenderMaxPitch()) * Mth.DEG_TO_RAD;
         Quaternionf bind = new Quaternionf(yawBone.definition().bindRotation());
         yawBone.rotation.set(bind).rotateY(yaw);
         // pitch about the vehicle's sideways axis, seen from inside the turned yaw bone

@@ -54,7 +54,7 @@ public class ThundartEntity extends SpArtilleryEntity {
 
     /** Driving: pod travels stowed over the cab. Stopping: crew re-lays on the current fire mission. */
     private void tickStow() {
-        Entity gunner = this.getNthEntity(this.getTurretControllerIndex());
+        Entity gunner = this.getNthEntity(this.turretControllerSeat("main"));
         boolean moving = this.isMoving();
         if (moving && gunner == null) {
             this.setLockTurret(false);

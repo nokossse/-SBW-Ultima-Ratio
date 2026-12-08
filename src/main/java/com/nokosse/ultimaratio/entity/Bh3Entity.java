@@ -1,6 +1,6 @@
 package com.nokosse.ultimaratio.entity;
 
-import com.atsuishio.superbwarfare.entity.vehicle.DroneEntity;
+import com.atsuishio.superbwarfare.entity.vehicle.base.RCEntity;
 import com.atsuishio.superbwarfare.init.ModItems;
 import com.atsuishio.superbwarfare.init.ModTags;
 import com.nokosse.ultimaratio.init.ModBlocks;
@@ -16,7 +16,7 @@ import net.minecraftforge.items.ItemHandlerHelper;
  * Black Hornet 3 nano UAV: SBW's drone (flown with SBW's monitor), recon only. Nothing can be hung under it,
  * and shift + empty hand / crowbar gives back the BH3, not SBW's drone.
  */
-public class Bh3Entity extends DroneEntity {
+public class Bh3Entity extends RCEntity {
     public Bh3Entity(EntityType<? extends Bh3Entity> type, Level level) {
         super(type, level);
     }

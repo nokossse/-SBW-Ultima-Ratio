@@ -151,6 +151,7 @@
   "MouseSensitivity": 0.5,
   "Seats": [
     {
+      "ThirdPersonCameraPos": [ 0.0, 2.0, 8.0 ],
       "Transform": "Vehicle",
       "Position": [
         0.0,
@@ -287,11 +288,6 @@
     "EngineSoundVolume": 1
   },
   "EngineSound": "superbwarfare:ah_6_engine",
-  "ThirdPersonCameraPos": [
-    0.0,
-    2.0,
-    8.0
-  ],
   "UpStep": 1.1,
   "RotateOffsetHeight": 1.2,
   "Mass": 0.6,
