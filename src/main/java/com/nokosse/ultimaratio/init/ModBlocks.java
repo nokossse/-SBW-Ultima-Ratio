@@ -46,6 +46,7 @@ public class ModBlocks {
     public static final DeferredHolder<Item, Item> GF300_ITEM =
             ITEMS.register("gf300", () -> new DescribedBlockItem(GF300.get(), new Item.Properties(), "gf300", 0));
     public static final DeferredHolder<Item, Item> M51_ITEM = ITEMS.register("m51_missile", M51MissileItem::new);
+    public static final DeferredHolder<Item, Item> BH3_ITEM = ITEMS.register("bh3", com.nokosse.ultimaratio.item.Bh3Item::new);
     public static final DeferredHolder<Item, Item> GO12_ITEM = ITEMS.register("go12", com.nokosse.ultimaratio.item.Go12Item::new);
     public static final DeferredHolder<Block, Block> GCS =BLOCKS.register("gcs", GcsBlock::new);
     public static final DeferredHolder<Item, Item> GCS_ITEM =

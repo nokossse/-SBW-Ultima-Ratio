@@ -5,135 +5,241 @@
     {
       "Part": "MainEngine",
       "Size": [
-        1.313,
-        0.688,
-        2.969
-      ],
-      "Position": [
-        0,
-        1.813,
-        -2.906
-      ]
-    },
-    {
-      "Size": [
-        0.188,
-        1.156,
-        1.063
-      ],
-      "Position": [
-        0,
-        3.656,
-        -5.75
-      ]
-    },
-    {
-      "Size": [
-        0.188,
+        1,
         0.625,
-        0.906
+        5.719
+      ],
+      "CustomRotate": [
+        -1.75,
+        0.0,
+        0.0
       ],
       "Position": [
         0,
-        3.125,
-        -3.781
+        1.853,
+        -0.205
       ]
     },
     {
       "Size": [
-        1.969,
-        0.188,
-        2.594
+        3.156,
+        0.063,
+        0.781
+      ],
+      "CustomRotate": [
+        1.508,
+        41.907,
+        -5.433
       ],
       "Position": [
-        3.281,
-        1.5,
-        -1.844
+        2.999,
+        1.596,
+        -1.483
       ]
     },
     {
       "Size": [
-        1.969,
-        0.188,
-        2.594
+        1.75,
+        0.063,
+        1.031
+      ],
+      "CustomRotate": [
+        -2.77,
+        -2.902,
+        -5.413
       ],
       "Position": [
-        -3.281,
-        1.5,
-        -1.844
+        3.019,
+        1.532,
+        -3.236
       ]
     },
     {
       "Size": [
-        1.313,
-        1.063,
-        1.125
+        0.813,
+        0.063,
+        0.625
+      ],
+      "CustomRotate": [
+        -2.77,
+        -2.902,
+        -5.413
       ],
       "Position": [
-        0,
-        2.188,
-        2.313
+        2.003,
+        1.701,
+        -1.636
       ]
     },
     {
       "Size": [
-        0.656,
-        0.188,
+        3.156,
+        0.063,
+        0.781
+      ],
+      "CustomRotate": [
+        1.508,
+        -41.907,
+        5.433
+      ],
+      "Position": [
+        -2.999,
+        1.596,
+        -1.483
+      ]
+    },
+    {
+      "Size": [
+        1.75,
+        0.063,
+        1.031
+      ],
+      "CustomRotate": [
+        -2.77,
+        2.902,
+        5.413
+      ],
+      "Position": [
+        -3.019,
+        1.532,
+        -3.236
+      ]
+    },
+    {
+      "Size": [
+        0.813,
+        0.063,
+        0.625
+      ],
+      "CustomRotate": [
+        -2.77,
+        2.902,
+        5.413
+      ],
+      "Position": [
+        -2.003,
+        1.701,
+        -1.636
+      ]
+    },
+    {
+      "Size": [
+        0.125,
+        2.219,
         0.75
       ],
-      "Position": [
-        1.969,
-        2.188,
-        2.438
-      ]
-    },
-    {
-      "Size": [
-        0.656,
-        0.188,
-        0.75
-      ],
-      "Position": [
-        -1.969,
-        2.188,
-        2.438
-      ]
-    },
-    {
-      "Size": [
-        1.125,
-        0.438,
-        2.5
+      "CustomRotate": [
+        -56.5,
+        0.0,
+        0.0
       ],
       "Position": [
         0,
-        2.063,
-        5.938
+        3.129,
+        -4.641
       ]
     },
     {
       "Size": [
-        0.438,
-        0.375,
-        1.281
+        0.125,
+        1.656,
+        0.375
+      ],
+      "CustomRotate": [
+        -29.0,
+        0.0,
+        0.0
       ],
       "Position": [
         0,
-        2.875,
-        4.719
+        3.348,
+        -5.602
+      ]
+    },
+    {
+      "Size": [
+        0.5,
+        0.719,
+        1.906
+      ],
+      "CustomRotate": [
+        -5.0,
+        0.0,
+        0.0
+      ],
+      "Position": [
+        0,
+        2.376,
+        2.518
+      ]
+    },
+    {
+      "Size": [
+        0.313,
+        0.125,
+        1.813
+      ],
+      "CustomRotate": [
+        -5.0,
+        0.0,
+        0.0
+      ],
+      "Position": [
+        0,
+        2.456,
+        -1.222
+      ]
+    },
+    {
+      "Size": [
+        0.5,
+        0.406,
+        1.719
+      ],
+      "CustomRotate": [
+        -5.0,
+        0.0,
+        0.0
+      ],
+      "Position": [
+        0,
+        1.945,
+        6.194
+      ]
+    },
+    {
+      "Size": [
+        0.5,
+        0.25,
+        2.063
+      ],
+      "CustomRotate": [
+        17.5,
+        0.0,
+        0.0
+      ],
+      "Position": [
+        0,
+        2.399,
+        6.246
       ]
     },
     {
       "Part": "SubEngine",
       "Size": [
-        1.313,
-        0.844,
-        0.563
+        1,
+        0.313,
+        4.438
+      ],
+      "CustomRotate": [
+        -2.5,
+        0.0,
+        0.0
       ],
       "Position": [
         0,
-        1.969,
-        0.625
+        1.364,
+        -0.529
       ]
     }
   ],
@@ -188,7 +294,7 @@
     "HasThermalImaging": true,
     "Weapons": [
       "Cannon",
-      "MICA",
+      "Meteor",
       "Bomb82",
       "Bomb84",
       "SCALP"
@@ -214,8 +320,9 @@
       "NaturalCooldown": 0.5,
       "Spread": 0.5,
       "Name": "weapon.ultimaratio.defa_30mm",
+      "SoundRadius": 10,
       "SoundInfo": {
-        "FireSoundInstances": "ultimaratio:rafale_30mm_fire",
+        "FireSoundInstances": "superbwarfare:a_10a_fire",
         "Change": "superbwarfare:into_cannon"
       },
       "Crosshair": "@AirCraftCommon",
@@ -243,36 +350,28 @@
         ]
       }
     },
-    "MICA": {
+    "Meteor": {
       "AmmoType": [
         {
-          "Ammo": "superbwarfare:medium_anti_air_missile"
+          "Ammo": "superbwarfare:large_anti_air_missile"
         },
         {
-          "Ammo": "superbwarfare:large_anti_air_missile",
-          "AmmoSlot": "Meteor",
+          "Ammo": "superbwarfare:large_anti_ground_missile",
+          "AmmoSlot": "HARM",
           "Override": {
-            "Projectile": "ultimaratio:meteor",
-            "Name": "weapon.ultimaratio.meteor",
+            "Projectile": "ultimaratio:agm_88",
+            "Name": "weapon.ultimaratio.agm_88",
+            "Icon": "superbwarfare:textures/overlay/vehicle/weapon/icons/agm_65.png",
             "DefaultFireMode": "Semi",
             "Gravity": 0,
-            "Damage": 700,
-            "ExplosionDamage": 300,
-            "ExplosionRadius": 9,
-            "ProjectileLife": 1800,
-            "Velocity": 4,
+            "Damage": 800,
+            "ExplosionDamage": 350,
+            "ExplosionRadius": 10,
+            "ExplosionDestroy": true,
+            "ProjectileLife": 1300,
+            "Velocity": 3,
             "ShootDelayTime": 2,
-            "SeekWeaponInfo": {
-              "SeekDirection": "Default",
-              "CanGuidedByRadar": true,
-              "AffectedByStealthTarget": true,
-              "MaxGuidedRange": 30000,
-              "SeekRange": 2048,
-              "SeekAngle": 30,
-              "SeekTime": 15,
-              "MinTargetSize": 0.1,
-              "OnlyLockEntity": true
-            },
+            "Crosshair": "@AirCraftCommon",
             "ProjectileDummyInfo": {
               "Offset": [
                 0,
@@ -290,6 +389,24 @@
                 0.6
               ],
               "HideDummyWhileZooming": false
+            },
+            "SoundInfo": {
+              "Fire1P": "superbwarfare:happiest_ghast_missile_fire",
+              "Fire3P": "superbwarfare:happiest_ghast_missile_fire",
+              "VehicleReload3p": "superbwarfare:bomb_reload",
+              "VehicleReloadSoundTime": 11,
+              "Change": "superbwarfare:into_missile"
+            },
+            "SeekWeaponInfo": {
+              "SeekDirection": "Default",
+              "CanGuidedByRadar": false,
+              "AffectedByStealthTarget": true,
+              "MaxGuidedRange": 1,
+              "SeekRange": 1,
+              "SeekAngle": 1,
+              "SeekTime": 15,
+              "MinTargetSize": 1000,
+              "OnlyLockEntity": true
             },
             "ShootPos": {
               "Transform": "Vehicle",
@@ -311,42 +428,32 @@
                 ]
               ],
               "BoundUpWithAmmoAmount": true
-            },
-            "SoundInfo": {
-              "Fire1P": "superbwarfare:happiest_ghast_missile_fire",
-              "Fire3P": "superbwarfare:happiest_ghast_missile_fire",
-              "VehicleReload3p": "superbwarfare:bomb_reload",
-              "VehicleReloadSoundTime": 11,
-              "Change": "superbwarfare:into_missile",
-              "Locking": "superbwarfare:missile_locking",
-              "Locked": "superbwarfare:missile_locked"
-            },
-            "Crosshair": "@VehicleCommonSeekMissile",
-            "Icon": "superbwarfare:textures/overlay/vehicle/weapon/icons/ru_9m100.png"
+            }
           }
         }
       ],
-      "Icon": "superbwarfare:textures/overlay/vehicle/weapon/icons/ru_9m100.png",
+      "Icon": "ultimaratio:textures/overlay/vehicle/weapon/icons/meteor.png",
       "DefaultZoom": 1.5,
       "DefaultFireMode": "Semi",
       "AvailableFireModes": "Semi",
       "Magazine": 2,
       "EmptyReloadTime": 300,
-      "Projectile": "ultimaratio:mica",
-      "Name": "weapon.ultimaratio.mica",
-      "ProjectileLife": 1200,
-      "Damage": 600,
-      "ExplosionDamage": 250,
+      "Projectile": "ultimaratio:meteor",
+      "Name": "weapon.ultimaratio.meteor",
+      "ProjectileLife": 1800,
+      "Damage": 700,
+      "ExplosionDamage": 300,
       "ExplosionRadius": 9,
       "AddShooterDeltaMovement": true,
-      "Velocity": 3,
+      "Velocity": 4,
       "ShootDelayTime": 2,
       "SeekWeaponInfo": {
+        "MinTargetHeight": 16,
         "SeekDirection": "Default",
         "CanGuidedByRadar": true,
         "AffectedByStealthTarget": true,
-        "MaxGuidedRange": 15000,
-        "SeekRange": 1024,
+        "MaxGuidedRange": 30000,
+        "SeekRange": 2048,
         "SeekAngle": 30,
         "SeekTime": 15,
         "MinTargetSize": 0.1,
@@ -594,7 +701,7 @@
           }
         }
       ],
-      "Icon": "superbwarfare:textures/overlay/vehicle/weapon/icons/agm_65.png",
+      "Icon": "ultimaratio:textures/overlay/vehicle/weapon/icons/scalp_eg.png",
       "DefaultZoom": 1.25,
       "UseNacelleCamera": true,
       "DefaultFireMode": "Semi",
@@ -678,6 +785,8 @@
   "AllowFreeCam": true,
   "HasDecoy": true,
   "SmokeDecoy": false,
+  "DecoyMagazineSize": 16,
+  "DecoyReloadTime": 300,
   "SendHitParticles": false,
   "DamageModifiers": [
     "All - 7",
@@ -730,7 +839,7 @@
     "LiftSpeed": 1,
     "SpeedRate": 2.1,
     "GearRotateAngle": 85,
-    "EngineStartSound": "superbwarfare:a_10a_engine_start",
+    "EngineStartSound": "ultimaratio:rafale_engine_start",
     "EngineSoundVolume": 0.8
   },
   "TerrainCompat": [
@@ -750,5 +859,5 @@
       -1.1
     ]
   ],
-  "EngineSound": "superbwarfare:a_10a_engine"
+  "EngineSound": "ultimaratio:rafale_engine"
 }

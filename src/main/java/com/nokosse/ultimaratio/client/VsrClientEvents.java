@@ -242,10 +242,10 @@ public final class VsrClientEvents {
         if (camera == null) {
             return;
         }
-        // The free camera must not go past straight up or down (the picture would turn over); the Reaper's sensor
-        // only looks from the horizon down
+        // The free camera must not go past straight up or down (the picture would turn over); a drone's sensor ball
+        // hangs under the nose and only looks from the horizon down
         float pitch = camera.y;
-        float min = Vsr700Entity.clientPiloted instanceof Mq9ReaperEntity ? 0F : -MAX_CAMERA_PITCH;
+        float min = Vsr700Entity.clientPiloted != null ? 0F : -MAX_CAMERA_PITCH;
         float limited = Mth.clamp(pitch, min, MAX_CAMERA_PITCH);
         if (limited != pitch) {
             ClientMouseHandler.nacelleCameraPitch = sbwPitchOffset(ClientMouseHandler.nacelleCameraPitch + limited - pitch);

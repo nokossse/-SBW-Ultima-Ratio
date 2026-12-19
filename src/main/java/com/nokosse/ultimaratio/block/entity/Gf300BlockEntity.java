@@ -1,5 +1,8 @@
 package com.nokosse.ultimaratio.block.entity;
 
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
+import com.nokosse.ultimaratio.entity.RadarSky;
 import com.atsuishio.superbwarfare.block.entity.FuMO25BlockEntity;
 import com.atsuishio.superbwarfare.block.entity.FuMO25BlockEntity.FuncType;
 import com.atsuishio.superbwarfare.init.ModSounds;
@@ -8,6 +11,8 @@ import com.atsuishio.superbwarfare.tools.RadarScanner;
 import com.atsuishio.superbwarfare.tools.SeekTool;
 import com.github.mcmodderanchor.simplebedrockmodel.v2.common.model.runtime.BakedModelInstance;
 import com.nokosse.ultimaratio.block.Gf300Block;
+import com.nokosse.ultimaratio.client.MotorSounds;
+import com.nokosse.ultimaratio.entity.RadarTracks;
 import com.nokosse.ultimaratio.inventory.Gf300Menu;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -50,8 +55,21 @@ public class Gf300BlockEntity extends BlockEntity implements MenuProvider {
 
     private FuncType funcType = FuncType.NORMAL;
     private boolean powered;
+    /** The on/off button of its screen (saved; on by default, as before the button). */
+    private boolean enabled = true;
+    private final RadarTracks tracks = new RadarTracks();
     private int tick;
+    /** Entity id the antenna is locked on (it stops turning and follows it), -1: none. Synced, not saved: ids change on reload. */
+    private int lockTarget = -1;
+    /** Where the locked target is, synced 4 times a second: the antenna follows it past the client's render distance. */
+    private Vec3 lockPos = Vec3.ZERO;
+    /** Server: open sky above the antenna (RadarSky), checked once a second. */
+    private boolean sky = true;
     private @Nullable UUID ownerUUID;
+
+    /** Client: the antenna's turn from the block's FACING (degrees, clockwise), this tick and last. */
+    private float antennaDeg, antennaDegO;
+    private MotorSounds.Antenna antennaSound;
 
     // client render state
     public @Nullable BakedModelInstance modelInstance;
@@ -115,14 +133,113 @@ public class Gf300BlockEntity extends BlockEntity implements MenuProvider {
         return tick;
     }
 
+    public boolean isEnabled() {
+        return enabled;
+    }
+
+    public void toggle() {
+        this.enabled = !this.enabled;
+        this.sync();
+    }
+
+    public int lockTarget() {
+        return lockTarget;
+    }
+
+    /** Scan centre: half a block above the template's top. */
+    public Vec3 scanCenter() {
+        BlockPos pos = this.worldPosition;
+        return new Vec3(pos.getX() + 0.5, pos.getY() + radar().sizeY + 0.5, pos.getZ() + 0.5);
+    }
+
+    public double range() {
+        return (isWider() ? 2 : 1) * radar().range.get();
+    }
+
+    /** Lock on {@code id} (RadarLockMessage) if the radar runs and the target is in range; -1 unlocks. */
+    public void lock(int id) {
+        // a client may name any entity id: only one the scope shows, or the lock would reveal what the radar never saw
+        if (id >= 0 && (!this.powered || !(this.level instanceof ServerLevel level) || !this.tracks.holds(id)
+                || RadarTracks.lockable(level, id, scanCenter(), range()) == null)) {
+            return;
+        }
+        this.lockTarget = id;
+        this.sync();
+    }
+
+    /** Server: the locked target while the radar runs and it is alive and in range; the lock drops otherwise. */
+    private @Nullable Entity lockedEntity(ServerLevel level) {
+        if (this.lockTarget < 0) return null;
+        Entity e = this.powered ? RadarTracks.lockable(level, this.lockTarget, scanCenter(), range()) : null;
+        if (e == null) {
+            this.lockTarget = -1;
+            this.sync();
+        } else if (level.getGameTime() % 5 == 0) {
+            this.lockPos = e.position();
+            this.sync();
+        }
+        return e;
+    }
+
+    public boolean hasSky() {
+        return sky;
+    }
+
+    public Gf300Block radarBlock() {
+        return radar();
+    }
+
+    public boolean isWider() {
+        return funcType == FuncType.WIDER;
+    }
+
+    // --- client ------------------------------------------------------------------------------------------------
+
+    /**
+     * The antenna turns while the block is POWERED (GF300, GM400, Giraffe 1X); locked, it slews toward the target at its
+     * turning speed and stops on it. Its motor sound follows the speed.
+     */
+    public static void clientTick(Level level, BlockPos pos, BlockState state, Gf300BlockEntity be) {
+        float speed = be.degreesPerTick(), step = 0F;
+        if (state.getValue(Gf300Block.POWERED)) {
+            step = speed;
+            Entity loaded = be.lockTarget < 0 ? null : level.getEntity(be.lockTarget);
+            // beyond render distance the client has no entity: the server's synced position
+            Vec3 target = be.lockTarget < 0 ? null : loaded != null ? loaded.position() : be.lockPos;
+            if (target != null) {
+                Vec3 to = target.subtract(be.scanCenter());
+                float yaw = (float) Math.toDegrees(Math.atan2(-to.x, to.z));
+                float want = Mth.wrapDegrees(yaw - state.getValue(Gf300Block.FACING).toYRot());
+                // eased, not snapped: the target's position comes 4 times a second
+                step = Mth.clamp(com.nokosse.ultimaratio.entity.RadarVehicleEntity.LOCK_EASE * Mth.wrapDegrees(want - be.antennaDeg), -speed, speed);
+            }
+        }
+        be.antennaDeg = Mth.wrapDegrees(be.antennaDeg + step);
+        be.antennaDegO = be.antennaDeg - step;
+        if (be.antennaSound == null) {
+            Vec3 center = Vec3.atCenterOf(pos);
+            be.antennaSound = new MotorSounds.Antenna(() -> center, 0.8F, 0.8F, () -> !be.isRemoved());
+        }
+        be.antennaSound.tick(step, speed);
+    }
+
+    /** Client: the antenna's turn for the renderer (YN, degrees). */
+    public float antennaDeg(float partialTick) {
+        return Mth.lerp(partialTick, this.antennaDegO, this.antennaDeg);
+    }
+
     // --- server ------------------------------------------------------------------------------------------------
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, Gf300BlockEntity be) {
         int stored = be.energy.getEnergyStored();
         boolean on = state.getValue(Gf300Block.POWERED);
 
+        if (level instanceof ServerLevel serverLevel && level.getGameTime() % 20 == 0) {
+            be.sky = RadarSky.clear(level, be.scanCenter());
+        }
         if (on) {
-            be.tick++;
+            // locked: the antenna stops turning (it points at the target, Gf300BlockEntityRenderer)
+            if (!(level instanceof ServerLevel serverLevel) || be.lockedEntity(serverLevel) == null) be.tick++;
             be.sync();
         }
 
@@ -131,7 +248,7 @@ public class Gf300BlockEntity extends BlockEntity implements MenuProvider {
         int cost = be.radar().energyCost * (be.funcType == FuncType.WIDER
                 ? FuMO25BlockEntity.MAX_ENERGY_COST / FuMO25BlockEntity.DEFAULT_ENERGY_COST : 1);
 
-        if (stored < cost) {
+        if (stored < cost || !be.enabled || !be.sky) {
             if (on) {
                 level.setBlockAndUpdate(pos, state.setValue(Gf300Block.POWERED, false));
                 level.playSound(null, pos, ModSounds.RADAR_SEARCH_END.get(), SoundSource.BLOCKS, 1f, 1f);
@@ -157,6 +274,12 @@ public class Gf300BlockEntity extends BlockEntity implements MenuProvider {
                 if (owner != null) scanEntities(serverLevel, pos, be, owner);
             }
         }
+        if (level instanceof ServerLevel serverLevel) {
+            if (!be.powered) be.tracks.clear();
+            // the scope of whoever has this radar's screen open
+            be.tracks.send(serverLevel, cycle, serverLevel.players().stream()
+                    .filter(p -> p.containerMenu instanceof Gf300Menu menu && menu.isFor(pos)).toList());
+        }
 
         while (be.tick > cycle) be.tick -= cycle;
         while (be.tick <= 0) be.tick += cycle;
@@ -175,18 +298,23 @@ public class Gf300BlockEntity extends BlockEntity implements MenuProvider {
         boolean wider = be.funcType == FuncType.WIDER;
         Gf300Block radar = be.radar();
         // half a block above the template's top
-        Vec3 center = new Vec3(pos.getX() + 0.5, pos.getY() + radar.sizeY + 0.5, pos.getZ() + 0.5);
-        float azimuth = be.tick * be.degreesPerTick();
+        Vec3 center = be.scanCenter();
+        Entity locked = be.lockedEntity(level);
+        double azimuth = locked != null ? RadarTracks.scanYaw(center, locked.position()) : be.tick * be.degreesPerTick();
         String sourceId = "block_" + pos.getX() + "_" + pos.getY() + "_" + pos.getZ();
 
         var vehicles = new RadarScanner.RadarConfig(player, center, (wider ? 2 : 1) * radar.range.get(), SWEEP_ANGLE, azimuth, 0.0,
                 RadarScanner.SearchType.VEHICLES, null, null, true, true, sourceId, true);
         RadarScanner.INSTANCE.sendRadarConfig(vehicles, level);
-        radar.kind.filter(level, RadarScanner.INSTANCE.scan(level, vehicles)).sendToClients(player, level, vehicles.getShareWithTeammates());
+        var seen = radar.kind.filter(level, RadarScanner.INSTANCE.scan(level, vehicles));
+        seen.sendToClients(player, level, vehicles.getShareWithTeammates());
+        be.tracks.add(level, seen);
 
         var living = new RadarScanner.RadarConfig(player, center, (wider ? 96 : 128) * radar.livingMult, SWEEP_ANGLE, azimuth, 0.0,
                 RadarScanner.SearchType.LIVING, null, null, true, true, sourceId, true);
-        radar.kind.filter(level, RadarScanner.INSTANCE.scan(level, living)).sendToClients(player, level, living.getShareWithTeammates());
+        seen = radar.kind.filter(level, RadarScanner.INSTANCE.scan(level, living));
+        seen.sendToClients(player, level, living.getShareWithTeammates());
+        be.tracks.add(level, seen);
     }
 
     public void sync() {
@@ -229,8 +357,12 @@ public class Gf300BlockEntity extends BlockEntity implements MenuProvider {
         if (tag.contains("Energy")) this.energy.deserializeNBT(registries, tag.get("Energy"));
         this.funcType = FuncType.values()[Math.max(0, Math.min(tag.getInt("Type"), FuncType.values().length - 1))];
         this.powered = tag.getBoolean("Powered");
+        this.enabled = !tag.contains("Enabled") || tag.getBoolean("Enabled");
         this.tick = tag.getInt("Tick");
         if (tag.hasUUID("OwnerUUID")) this.ownerUUID = tag.getUUID("OwnerUUID");
+        // only in the update tag: from disk, no lock
+        this.lockTarget = tag.contains("UrLock") ? tag.getInt("UrLock") : -1;
+        this.lockPos = new Vec3(tag.getDouble("UrLockX"), tag.getDouble("UrLockY"), tag.getDouble("UrLockZ"));
     }
 
     @Override
@@ -239,6 +371,7 @@ public class Gf300BlockEntity extends BlockEntity implements MenuProvider {
         tag.put("Energy", this.energy.serializeNBT(registries));
         tag.putInt("Type", this.funcType.ordinal());
         tag.putBoolean("Powered", this.powered);
+        tag.putBoolean("Enabled", this.enabled);
         tag.putInt("Tick", this.tick);
         if (this.ownerUUID != null) tag.putUUID("OwnerUUID", this.ownerUUID);
     }
@@ -247,6 +380,10 @@ public class Gf300BlockEntity extends BlockEntity implements MenuProvider {
     public @NotNull CompoundTag getUpdateTag(@NotNull HolderLookup.Provider registries) {
         CompoundTag tag = new CompoundTag();
         this.saveAdditional(tag, registries);
+        tag.putInt("UrLock", this.lockTarget);
+        tag.putDouble("UrLockX", this.lockPos.x);
+        tag.putDouble("UrLockY", this.lockPos.y);
+        tag.putDouble("UrLockZ", this.lockPos.z);
         return tag;
     }
 

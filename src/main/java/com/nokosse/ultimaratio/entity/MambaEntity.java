@@ -14,10 +14,9 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundEvent;
+import com.nokosse.ultimaratio.init.ModSounds;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -29,7 +28,6 @@ import com.atsuishio.superbwarfare.entity.projectile.MissileProjectile;
 import com.nokosse.ultimaratio.entity.projectile.Aster30MissileEntity;
 import com.atsuishio.superbwarfare.entity.projectile.SwarmDroneEntity;
 import com.atsuishio.superbwarfare.entity.vehicle.base.VehicleEntity;
-import com.atsuishio.superbwarfare.init.ModTags;
 import com.atsuishio.superbwarfare.tools.SeekTool;
 import org.jetbrains.annotations.Nullable;
 
@@ -47,11 +45,11 @@ public class MambaEntity extends SpArtilleryEntity {
 
     public static final EntityDataAccessor<Boolean> AUTO =
             SynchedEntityData.defineId(MambaEntity.class, EntityDataSerializers.BOOLEAN);
+    /** What auto fire engages: AUTO_BOTH, AUTO_AIRCRAFT or AUTO_MISSILES. */
+    public static final EntityDataAccessor<Integer> AUTO_TARGETS =
+            SynchedEntityData.defineId(MambaEntity.class, EntityDataSerializers.INT);
+    public static final int AUTO_BOTH = 0, AUTO_AIRCRAFT = 1, AUTO_MISSILES = 2;
 
-    /** Aircraft and vehicles are engaged out to this distance (missiles: see MISSILE_RANGE and the radar picture). */
-    private static final double AUTO_RANGE = 512.0;
-    /** Safety net: an enemy missile this close is engaged even with no radar covering it (radar-spotted ones have no limit). */
-    private static final double MISSILE_RANGE = 1000.0;
     private static final int AUTO_COOLDOWN_TICKS = 60;
     private static final int AUTO_RETARGET_TICKS = 200;
     /** The idle search queries a 2 km box: twice a second is enough for a missile battery and spares the server. */
@@ -74,7 +72,7 @@ public class MambaEntity extends SpArtilleryEntity {
     private static final String LAUNCHER_PACK_ANIM = "launcher_pack";
 
     private static final int STAB_DURATION_TICKS = 200;
-    private static final int DEPLOY_DURATION_TICKS = 247;
+    private static final int DEPLOY_DURATION_TICKS = 260;
 
     private int clientPhase = PHASE_IDLE;
 
@@ -120,10 +118,20 @@ public class MambaEntity extends SpArtilleryEntity {
         builder.define(PHASE_TICKS, 0);
         builder.define(DEPLOYED, false);
         builder.define(AUTO, false);
+        builder.define(AUTO_TARGETS, AUTO_BOTH);
     }
 
     public boolean isAuto() {
         return this.entityData.get(AUTO);
+    }
+
+    public int autoTargets() {
+        return this.hasTargetFilter() ? this.entityData.get(AUTO_TARGETS) : AUTO_AIRCRAFT;
+    }
+
+    /** Auto fire picks aircraft and/or missiles (the MAMBA); without it, aircraft only (the VL MICA). */
+    protected boolean hasTargetFilter() {
+        return true;
     }
 
     /** Launchers that can fire on their own (the MAMBA); the HADES is a surface-to-surface missile and cannot. */
@@ -146,36 +154,62 @@ public class MambaEntity extends SpArtilleryEntity {
         return DEPLOY_DURATION_TICKS;
     }
 
-    /**
-     * Like the CIWS: shift + right click from outside toggles ACTIVE/INACTIVE. The first driver (else the first user) becomes the owner; the
-     * owner and their team may switch it.
-     */
-    @Override
-    public InteractionResult interact(Player player, InteractionHand hand) {
-        if (this.hasAutoMode() && player.isCrouching() && !this.isWreck() && !this.getLocked()
-                && !player.getMainHandItem().is(ModTags.Items.TOOLS_CROWBAR)) {
-            if (this.owner == null) {
-                this.owner = player.getUUID();
-            }
-            if (!OwnerTeam.canControl(this.level(), this.owner, player)) {
-                if (!this.level().isClientSide) {
-                    player.displayClientMessage(Component.translatable("tips.ultimaratio.auto.other_team")
-                            .withStyle(ChatFormatting.RED), true);
-                }
-                return InteractionResult.sidedSuccess(this.level().isClientSide);
-            }
-            if (!this.level().isClientSide) {
-                boolean auto = !this.isAuto();
-                this.entityData.set(AUTO, auto);
-                player.displayClientMessage(Component.translatable(auto
-                        ? "tips.superbwarfare.auto_aimable_entity.active"
-                        : "tips.superbwarfare.auto_aimable_entity.inactive"), true);
-                this.level().playSound(null, player.blockPosition(), SoundEvents.ARROW_HIT_PLAYER,
-                        SoundSource.PLAYERS, 0.5F, 1.0F);
-            }
-            return InteractionResult.sidedSuccess(this.level().isClientSide);
+    /** Plays over the whole deploy (stabilization + launcher), 23 s. Null: silent. */
+    @Nullable
+    protected SoundEvent deploySound() {
+        return ModSounds.SAMPT_DEPLOY.get();
+    }
+
+    /** Plays over the whole pack-up (launcher + stabilization), 23 s. Null: silent. */
+    @Nullable
+    protected SoundEvent foldSound() {
+        return ModSounds.SAMPT_FOLD.get();
+    }
+
+    private void playPhaseSound(@Nullable SoundEvent sound) {
+        if (sound != null) {
+            this.level().playSound(null, this.getX(), this.getY(), this.getZ(), sound, SoundSource.NEUTRAL, 2.0F, 1.0F);
         }
-        return super.interact(player, hand);
+    }
+
+    /**
+     * The auto button under the inventory (FighterRadarToggleMessage), like the CIWS's switch. Each press steps off,
+     * aircraft and missiles, aircraft only, missiles only, off. The first driver (else the first user) becomes the owner;
+     * the owner and their team may switch it.
+     */
+    public void toggleAuto(Player player) {
+        if (!this.hasAutoMode() || this.isWreck() || this.getLocked()) {
+            return;
+        }
+        if (this.owner == null) {
+            this.owner = player.getUUID();
+        }
+        if (!OwnerTeam.canControl(this.level(), this.owner, player)) {
+            player.displayClientMessage(Component.translatable("tips.ultimaratio.auto.other_team")
+                    .withStyle(ChatFormatting.RED), true);
+            return;
+        }
+        if (!this.isAuto()) {
+            this.entityData.set(AUTO, true);
+            this.entityData.set(AUTO_TARGETS, AUTO_BOTH);
+        } else if (this.hasTargetFilter() && this.autoTargets() < AUTO_MISSILES) {
+            this.entityData.set(AUTO_TARGETS, this.autoTargets() + 1);
+        } else {
+            this.entityData.set(AUTO, false);
+        }
+    }
+
+    /** Has the auto button (the MAMBA, the VL MICA; not the HADES). */
+    public boolean canAutoFire() {
+        return this.hasAutoMode();
+    }
+
+    /**
+     * How far the battery engages on its own, and how far its gunner locks what is beyond view (SeekToolBuilderMixin).
+     * Missiles a friendly radar holds are engaged at any range.
+     */
+    public double autoRange() {
+        return 1000.0;
     }
 
     private void tickAutoFire() {
@@ -192,9 +226,9 @@ public class MambaEntity extends SpArtilleryEntity {
         Stream<Entity> radarMissiles = ownerPlayer == null || !(this.level() instanceof ServerLevel server)
                 ? Stream.empty() : RadarPicture.missilesFor(server, ownerPlayer).stream();
         Entity target = Stream.concat(this.level()
-                        .getEntities(this, this.getBoundingBox().inflate(MISSILE_RANGE),
+                        .getEntities(this, this.getBoundingBox().inflate(this.autoRange()),
                                 e -> this.isAutoTarget(e, ownerPlayer, minY)
-                                        && (!(e instanceof MissileProjectile) || e.distanceToSqr(this) <= MISSILE_RANGE * MISSILE_RANGE))
+                                        && e.distanceToSqr(this) <= this.autoRange() * this.autoRange())
                         .stream(), radarMissiles.filter(e -> this.isAutoTarget(e, ownerPlayer, minY)))
                 .min(Comparator.comparingDouble(this::distanceToSqr))
                 .orElse(null);
@@ -209,7 +243,11 @@ public class MambaEntity extends SpArtilleryEntity {
     private boolean isAutoTarget(Entity e, @Nullable Player ownerPlayer, double minY) {
         // a missile is a threat at any height and range (it dives under minY on the way in)
         if (!e.isAlive() || !(e instanceof MissileProjectile)
-                && (e.getY() < minY || e.distanceToSqr(this) > AUTO_RANGE * AUTO_RANGE)) {
+                && (e.getY() < minY || e.distanceToSqr(this) > this.autoRange() * this.autoRange())) {
+            return false;
+        }
+        int targets = this.autoTargets();
+        if (targets == AUTO_AIRCRAFT && e instanceof MissileProjectile || targets == AUTO_MISSILES && !(e instanceof MissileProjectile)) {
             return false;
         }
         // do not stack missiles on a target already engaged
@@ -245,6 +283,7 @@ public class MambaEntity extends SpArtilleryEntity {
         compound.putInt("Phase", this.getPhase());
         compound.putInt("PhaseTicks", this.getPhaseTicks());
         compound.putBoolean("Auto", this.isAuto());
+        compound.putInt("AutoTargets", this.autoTargets());
         if (this.owner != null) {
             compound.putUUID("AutoOwner", this.owner);
         }
@@ -257,6 +296,7 @@ public class MambaEntity extends SpArtilleryEntity {
             this.setPhase(compound.getInt("Phase"));
         }
         this.entityData.set(AUTO, compound.getBoolean("Auto"));
+        this.entityData.set(AUTO_TARGETS, compound.getInt("AutoTargets"));
         if (compound.hasUUID("AutoOwner")) {
             this.owner = compound.getUUID("AutoOwner");
         }
@@ -313,6 +353,7 @@ public class MambaEntity extends SpArtilleryEntity {
 
         if (phase == PHASE_IDLE) {
             if (gunner != null && this.isImmobile()) {
+                this.playPhaseSound(this.deploySound());
                 this.setPhase(PHASE_STAB);
                 this.setPhaseTicks(this.stabTicks());
             }
@@ -375,6 +416,7 @@ public class MambaEntity extends SpArtilleryEntity {
             this.setPhaseTicks(this.stabTicks());
             return;
         }
+        this.playPhaseSound(this.foldSound());
         this.setPhase(PHASE_PACK_DEPLOY);
         this.setPhaseTicks(this.deployTicks());
     }

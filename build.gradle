@@ -55,6 +55,15 @@ neoForge {
 
 sourceSets.main.resources { srcDir 'src/generated/resources' }
 
+// SHA-256 of the committed jars: a swapped file stops the build
+[
+    'libs/mae-1.1.4.jar'                                   : '33eaf56a1251eecf7ab35c5d1a320b354ab1da5e70ec0f59d6c679ac8d71c07c',
+    'libs/SimpleBedrockModel-2.5.1.1-neoforge-mc1.21.1.jar': '324a3a1ca3f016478de8d67d3a505fe08c15f353a6bc961062a0320ab19f75e6',
+].each { path, sha ->
+    def actual = java.security.MessageDigest.getInstance('SHA-256').digest(file(path).bytes).encodeHex().toString()
+    if (actual != sha) throw new GradleException("Checksum mismatch for ${path}: ${actual}")
+}
+
 dependencies {
     implementation "thedarkcolour:kotlinforforge-neoforge:5.10.0"
     implementation 'maven.modrinth:superb-warfare:bl7W8fjU' // 0.8.9.2

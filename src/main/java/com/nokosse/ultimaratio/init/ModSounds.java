@@ -11,6 +11,12 @@ public class ModSounds {
     public static final DeferredRegister<SoundEvent> REGISTRY =
             DeferredRegister.create(BuiltInRegistries.SOUND_EVENT, UltimaRatio.MODID);
 
+    /** Half-Life 2 health pickup, played when the VAB-SAN heals a rear passenger. */
+    public static final DeferredHolder<SoundEvent, SoundEvent> VAB_SAN_HEAL = REGISTRY.register(
+            "vab_san_heal",
+            () -> SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(UltimaRatio.MODID, "vab_san_heal"))
+    );
+
     public static final DeferredHolder<SoundEvent, SoundEvent> MORTAR_FIRE = REGISTRY.register(
             "mortar_fire",
             () -> SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(UltimaRatio.MODID, "mortar_fire"))
@@ -35,5 +41,160 @@ public class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> CAESAR_FIRE = REGISTRY.register(
             "caesar_fire",
             () -> SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(UltimaRatio.MODID, "caesar_fire"))
+    );
+
+    public static final DeferredHolder<SoundEvent, SoundEvent> A400M_HATCH = REGISTRY.register(
+            "a400m_hatch",
+            () -> SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(UltimaRatio.MODID, "a400m_hatch"))
+    );
+
+    public static final DeferredHolder<SoundEvent, SoundEvent> SAMPT_DEPLOY = REGISTRY.register(
+            "sampt_deploy",
+            () -> SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(UltimaRatio.MODID, "sampt_deploy"))
+    );
+
+    public static final DeferredHolder<SoundEvent, SoundEvent> SAMPT_FOLD = REGISTRY.register(
+            "sampt_fold",
+            () -> SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(UltimaRatio.MODID, "sampt_fold"))
+    );
+
+
+    public static final DeferredHolder<SoundEvent, SoundEvent> RAFALE_ENGINE = REGISTRY.register(
+            "rafale_engine",
+            () -> SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(UltimaRatio.MODID, "rafale_engine"))
+    );
+
+    public static final DeferredHolder<SoundEvent, SoundEvent> RAFALE_ENGINE_START = REGISTRY.register(
+            "rafale_engine_start",
+            () -> SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(UltimaRatio.MODID, "rafale_engine_start"))
+    );
+
+    public static final DeferredHolder<SoundEvent, SoundEvent> RAFALE_ENGINE_INTERIOR = REGISTRY.register(
+            "rafale_engine_interior",
+            () -> SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(UltimaRatio.MODID, "rafale_engine_interior"))
+    );
+
+    public static final DeferredHolder<SoundEvent, SoundEvent> RAFALE_ENGINE_STOP_INTERIOR = REGISTRY.register(
+            "rafale_engine_stop_interior",
+            () -> SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(UltimaRatio.MODID, "rafale_engine_stop_interior"))
+    );
+
+    public static final DeferredHolder<SoundEvent, SoundEvent> RAFALE_AIR_INTERIOR = REGISTRY.register(
+            "rafale_air_interior",
+            () -> SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(UltimaRatio.MODID, "rafale_air_interior"))
+    );
+
+    public static final DeferredHolder<SoundEvent, SoundEvent> RAFALE_AFTERBURNER_3P = REGISTRY.register(
+            "rafale_afterburner_3p",
+            () -> SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(UltimaRatio.MODID, "rafale_afterburner_3p"))
+    );
+
+    public static final DeferredHolder<SoundEvent, SoundEvent> RAFALE_IDLE_3P = REGISTRY.register(
+            "rafale_idle_3p",
+            () -> SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(UltimaRatio.MODID, "rafale_idle_3p"))
+    );
+
+    public static final DeferredHolder<SoundEvent, SoundEvent> RAFALE_ENGINE_START_INTERIOR = REGISTRY.register(
+            "rafale_engine_start_interior",
+            () -> SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(UltimaRatio.MODID, "rafale_engine_start_interior"))
+    );
+
+    public static final DeferredHolder<SoundEvent, SoundEvent> RAFALE_ENGINE_STOP_3P = REGISTRY.register(
+            "rafale_engine_stop_3p",
+            () -> SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(UltimaRatio.MODID, "rafale_engine_stop_3p"))
+    );
+
+    public static final DeferredHolder<SoundEvent, SoundEvent> RAFALE_AFTERBURNER_3P_TOP = REGISTRY.register(
+            "rafale_afterburner_3p_top",
+            () -> SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(UltimaRatio.MODID, "rafale_afterburner_3p_top"))
+    );
+
+    public static final DeferredHolder<SoundEvent, SoundEvent> RAFALE_GEAR_START = REGISTRY.register(
+            "rafale_gear_start",
+            () -> SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(UltimaRatio.MODID, "rafale_gear_start"))
+    );
+
+    public static final DeferredHolder<SoundEvent, SoundEvent> RAFALE_GEAR_LOOP = REGISTRY.register(
+            "rafale_gear_loop",
+            () -> SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(UltimaRatio.MODID, "rafale_gear_loop"))
+    );
+
+    public static final DeferredHolder<SoundEvent, SoundEvent> VL_MICA_DEPLOY = REGISTRY.register(
+            "vl_mica_deploy",
+            () -> SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(UltimaRatio.MODID, "vl_mica_deploy"))
+    );
+
+    public static final DeferredHolder<SoundEvent, SoundEvent> VL_MICA_FOLD = REGISTRY.register(
+            "vl_mica_fold",
+            () -> SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(UltimaRatio.MODID, "vl_mica_fold"))
+    );
+
+    public static final DeferredHolder<SoundEvent, SoundEvent> ARABEL_DEPLOY = REGISTRY.register(
+            "arabel_deploy",
+            () -> SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(UltimaRatio.MODID, "arabel_deploy"))
+    );
+
+    public static final DeferredHolder<SoundEvent, SoundEvent> ARABEL_FOLD = REGISTRY.register(
+            "arabel_fold",
+            () -> SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(UltimaRatio.MODID, "arabel_fold"))
+    );
+
+    public static final DeferredHolder<SoundEvent, SoundEvent> GF300_DEPLOY = REGISTRY.register(
+            "gf300_deploy",
+            () -> SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(UltimaRatio.MODID, "gf300_deploy"))
+    );
+
+    public static final DeferredHolder<SoundEvent, SoundEvent> GF300_FOLD = REGISTRY.register(
+            "gf300_fold",
+            () -> SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(UltimaRatio.MODID, "gf300_fold"))
+    );
+
+    public static final DeferredHolder<SoundEvent, SoundEvent> CAESAR_DEPLOY = REGISTRY.register(
+            "caesar_deploy",
+            () -> SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(UltimaRatio.MODID, "caesar_deploy"))
+    );
+
+    public static final DeferredHolder<SoundEvent, SoundEvent> CAESAR_FOLD = REGISTRY.register(
+            "caesar_fold",
+            () -> SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(UltimaRatio.MODID, "caesar_fold"))
+    );
+
+    /** OPEX aircraft_gui alarm, looped while a radar's screen shows an enemy or neutral missile. */
+    public static final DeferredHolder<SoundEvent, SoundEvent> RADAR_MISSILE = REGISTRY.register(
+            "radar_missile",
+            () -> SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(UltimaRatio.MODID, "radar_missile"))
+    );
+
+    /** OPEX aircraft_gui chime: a radar's screen picks up a new enemy aircraft. */
+    public static final DeferredHolder<SoundEvent, SoundEvent> RADAR_CONTACT = REGISTRY.register(
+            "radar_contact",
+            () -> SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(UltimaRatio.MODID, "radar_contact"))
+    );
+
+    /** OPEX aircraft_gui button click: the radar's on/off switch, for whoever presses it. */
+    public static final DeferredHolder<SoundEvent, SoundEvent> RADAR_SWITCH = REGISTRY.register(
+            "radar_switch",
+            () -> SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(UltimaRatio.MODID, "radar_switch"))
+    );
+
+    public static final DeferredHolder<SoundEvent, SoundEvent> RADAR_MOTOR_START = REGISTRY.register(
+            "radar_motor_start",
+            () -> SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(UltimaRatio.MODID, "radar_motor_start"))
+    );
+
+    public static final DeferredHolder<SoundEvent, SoundEvent> RADAR_MOTOR_LOOP = REGISTRY.register(
+            "radar_motor_loop",
+            () -> SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(UltimaRatio.MODID, "radar_motor_loop"))
+    );
+
+    public static final DeferredHolder<SoundEvent, SoundEvent> RADAR_MOTOR_STOP = REGISTRY.register(
+            "radar_motor_stop",
+            () -> SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(UltimaRatio.MODID, "radar_motor_stop"))
+    );
+
+    /** RWR beep, once a second while a radar that is not a friend sees the aircraft (RwrClient). */
+    public static final DeferredHolder<SoundEvent, SoundEvent> RWR_APPEAR_ON_RADAR = REGISTRY.register(
+            "rwr_appear_on_radar",
+            () -> SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(UltimaRatio.MODID, "rwr_appear_on_radar"))
     );
 }

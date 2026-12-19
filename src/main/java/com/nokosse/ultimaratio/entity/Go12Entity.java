@@ -3,8 +3,11 @@ package com.nokosse.ultimaratio.entity;
 import com.atsuishio.superbwarfare.entity.vehicle.base.VehicleEntity;
 import com.atsuishio.superbwarfare.init.ModTags;
 import com.nokosse.ultimaratio.UltimaRatioConfig;
+import com.nokosse.ultimaratio.client.MotorSounds;
 import com.nokosse.ultimaratio.init.ModBlocks;
 import com.nokosse.ultimaratio.inventory.Go12Menu;
+import net.minecraft.network.chat.Component;
+import net.minecraft.ChatFormatting;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -55,6 +58,8 @@ public class Go12Entity extends VehicleEntity {
     /** Energy restored from the item, applied on the first server tick (the storage is ready by then). */
     private int pendingEnergy = -1;
 
+    private boolean clientRunning;
+
     public Go12Entity(EntityType<Go12Entity> type, Level level) {
         super(type, level);
     }
@@ -80,6 +85,11 @@ public class Go12Entity extends VehicleEntity {
     }
 
     public void toggle(Player player) {
+        if (!OwnerTeam.canControl(this.level(), this.owner, player)) {
+            player.displayClientMessage(Component.translatable("tips.ultimaratio.auto.other_team")
+                    .withStyle(ChatFormatting.RED), true);
+            return;
+        }
         this.entityData.set(ON, !isOn());
         this.level().playSound(null, this.blockPosition(), SoundEvents.LEVER_CLICK, SoundSource.BLOCKS, 0.5F, isOn() ? 0.6F : 0.5F);
     }
@@ -116,7 +126,14 @@ public class Go12Entity extends VehicleEntity {
     @Override
     public void baseTick() {
         super.baseTick();
-        if (!(this.level() instanceof ServerLevel level)) return;
+        if (!(this.level() instanceof ServerLevel level)) {
+            if (isRunning() != this.clientRunning) {
+                this.clientRunning = isRunning();
+                // a man-portable set: a small, higher-pitched motor
+                MotorSounds.antenna(this.clientRunning, this::position, 0.25F, 1.6F, () -> !this.isRemoved() && isRunning());
+            }
+            return;
+        }
         if (this.pendingEnergy >= 0) {
             this.setEnergy(this.pendingEnergy);
             this.pendingEnergy = -1;

@@ -4,6 +4,7 @@ import com.nokosse.ultimaratio.UltimaRatio;
 import com.nokosse.ultimaratio.client.renderer.Aster30MissileRenderer;
 import com.nokosse.ultimaratio.client.renderer.MeteorRenderer;
 import com.nokosse.ultimaratio.client.renderer.MicaRenderer;
+import com.nokosse.ultimaratio.client.renderer.Agm88Renderer;
 import com.nokosse.ultimaratio.client.renderer.ScalpEgRenderer;
 import com.nokosse.ultimaratio.client.renderer.CaesarRenderer;
 import com.nokosse.ultimaratio.client.renderer.Gf300BlockEntityRenderer;
@@ -12,11 +13,16 @@ import com.nokosse.ultimaratio.client.renderer.HadesMissileRenderer;
 import com.nokosse.ultimaratio.client.renderer.HadesRenderer;
 import com.nokosse.ultimaratio.client.renderer.TriomphantRenderer;
 import com.nokosse.ultimaratio.client.renderer.KeraxRenderer;
+import com.nokosse.ultimaratio.client.renderer.LoganRenderer;
+import com.nokosse.ultimaratio.client.renderer.LoganSwarmRenderer;
 import com.nokosse.ultimaratio.client.renderer.LeclercAzurRenderer;
 import com.nokosse.ultimaratio.client.renderer.LeclercXlrRenderer;
 import com.nokosse.ultimaratio.client.renderer.MambaRenderer;
 import com.nokosse.ultimaratio.client.renderer.Mq9ReaperRenderer;
+import com.nokosse.ultimaratio.client.renderer.EurofighterRenderer;
+import com.nokosse.ultimaratio.client.renderer.F35Renderer;
 import com.nokosse.ultimaratio.client.renderer.RafaleRenderer;
+import com.nokosse.ultimaratio.client.renderer.A400mRenderer;
 import com.nokosse.ultimaratio.client.renderer.RadarTruckRenderer;
 import com.nokosse.ultimaratio.client.renderer.ThundartRenderer;
 import com.nokosse.ultimaratio.client.renderer.ThundartRocketRenderer;
@@ -42,6 +48,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.minecraft.client.gui.screens.MenuScreens;
 import com.nokosse.ultimaratio.client.screen.Vsr700Screen;
+import com.nokosse.ultimaratio.inventory.F35Menu;
 import com.nokosse.ultimaratio.inventory.Mq9Menu;
 import com.nokosse.ultimaratio.inventory.Vsr700Menu;
 import net.minecraft.resources.ResourceLocation;
@@ -59,8 +66,12 @@ public class ModEntityRenderers {
         event.registerEntityRenderer(ModEntities.SAMP_T_NG.get(), RadarTruckRenderer::groundFire);
         event.registerEntityRenderer(ModEntities.THUNDART.get(), ThundartRenderer::new);
         event.registerEntityRenderer(ModEntities.RENAULT_KERAX.get(), KeraxRenderer::new);
+        event.registerEntityRenderer(ModEntities.RENAULT_LOGAN.get(), LoganRenderer::new);
+        event.registerEntityRenderer(ModEntities.LOGAN_SWARM.get(), LoganSwarmRenderer::new);
         event.registerEntityRenderer(ModEntities.VBMR.get(), VbmrRenderer::new);
+        event.registerEntityRenderer(ModEntities.VBMR_SAN.get(), VbmrRenderer::new);
         event.registerEntityRenderer(ModEntities.VAB_P.get(), VabPRenderer::new);
+        event.registerEntityRenderer(ModEntities.VAB_SAN.get(), VabPRenderer::new);
         event.registerEntityRenderer(ModEntities.SERVAL.get(), VbmrRenderer::new);
         event.registerEntityRenderer(ModEntities.SERVAL_DSA.get(), VbmrRenderer::new);
         event.registerEntityRenderer(ModEntities.SERVAL_LAD.get(), VbmrRenderer::new);
@@ -68,16 +79,23 @@ public class ModEntityRenderers {
         event.registerEntityRenderer(ModEntities.LECLERC_XLR.get(), LeclercXlrRenderer::new);
         event.registerEntityRenderer(ModEntities.LECLERC_AZUR.get(), LeclercAzurRenderer::new);
         event.registerEntityRenderer(ModEntities.RAFALE_C.get(), RafaleRenderer::new);
+        event.registerEntityRenderer(ModEntities.F35A.get(), F35Renderer::new);
+        event.registerEntityRenderer(ModEntities.EUROFIGHTER.get(), EurofighterRenderer::new);
+        event.registerEntityRenderer(ModEntities.A400M.get(), A400mRenderer::new);
+        event.registerEntityRenderer(ModEntities.AIRDROP_CRATE.get(), com.nokosse.ultimaratio.client.renderer.AirdropCrateRenderer::new);
+        event.registerEntityRenderer(ModEntities.VEHICLE_CHUTE.get(), com.nokosse.ultimaratio.client.renderer.VehicleChuteRenderer::new);
         event.registerEntityRenderer(ModEntities.TIGRE.get(), TigreRenderer::new);
         event.registerEntityRenderer(ModEntities.AS350.get(), As350Renderer::new);
         event.registerEntityRenderer(ModEntities.VSR700.get(), Vsr700Renderer::new);
         event.registerEntityRenderer(ModEntities.GO12.get(), Go12Renderer::new);
+        event.registerEntityRenderer(ModEntities.BH3.get(), com.nokosse.ultimaratio.client.renderer.Bh3Renderer::new);
         event.registerEntityRenderer(ModEntities.MQ9_REAPER.get(), Mq9ReaperRenderer::new);
         event.registerEntityRenderer(ModEntities.TRIOMPHANT.get(), TriomphantRenderer::new);
         event.registerEntityRenderer(ModEntities.ASTER_30_MISSILE.get(), Aster30MissileRenderer::new);
         event.registerEntityRenderer(ModEntities.MICA.get(), MicaRenderer::new);
         event.registerEntityRenderer(ModEntities.METEOR.get(), MeteorRenderer::new);
         event.registerEntityRenderer(ModEntities.SCALP_EG.get(), ScalpEgRenderer::new);
+        event.registerEntityRenderer(ModEntities.AGM_88.get(), Agm88Renderer::new);
         event.registerEntityRenderer(ModEntities.THUNDART_ROCKET.get(), ThundartRocketRenderer::new);
         event.registerEntityRenderer(ModEntities.HADES_MISSILE.get(), HadesMissileRenderer::new);
         event.registerEntityRenderer(ModEntities.M51_MISSILE.get(), HadesMissileRenderer::new); // same assets as the HADES for now
@@ -102,7 +120,16 @@ public class ModEntityRenderers {
     public static void registerScreens(RegisterMenuScreensEvent event) {
         event.register(ModMenus.VSR700.get(), Vsr700Screen<Vsr700Menu>::new);
         event.register(ModMenus.MQ9.get(), Vsr700Screen<Mq9Menu>::new);
+        event.register(ModMenus.F35A.get(), Vsr700Screen<F35Menu>::new);
+        event.register(ModMenus.A400M.get(), com.nokosse.ultimaratio.client.screen.A400mScreen::new);
+        event.register(ModMenus.KERAX.get(), com.nokosse.ultimaratio.client.screen.KeraxScreen::new);
         event.register(ModMenus.GO12.get(), com.nokosse.ultimaratio.client.screen.Go12Screen::new);
+    }
+
+    @SubscribeEvent
+    public static void registerKeys(net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent event) {
+        event.register(com.nokosse.ultimaratio.client.A400mClientEvents.CARGO_RAMP);
+        event.register(com.nokosse.ultimaratio.client.FighterRadarClient.RADAR_KEY);
     }
 
     @SubscribeEvent
