@@ -1565,9 +1565,9 @@
         ],
         "BoundUpWithAmmoAmount": true,
         "ViewPosition": [
-          0,
-          0.88,
-          0.047
+          -1.023,
+          1.054,
+          4.15
         ]
       },
       "SoundInfo": {
