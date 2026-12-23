@@ -39,7 +39,7 @@ public final class FighterRadar {
     public static final int WARMUP = 200;
     /** Half angle of the swept cone, and half width of the beam, in degrees. */
     public static final float CONE = 30F, BEAM = 4F;
-    /** AESA (Rafale, F-35A, Eurofighter): no moving antenna, the whole cone is scanned every tick; 30 deg is where its edges reach the corners of the square scope (asin(half width / radius)). */
+    /** AESA (Rafale, F-35A, Eurofighter, Gripen E): no moving antenna, the whole cone is scanned every tick; 30 deg is where its edges reach the corners of the square scope (asin(half width / radius)). */
     public static final float AESA_CONE = 30F;
     private static final int AESA_TTL = 10;
     /** Degrees the beam travels per tick: one way across the cone in 1.5 s. */

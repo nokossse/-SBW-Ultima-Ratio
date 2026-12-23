@@ -143,8 +143,8 @@ public class RafaleRenderer extends GeoVehicleRenderer<RafaleEntity> {
             this.commandsInstance.renderToBuffer(
                     poseStack,
                     buffer,
-                    RenderType.entityTranslucent(COMMANDS_TEXTURE),
-                    BedrockModelRenderTypes.polyMeshCutout(COMMANDS_TEXTURE),
+                    RenderType.entityTranslucent(this.commandsTexture()),
+                    BedrockModelRenderTypes.polyMeshCutout(this.commandsTexture()),
                     packedLight,
                     OverlayTexture.NO_OVERLAY
             );
@@ -156,7 +156,7 @@ public class RafaleRenderer extends GeoVehicleRenderer<RafaleEntity> {
         // Glass and HUD planes last, in a translucent pass that does not write depth.
         this.glass(instance, this.getTextureLocation(entity), poseStack, buffer, packedLight);
         if (this.commandsInstance != null) {
-            this.glass(this.commandsInstance, COMMANDS_TEXTURE, poseStack, buffer, packedLight);
+            this.glass(this.commandsInstance, this.commandsTexture(), poseStack, buffer, packedLight);
         }
 
         float reheat = Mth.lerp(partialTicks, entity.afterburnerO, entity.afterburner);
@@ -173,6 +173,10 @@ public class RafaleRenderer extends GeoVehicleRenderer<RafaleEntity> {
     /** Dashboard model, drawn with rafale_commands.png (the Eurofighter's has the same UV layout). */
     protected ResourceLocation commandsModel() {
         return COMMANDS_MODEL;
+    }
+
+    protected ResourceLocation commandsTexture() {
+        return COMMANDS_TEXTURE;
     }
 
     /** The Rafale's separate dashboard model; the F-35A has none. */
@@ -324,6 +328,9 @@ public class RafaleRenderer extends GeoVehicleRenderer<RafaleEntity> {
                 true,
                 false
         );
+        // A bone pass draws only one kind: the poly meshes (Gripen canopy) need their own, in triangles.
+        instance.renderSingleBonePass(poseStack, instance.getIndex(GLASS_BONE), buffer.getBuffer(UrRenderTypes.GLASS_POLY.apply(texture)),
+                packedLight, OverlayTexture.NO_OVERLAY, 1F, 1F, 1F, 1F, false, false);
         bone.visible = false;
     }
 
