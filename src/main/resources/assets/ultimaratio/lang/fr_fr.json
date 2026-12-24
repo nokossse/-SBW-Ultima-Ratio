@@ -267,5 +267,8 @@
   "gui.ultimaratio.loadout.gear_down": "Sortir train",
   "gui.ultimaratio.loadout.clear": "CLEAR",
   "gui.ultimaratio.loadout.empty": "Vide",
-  "gui.ultimaratio.loadout.parked": "Disponible au sol, à l'arrêt"
+  "gui.ultimaratio.loadout.parked": "Disponible au sol, à l'arrêt",
+  "commands.ultimaratio.config.set": "%s = %s (appliqué tout de suite, pas besoin de /reload)",
+  "commands.ultimaratio.config.out_of_range": "%s : %s est hors des limites autorisées",
+  "commands.ultimaratio.config.client_side": "Serveur dédié : le jeu de chaque joueur lit aussi cette option dans son propre fichier de config (écrans, infobulles, verrouillage)."
 }

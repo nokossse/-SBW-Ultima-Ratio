@@ -267,5 +267,8 @@
   "gui.ultimaratio.loadout.gear_down": "Gear down",
   "gui.ultimaratio.loadout.clear": "CLEAR",
   "gui.ultimaratio.loadout.empty": "Empty",
-  "gui.ultimaratio.loadout.parked": "Only when parked on the ground"
+  "gui.ultimaratio.loadout.parked": "Only when parked on the ground",
+  "commands.ultimaratio.config.set": "%s = %s (applied now, no /reload needed)",
+  "commands.ultimaratio.config.out_of_range": "%s: %s is out of the allowed range",
+  "commands.ultimaratio.config.client_side": "Dedicated server: each player's game reads this option from its own config file too (screens, tooltips, lock)."
 }
