@@ -338,5 +338,21 @@
         "attenuation_distance": 48
       }
     ]
+  },
+  "rafale_wind_3p": {
+    "sounds": [
+      {
+        "name": "ultimaratio:rafale_wind_3p",
+        "attenuation_distance": 768
+      }
+    ]
+  },
+  "rafale_wind_hard_3p": {
+    "sounds": [
+      {
+        "name": "ultimaratio:rafale_wind_hard_3p",
+        "attenuation_distance": 768
+      }
+    ]
   }
 }

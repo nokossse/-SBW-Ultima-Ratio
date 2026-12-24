@@ -43,10 +43,12 @@ public final class RafaleSounds {
         sounds.play(new Cockpit(ModSounds.RAFALE_AIR_INTERIOR.get(), rafale, Mode.AIR));
         sounds.play(new Cockpit(ModSounds.RAFALE_AFTERBURNER_3P.get(), rafale, Mode.AFTERBURNER_3P));
         sounds.play(new Cockpit(ModSounds.RAFALE_AFTERBURNER_3P_TOP.get(), rafale, Mode.AFTERBURNER_3P));
+        sounds.play(new Cockpit(ModSounds.RAFALE_WIND_3P.get(), rafale, Mode.WIND_3P));
+        sounds.play(new Cockpit(ModSounds.RAFALE_WIND_HARD_3P.get(), rafale, Mode.HARD_WIND_3P));
         sounds.play(new Cockpit(ModSounds.RAFALE_IDLE_3P.get(), rafale, Mode.IDLE_3P));
     }
 
-    private enum Mode { COCKPIT, AIR, AFTERBURNER_3P, IDLE_3P }
+    private enum Mode { COCKPIT, AIR, AFTERBURNER_3P, IDLE_3P, WIND_3P, HARD_WIND_3P }
 
     /** On board in third person, engine on and off the ground: the base loop is the 3pp idle one. */
     public static boolean idle3pActive(RafaleEntity rafale) {
@@ -61,6 +63,11 @@ public final class RafaleSounds {
     /** 3pp afterburner (Ctrl, not W): fade in 0.5 s, out 1 s. */
     private static final float AB_FADE_IN = 0.1F;
     private static final float AB_FADE_OUT = 0.05F;
+    /** 3pp wind layers on top of the engine, by airspeed: the soft one up to WIND_KMH, the hard one past it. */
+    private static final double WIND_KMH = 270;
+    private static final double HARD_WIND_KMH = 500;
+    private static final float WIND_FADE = 0.05F;
+    private static final float WIND_VOLUME = 0.6F;
 
     /** Gear is mid-travel: SBW's synced gear angle strictly between 0 (down) and 1 (up). */
     public static boolean gearMoving(RafaleEntity rafale) {
@@ -175,6 +182,14 @@ public final class RafaleSounds {
                     return this.fade * AIR_VOLUME;
                 case IDLE_3P:
                     return ((RafaleEntity) vehicle).idle3pFade;
+                case WIND_3P:
+                case HARD_WIND_3P:
+                    double kmh = vehicle.getAbsoluteSpeed() * 72; // blocks/tick * 72 = km/h
+                    double wind = this.mode == Mode.WIND_3P ? kmh / WIND_KMH
+                            : (kmh - WIND_KMH) / (HARD_WIND_KMH - WIND_KMH);
+                    this.fade = Mth.approach(this.fade,
+                            idle3pActive((RafaleEntity) vehicle) ? (float) Mth.clamp(wind, 0, 1) : 0F, WIND_FADE);
+                    return this.fade * WIND_VOLUME;
                 default: // AFTERBURNER_3P: on board in third person, Ctrl held
                     var mc = Minecraft.getInstance();
                     boolean on = mc.player != null && mc.player.getVehicle() == vehicle

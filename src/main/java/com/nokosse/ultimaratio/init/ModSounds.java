@@ -202,4 +202,14 @@ public class ModSounds {
             "missile_reload",
             () -> SoundEvent.createVariableRangeEvent(new ResourceLocation(UltimaRatio.MODID, "missile_reload"))
     );
+
+    public static final RegistryObject<SoundEvent> RAFALE_WIND_3P = REGISTRY.register(
+            "rafale_wind_3p",
+            () -> SoundEvent.createVariableRangeEvent(new ResourceLocation(UltimaRatio.MODID, "rafale_wind_3p"))
+    );
+
+    public static final RegistryObject<SoundEvent> RAFALE_WIND_HARD_3P = REGISTRY.register(
+            "rafale_wind_hard_3p",
+            () -> SoundEvent.createVariableRangeEvent(new ResourceLocation(UltimaRatio.MODID, "rafale_wind_hard_3p"))
+    );
 }
