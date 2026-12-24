@@ -270,6 +270,8 @@
   "gui.ultimaratio.loadout.gear_up": "Rentrer train",
   "gui.ultimaratio.loadout.gear_down": "Sortir train",
   "gui.ultimaratio.loadout.clear": "CLEAR",
+  "gui.ultimaratio.loadout.apply": "APPLY",
+  "gui.ultimaratio.loadout.restore": "RESTORE",
   "gui.ultimaratio.loadout.empty": "Vide",
   "gui.ultimaratio.loadout.parked": "Disponible au sol, à l'arrêt",
   "item.ultimaratio.medium_anti_air_missile_arh": "Medium Anti Air missile (ARH)",

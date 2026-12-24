@@ -177,7 +177,21 @@ public final class Loadout {
         }
         String[] choice = current(vehicle);
         choice[station] = store;
+        String override = override(vehicle, choice);
 
+        // Every magazine goes back into the hold: none of them keeps its size for sure.
+        for (String name : new ArrayList<>(vehicle.getGunDataMap().keySet())) {
+            if (!CANNON.equals(name)) {
+                vehicle.modifyGunData(name, gun -> gun.withdrawAmmo(vehicle.getAmmoSupplier()));
+            }
+        }
+        vehicle.setWeaponIndex(0, 0);
+        vehicle.setOverride(override);
+    }
+
+    /** The vehicle "Override" carrying this choice of stores (one per station, null = empty). */
+    public static String override(VehicleEntity vehicle, String[] choice) {
+        List<Station> stations = stations(vehicle);
         JsonObject defaults = DataLoader.GSON.toJsonTree(VehicleData.getDefault(vehicle)).getAsJsonObject();
         JsonObject weapons = new JsonObject();
         JsonArray names = new JsonArray();
@@ -214,15 +228,7 @@ public final class Loadout {
         JsonObject override = new JsonObject();
         override.add("Seats", seats);
         override.add("Weapons", weapons);
-
-        // Every magazine goes back into the hold: none of them keeps its size for sure.
-        for (String name : new ArrayList<>(vehicle.getGunDataMap().keySet())) {
-            if (!CANNON.equals(name)) {
-                vehicle.modifyGunData(name, gun -> gun.withdrawAmmo(vehicle.getAmmoSupplier()));
-            }
-        }
-        vehicle.setWeaponIndex(0, 0);
-        vehicle.setOverride(override.toString());
+        return override.toString();
     }
 
     private static JsonArray vec(Vec3 v) {

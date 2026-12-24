@@ -31,8 +31,10 @@ import net.minecraft.world.item.ItemStack;
 import org.lwjgl.opengl.GL11;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 
 /**
  * The jet in 3D: drag to turn it, right-drag to move it, scroll to zoom; hover a pylon to light it up, click it to choose what
@@ -74,6 +76,10 @@ public class LoadoutScreen extends Screen {
     /** A press happened on this screen: the release of the click that opened it must not pick a pylon. */
     private boolean pressed;
     private String shownOverride;
+    /** Stores picked but not applied yet, null when the screen follows the jet. Lost on leaving the screen. */
+    private String[] pending;
+    private Button apply;
+    private Button clear;
     /** Shift held: the store tooltips name the item to put in the inventory instead. */
     private boolean shift;
 
@@ -106,26 +112,51 @@ public class LoadoutScreen extends Screen {
             }
             button.setMessage(gearLabel());
         }).bounds(this.width - 88, 30, 80, 20).build());
-        // left of the bar: empties every station, one message each
-        this.addRenderableWidget(Button.builder(Component.translatable("gui.ultimaratio.loadout.clear"), button -> {
-            for (int i = 0; i < this.stations.size(); i++) {
-                ModNetwork.CHANNEL.sendToServer(new LoadoutMessage(i, ""));
+        // left of the bar: empties every station; once emptied, brings back what the jet carries
+        this.clear = this.addRenderableWidget(Button.builder(Component.translatable("gui.ultimaratio.loadout.clear"), button -> {
+            if (this.restores()) {
+                this.stage(Loadout.current(this.vehicle));
+                this.pending = null;
+            } else {
+                this.stage(new String[this.stations.size()]);
             }
             this.select(-1);
         }).bounds(this.barX() - 66, this.barY() + 2, 60, 20).build());
+        // right of the bar: sends the stations that changed, one message each
+        this.apply = this.addRenderableWidget(Button.builder(Component.translatable("gui.ultimaratio.loadout.apply"), button -> {
+            String[] current = Loadout.current(this.vehicle);
+            for (int i = 0; i < current.length; i++) {
+                if (!Objects.equals(current[i], this.pending[i])) {
+                    ModNetwork.CHANNEL.sendToServer(new LoadoutMessage(i, this.pending[i] == null ? "" : this.pending[i]));
+                }
+            }
+            this.pending = null;
+            this.select(-1);
+        }).bounds(this.barX() + this.cells() * (CELL + 2) + 4, this.barY() + 2, 60, 20).build());
         if (this.selected >= 0) {
-            List<String> choices = new ArrayList<>();
-            choices.add(null);
-            choices.addAll(this.stations.get(this.selected).stores());
+            List<String> choices = this.choices(this.selected);
             // at the click, pushed back inside the screen
             this.menuHeight = MENU_HEADER + visibleRows() * MENU_ROW + 2;
             this.menuX = Mth.clamp(this.menuX, 4, this.width - MENU_WIDTH - 4);
-            this.menuY = Mth.clamp(this.menuY, 4, this.height - this.menuHeight - 4);
+            // would cover the load line or the bar: open upwards instead
+            int bottom = this.barY() - 16;
+            if (this.menuY + this.menuHeight > bottom) {
+                this.menuY = Math.min(this.menuY, bottom) - this.menuHeight;
+            }
+            this.menuY = Math.max(this.menuY, 4);
             this.scroll = Mth.clamp(this.scroll, 0, maxScroll());
             for (int i = 0; i < visibleRows(); i++) {
                 this.addStore(this.menuY + MENU_HEADER + i * MENU_ROW, choices.get(this.scroll + i));
             }
         }
+    }
+
+    /** "Empty" (null), then the stores the station accepts. */
+    private List<String> choices(int station) {
+        List<String> choices = new ArrayList<>();
+        choices.add(null);
+        choices.addAll(this.stations.get(station).stores());
+        return choices;
     }
 
     /** What the selected station accepts, plus "empty". */
@@ -177,7 +208,9 @@ public class LoadoutScreen extends Screen {
 
     private void addStore(int y, String store) {
         Button button = Button.builder(storeName(store), b -> {
-            ModNetwork.CHANNEL.sendToServer(new LoadoutMessage(this.selected, store == null ? "" : store));
+            String[] choice = this.chosen().clone();
+            choice[this.selected] = store;
+            this.stage(choice);
             this.select(-1);
         }).bounds(this.menuX + 2, y, MENU_WIDTH - 6 - BAR_WIDTH, MENU_ROW).build();
         if (store != null) {
@@ -188,6 +221,27 @@ public class LoadoutScreen extends Screen {
                     "gui.ultimaratio.loadout.adds", percent(Loadout.load(this.stations, only)))).withStyle(ChatFormatting.AQUA))));
         }
         this.addRenderableWidget(button);
+    }
+
+    /** The preview was emptied while the jet still carries something: CLEAR turns into RESTORE. */
+    private boolean restores() {
+        return this.pending != null && empty(this.pending) && !empty(Loadout.current(this.vehicle));
+    }
+
+    private static boolean empty(String[] choice) {
+        return Arrays.stream(choice).allMatch(Objects::isNull);
+    }
+
+    private String[] chosen() {
+        return this.pending != null ? this.pending : Loadout.current(this.vehicle);
+    }
+
+    /** Shows a choice on the drawn copy only, until APPLY. */
+    private void stage(String[] choice) {
+        this.pending = choice;
+        if (this.preview != null) {
+            this.preview.setOverride(Loadout.override(this.vehicle, choice));
+        }
     }
 
     /** The inventory item that loads this station with the store, and how many (both sides of a pair). */
@@ -317,7 +371,7 @@ public class LoadoutScreen extends Screen {
             this.shift = hasShiftDown();
             this.rebuildWidgets();
         }
-        if (!this.vehicle.getOverride().equals(this.shownOverride)) {
+        if (this.pending == null && !this.vehicle.getOverride().equals(this.shownOverride)) {
             this.shownOverride = this.vehicle.getOverride();
             if (!this.shownOverride.isEmpty()) {
                 this.preview.setOverride(this.shownOverride);
@@ -356,6 +410,8 @@ public class LoadoutScreen extends Screen {
             graphics.drawCenteredString(this.font, this.slotName(this.selected), this.menuX + MENU_WIDTH / 2, this.menuY + 3, 0xFF8C00);
             this.scrollBar(graphics);
         }
+        this.apply.active = this.pending != null && !Arrays.equals(this.pending, Loadout.current(this.vehicle));
+        this.clear.setMessage(Component.translatable(this.restores() ? "gui.ultimaratio.loadout.restore" : "gui.ultimaratio.loadout.clear"));
         super.render(graphics, mouseX, mouseY, partialTick);
         graphics.drawCenteredString(this.font, this.title, this.width / 2, 12, 0xFFFFFF);
         // the controls, under the back button
@@ -363,7 +419,7 @@ public class LoadoutScreen extends Screen {
         for (int i = 0; i < controls.length; i++) {
             graphics.drawString(this.font, controls[i], 8, 34 + i * 11, 0x909090);
         }
-        String[] carried = Loadout.current(this.vehicle);
+        String[] carried = this.chosen();
         this.bar(graphics, carried, hovered);
         double load = Loadout.load(this.stations, carried);
         graphics.drawCenteredString(this.font, Component.translatable("gui.ultimaratio.loadout.load",
@@ -475,8 +531,8 @@ public class LoadoutScreen extends Screen {
                 boolean fromBar = cell >= 0;
                 this.selected = station; // visibleRows() counts this station's stores
                 this.menuX = fromBar ? this.barX() + cell * (CELL + 2) + (CELL - MENU_WIDTH) / 2 : (int) mouseX + 6;
-                // from the bar, the menu opens above it (init keeps it on screen)
-                this.menuY = fromBar ? this.barY() - 4 - MENU_HEADER - visibleRows() * MENU_ROW - 2 : (int) mouseY;
+                // from the bar, init opens it above
+                this.menuY = fromBar ? this.barY() : (int) mouseY;
             }
             this.select(station);
             return true;
@@ -488,6 +544,16 @@ public class LoadoutScreen extends Screen {
     public boolean mouseScrolled(double mouseX, double mouseY, double delta) {
         if (this.inMenu(mouseX, mouseY)) {
             this.scrollTo(this.scroll - (int) Math.signum(delta));
+            return true;
+        }
+        // over a square of the bar: the wheel goes through the stores of that pylon
+        int cell = this.cellAt(mouseX, mouseY);
+        if (cell >= 0) {
+            int station = this.stationOf(cell);
+            List<String> choices = this.choices(station);
+            String[] choice = this.chosen().clone();
+            choice[station] = choices.get(Math.floorMod(choices.indexOf(choice[station]) - (int) Math.signum(delta), choices.size()));
+            this.stage(choice);
             return true;
         }
         this.zoom = Mth.clamp(this.zoom * (float) Math.pow(1.15, delta), 0.4F, 5F);
