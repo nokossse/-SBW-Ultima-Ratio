@@ -275,12 +275,12 @@
           "AmmoSlot": "AAM"
         },
         {
-          "Ammo": "superbwarfare:large_anti_ground_missile",
+          "Ammo": "ultimaratio:large_anti_ground_missile_radar",
           "AmmoSlot": "HARM",
           "Override": {
             "Projectile": "ultimaratio:agm_88",
             "Name": "weapon.ultimaratio.agm_88",
-            "Icon": "superbwarfare:textures/overlay/vehicle/weapon/icons/agm_65.png",
+            "Icon": "ultimaratio:textures/overlay/vehicle/weapon/icons/agm_88.png",
             "DefaultFireMode": "Semi",
             "Gravity": 0,
             "Damage": 800,

@@ -50,6 +50,9 @@ public class ModBlocks {
     /** Radar-guided (active radar homing) version of SBW's medium anti-air missile. */
     public static final RegistryObject<Item> MEDIUM_AA_ARH =
             ITEMS.register("medium_anti_air_missile_arh", () -> new Item(new Item.Properties()));
+    /** Anti-radiation version of SBW's large anti-ground missile: the AGM-88 HARM's ammo. */
+    public static final RegistryObject<Item> LARGE_AG_RADAR =
+            ITEMS.register("large_anti_ground_missile_radar", () -> new Item(new Item.Properties()));
     public static final RegistryObject<Item> BH3_ITEM = ITEMS.register("bh3", com.nokosse.ultimaratio.item.Bh3Item::new);
     public static final RegistryObject<Item> GO12_ITEM = ITEMS.register("go12", com.nokosse.ultimaratio.item.Go12Item::new);
     public static final RegistryObject<Block> GCS =BLOCKS.register("gcs", GcsBlock::new);

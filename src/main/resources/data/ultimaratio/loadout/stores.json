@@ -245,8 +245,8 @@
   "HARM": {
     "Scale": 0.6,
     "Weapon": {
-      "AmmoType": "superbwarfare:large_anti_ground_missile",
-      "Icon": "superbwarfare:textures/overlay/vehicle/weapon/icons/agm_65.png",
+      "AmmoType": "ultimaratio:large_anti_ground_missile_radar",
+      "Icon": "ultimaratio:textures/overlay/vehicle/weapon/icons/agm_88.png",
       "DefaultZoom": 1.5,
       "DefaultFireMode": "Semi",
       "AvailableFireModes": "Semi",

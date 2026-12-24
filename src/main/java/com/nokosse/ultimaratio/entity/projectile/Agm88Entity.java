@@ -16,7 +16,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * AGM-88 HARM, anti-radiation missile: SBW's AGM-65 (model, trail, explosion) flown its own way: fast and stiff, it
+ * AGM-88 HARM, anti-radiation missile: SBW's AGM-65 (trail, explosion) flown its own way: fast and stiff, it
  * turns only ~1.2 degrees a tick. It goes for the ground emitter its pilot picked in its seeker field (ArmClient,
  * Rwr.armTarget) and follows it while it transmits; once the radar stops (switched off, destroyed, unloaded) it carries
  * on to where it last was. Fired with nothing picked, it flies straight on. Passive: nothing warns the target of the
@@ -24,7 +24,7 @@ import net.minecraft.world.phys.Vec3;
  */
 public class Agm88Entity extends Agm65Entity {
     private static final ResourceLocation MODEL =
-            new ResourceLocation("superbwarfare", "models/bedrock/projectile/agm_65.geo.json");
+            new ResourceLocation("ultimaratio", "models/bedrock/projectile/agm_88.geo.json");
     /** Blocks a tick: about 1.5 times the AGM-65's. */
     private static final double SPEED = 11;
     /** Degrees a tick it can turn. */

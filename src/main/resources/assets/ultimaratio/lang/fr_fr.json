@@ -275,6 +275,7 @@
   "gui.ultimaratio.loadout.empty": "Vide",
   "gui.ultimaratio.loadout.parked": "Disponible au sol, à l'arrêt",
   "item.ultimaratio.medium_anti_air_missile_arh": "Medium Anti Air missile (ARH)",
+  "item.ultimaratio.large_anti_ground_missile_radar": "Large anti ground missile (Radar)",
   "item.ultimaratio.ew_jamming_pod": "EW Jamming pod",
   "weapon.ultimaratio.jam": "EW Jamming pod",
   "des.ultimaratio.ew_jamming_pod.1": "Pod de brouillage de guerre électronique pour chasseurs modernes : invisible aux radars ennemis tant qu'il est actif. Il vide son énergie très vite.",

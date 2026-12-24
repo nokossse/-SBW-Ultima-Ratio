@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "superbwarfare:large_anti_ground_missile"
+    },
+    {
+      "item": "superbwarfare:fumo_25"
+    }
+  ],
+  "result": {
+    "item": "ultimaratio:large_anti_ground_missile_radar"
+  }
+}
