@@ -17,6 +17,8 @@ public final class UltimaRatioConfig {
     public static final ForgeConfigSpec.DoubleValue JET_CANNON_AIR_MULTIPLIER;
     public static final ForgeConfigSpec.BooleanValue AIR_TO_AIR_NO_GROUND_LOCK;
     public static final ForgeConfigSpec.IntValue MISSILE_SELF_DESTRUCT_SECONDS;
+    public static final ForgeConfigSpec.BooleanValue LAND_TO_RELOAD_AIRCRAFT;
+    public static final ForgeConfigSpec.BooleanValue CAN_AIRCRAFT_USE_BATTERY;
 
     static {
         ForgeConfigSpec.Builder b = new ForgeConfigSpec.Builder();
@@ -71,6 +73,17 @@ public final class UltimaRatioConfig {
                 .comment("Every guided missile (Superb Warfare's and the addons' built on it) blows itself up this many seconds after launch,",
                         "so lost missiles do not fly on forever. 0 = off. Read by the server: on a multiplayer server, set it there.")
                 .defineInRange("missileSelfDestructSeconds", 120, 0, 3600);
+        LAND_TO_RELOAD_AIRCRAFT = b
+                .comment("true: an airplane (any mod) only reloads its weapons on the ground at a complete stop, for the whole reload time;",
+                        "moving cancels the reload, which starts over at the next stop. false: unchanged, it reloads in flight from its inventory.",
+                        "Every missile or bomb fired takes its weight off the loadout, so the jet burns less fuel until it is rearmed on the ground.",
+                        "Read by the server: on a multiplayer server, set it there.")
+                .define("Land_to_reload_aircraft", false);
+        CAN_AIRCRAFT_USE_BATTERY = b
+                .comment("false: an airplane (any mod) never takes energy from the batteries or cells in its inventory;",
+                        "it can still be charged from outside (charging station). true: unchanged.",
+                        "Read by the server: on a multiplayer server, set it there.")
+                .define("can_aircraft_use_battery", true);
         SPEC = b.build();
     }
 

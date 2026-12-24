@@ -10,6 +10,8 @@
     "ChunkMapTrackedEntityMixin",
     "EntityPassengersMixin",
     "GunItemShootMixin",
+    "LandToReloadMixin",
+    "AircraftBatteryMixin",
     "LoiterMessagesMixin",
     "SeekToolBuilderMixin",
     "IglaMissileMixin",
