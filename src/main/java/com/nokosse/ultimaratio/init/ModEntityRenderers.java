@@ -3,6 +3,7 @@ package com.nokosse.ultimaratio.init;
 import com.nokosse.ultimaratio.UltimaRatio;
 import com.nokosse.ultimaratio.client.renderer.Aster30MissileRenderer;
 import com.nokosse.ultimaratio.client.renderer.MeteorRenderer;
+import com.nokosse.ultimaratio.client.renderer.IrisTRenderer;
 import com.nokosse.ultimaratio.client.renderer.MicaRenderer;
 import com.nokosse.ultimaratio.client.renderer.Agm88Renderer;
 import com.nokosse.ultimaratio.client.renderer.ScalpEgRenderer;
@@ -94,6 +95,7 @@ public class ModEntityRenderers {
         event.registerEntityRenderer(ModEntities.ASTER_30_MISSILE.get(), Aster30MissileRenderer::new);
         event.registerEntityRenderer(ModEntities.MICA.get(), MicaRenderer::new);
         event.registerEntityRenderer(ModEntities.METEOR.get(), MeteorRenderer::new);
+        event.registerEntityRenderer(ModEntities.IRIS_T.get(), IrisTRenderer::new);
         event.registerEntityRenderer(ModEntities.SCALP_EG.get(), ScalpEgRenderer::new);
         event.registerEntityRenderer(ModEntities.AGM_88.get(), Agm88Renderer::new);
         event.registerEntityRenderer(ModEntities.THUNDART_ROCKET.get(), ThundartRocketRenderer::new);

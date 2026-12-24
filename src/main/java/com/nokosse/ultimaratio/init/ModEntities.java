@@ -30,6 +30,7 @@ import com.nokosse.ultimaratio.entity.Go12Entity;
 import com.nokosse.ultimaratio.entity.projectile.Aster30MissileEntity;
 import com.nokosse.ultimaratio.entity.projectile.HadesMissileEntity;
 import com.nokosse.ultimaratio.entity.projectile.M51MissileEntity;
+import com.nokosse.ultimaratio.entity.projectile.IrisTEntity;
 import com.nokosse.ultimaratio.entity.projectile.MeteorEntity;
 import com.nokosse.ultimaratio.entity.projectile.MicaEntity;
 import com.nokosse.ultimaratio.entity.projectile.ScalpEgEntity;
@@ -93,6 +94,7 @@ public class ModEntities {
     public static final RegistryObject<EntityType<Aster30MissileEntity>> ASTER_30_MISSILE = projectile("aster_30_missile", Aster30MissileEntity::new, 0.5F);
     public static final RegistryObject<EntityType<MicaEntity>> MICA = projectile("mica", MicaEntity::new, 0.5F);
     public static final RegistryObject<EntityType<MeteorEntity>> METEOR = projectile("meteor", MeteorEntity::new, 0.5F);
+    public static final RegistryObject<EntityType<IrisTEntity>> IRIS_T = projectile("iris_t", IrisTEntity::new, 0.5F);
     public static final RegistryObject<EntityType<ThundartRocketEntity>> THUNDART_ROCKET = projectile("thundart_rocket", ThundartRocketEntity::new, 0.6F);
     public static final RegistryObject<EntityType<HadesMissileEntity>> HADES_MISSILE = projectile("hades_missile", HadesMissileEntity::new, 1.0F);
     public static final RegistryObject<EntityType<M51MissileEntity>> M51_MISSILE = projectile("m51_missile", M51MissileEntity::new, 1.0F);

@@ -331,7 +331,36 @@
       }
     },
     "MICA": {
-      "AmmoType": "superbwarfare:medium_anti_air_missile",
+      "AmmoType": [
+        {
+          "Ammo": "superbwarfare:medium_anti_air_missile"
+        },
+        {
+          "Ammo": "superbwarfare:medium_anti_air_missile",
+          "AmmoSlot": "IRIS-T",
+          "Override": {
+            "Icon": "ultimaratio:textures/overlay/vehicle/weapon/icons/iris_t.png",
+            "Projectile": "ultimaratio:iris_t",
+            "Name": "weapon.ultimaratio.iris_t",
+            "ProjectileLife": 600,
+            "Damage": 500,
+            "ExplosionDamage": 200,
+            "ExplosionRadius": 8,
+            "SeekWeaponInfo": {
+              "MinTargetHeight": 16,
+              "SeekDirection": "Default",
+              "CanGuidedByRadar": false,
+              "AffectedByStealthTarget": false,
+              "MaxGuidedRange": 7500,
+              "SeekRange": 512,
+              "SeekAngle": 60,
+              "SeekTime": 8,
+              "MinTargetSize": 0.1,
+              "OnlyLockEntity": true
+            }
+          }
+        }
+      ],
       "Icon": "ultimaratio:textures/overlay/vehicle/weapon/icons/mica.png",
       "DefaultZoom": 1.5,
       "DefaultFireMode": "Semi",
@@ -350,8 +379,8 @@
       "SeekWeaponInfo": {
         "MinTargetHeight": 16,
         "SeekDirection": "Default",
-        "CanGuidedByRadar": true,
-        "AffectedByStealthTarget": true,
+        "CanGuidedByRadar": false,
+        "AffectedByStealthTarget": false,
         "MaxGuidedRange": 15000,
         "SeekRange": 1024,
         "SeekAngle": 30,

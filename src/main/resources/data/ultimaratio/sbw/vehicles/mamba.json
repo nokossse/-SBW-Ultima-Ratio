@@ -87,8 +87,8 @@
       "ShootDelayTime": 2,
       "SeekWeaponInfo": {
         "SeekDirection": "Passenger",
-        "CanGuidedByRadar": true,
-        "AffectedByStealthTarget": true,
+        "CanGuidedByRadar": false,
+        "AffectedByStealthTarget": false,
         "MaxGuidedRange": 15000,
         "SeekRange": 3000,
         "SeekAngle": 20,

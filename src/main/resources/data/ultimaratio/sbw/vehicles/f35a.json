@@ -349,8 +349,8 @@
       "SeekWeaponInfo": {
         "MinTargetHeight": 16,
         "SeekDirection": "Default",
-        "CanGuidedByRadar": true,
-        "AffectedByStealthTarget": true,
+        "CanGuidedByRadar": false,
+        "AffectedByStealthTarget": false,
         "MaxGuidedRange": 15000,
         "SeekRange": 1024,
         "SeekAngle": 30,
