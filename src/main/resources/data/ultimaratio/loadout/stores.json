@@ -54,6 +54,7 @@
   },
   "IRIS-T": {
     "Scale": 0.6,
+    "Load": 2,
     "Weapon": {
       "AmmoType": "superbwarfare:medium_anti_air_missile",
       "Icon": "ultimaratio:textures/overlay/vehicle/weapon/icons/iris_t.png",
@@ -107,8 +108,9 @@
   },
   "Meteor": {
     "Scale": 0.6,
+    "Load": 4,
     "Weapon": {
-      "AmmoType": "superbwarfare:large_anti_air_missile",
+      "AmmoType": "ultimaratio:medium_anti_air_missile_arh",
       "Icon": "ultimaratio:textures/overlay/vehicle/weapon/icons/meteor.png",
       "DefaultZoom": 1.5,
       "DefaultFireMode": "Semi",
@@ -160,6 +162,7 @@
   },
   "AGM65": {
     "Scale": 0.75,
+    "Load": 6,
     "Offset": [
       -0.18,
       -0.55
@@ -370,6 +373,7 @@
   },
   "Mk82": {
     "Scale": 0.75,
+    "Load": 4.5,
     "Rack": [
       [
         -0.258,
@@ -436,6 +440,7 @@
   },
   "Mk84": {
     "Scale": 0.85,
+    "Load": 18,
     "Offset": [
       -0.39,
       -2.01
@@ -485,5 +490,6 @@
       "CrosshairColor": "0x66FF00",
       "SoundRadius": 8
     }
-  }
+  },
+  "JAM": {"Scale": 0.75, "Load": 6, "Pod": true, "RackModel": "ultimaratio:models/bedrock/projectile/ew_jamming_pod.geo.json", "RackTexture": "ultimaratio:textures/bedrock/projectile/ew_jamming_pod.png", "RackOffset": [0.05, 0.3], "Weapon": {"AmmoType": "Empty", "Icon": "ultimaratio:textures/overlay/vehicle/weapon/icons/jam.png", "Name": "weapon.ultimaratio.jam", "Magazine": 100, "RPM": 60, "DefaultFireMode": "Semi", "AvailableFireModes": "Semi", "Crosshair": "@AirCraftCommon", "CrosshairColor": "0x66FF00", "ShootPos": {"Transform": "Vehicle", "ShootPositionForHud": [0, 0.814, -2.625]}}}
 }

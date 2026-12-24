@@ -3,13 +3,26 @@ package com.nokosse.ultimaratio.entity;
 import com.atsuishio.superbwarfare.client.animation.AnimationPlayType;
 import com.atsuishio.superbwarfare.client.animation.entity.VehicleAnimationContext;
 import com.atsuishio.superbwarfare.client.animation.entity.VehicleAnimationInstance;
+import com.atsuishio.superbwarfare.data.gun.GunData;
+import com.atsuishio.superbwarfare.data.vehicle.DefaultVehicleData;
 import com.atsuishio.superbwarfare.entity.vehicle.base.VehicleEntity;
+import com.atsuishio.superbwarfare.tools.ServerSyncedEntityHandler;
+import com.nokosse.ultimaratio.item.JammingPodItem;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.common.capabilities.ForgeCapabilities;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
 
 import java.util.LinkedHashMap;
+import java.util.UUID;
 
 /** Rafale C: SBW aircraft flight model (like the A-10), only the landing gear clips are ours. */
 public class RafaleEntity extends VehicleEntity {
@@ -21,6 +34,18 @@ public class RafaleEntity extends VehicleEntity {
     protected String gearDownAnim() {
         return "animation.rafale.gear_down";
     }
+
+    /** EW jamming pod: none aboard or no pylon for it, off, warming up, jamming. */
+    public static final byte JAM_NONE = 0, JAM_OFF = 1, JAM_WARMING = 2, JAM_ON = 3;
+    private static final EntityDataAccessor<Byte> JAM =
+            SynchedEntityData.defineId(RafaleEntity.class, EntityDataSerializers.BYTE);
+    private static final String JAM_WEAPON = "JAM";
+    /** Server only, not saved: a reload switches the pod off. */
+    private int jamWarmup;
+    private int jamToggledAt;
+    private boolean registeringRadarEntry;
+    /** Client-only: game time the pod started warming up, for the HUD's percentage. */
+    public long jamWarmStart;
 
     /** Client-only: the Eurofighter's dorsal air brake is out (clips air_brake_up / air_brake_down). */
     private boolean airBrakeOut;
@@ -64,6 +89,144 @@ public class RafaleEntity extends VehicleEntity {
         super(type, level);
     }
 
+    @Override
+    protected void defineSynchedData() {
+        super.defineSynchedData();
+        this.entityData.define(JAM, JAM_NONE);
+    }
+
+    public byte jamState() {
+        return this.entityData.get(JAM);
+    }
+
+    /** Invisible to enemy and neutral radars right now. */
+    protected boolean stealthy() {
+        return this.jamState() == JAM_ON;
+    }
+
+    /**
+     * SBW uses TrackDistanceMultiply both for radars (tactical map included) and for seeker locks; only radars must lose
+     * a stealthy jet, so it is 0 only while the radar entry is being registered (see baseTick) and untouched otherwise.
+     */
+    @Override
+    public DefaultVehicleData computed() {
+        DefaultVehicleData data = super.computed();
+        data.trackDistanceMultiply = this.registeringRadarEntry ? 0.0 : 1.0;
+        return data;
+    }
+
+    /** The first pod with charge left in the jet's inventory, else any pod, else empty. */
+    private ItemStack jammingPod() {
+        var inventory = this.getCapability(ForgeCapabilities.ITEM_HANDLER).orElse(null);
+        ItemStack flat = ItemStack.EMPTY;
+        for (int i = 0; inventory != null && i < inventory.getSlots(); i++) {
+            ItemStack stack = inventory.getStackInSlot(i);
+            if (stack.getItem() instanceof JammingPodItem) {
+                if (JammingPodItem.energy(stack) > 0) {
+                    return stack;
+                }
+                flat = stack;
+            }
+        }
+        return flat;
+    }
+
+    /** Server: warm-up, battery drain, and the charge shown as the weapon's ammo. */
+    private void tickJammer() {
+        GunData gun = this.getGunData(JAM_WEAPON);
+        ItemStack pod = gun == null ? ItemStack.EMPTY : this.jammingPod();
+        byte state = this.jamState();
+        boolean infinite = this.hasCreativeAmmoBoxCached();
+        if (pod.isEmpty() || this.isWreck()) {
+            state = JAM_NONE;
+        } else {
+            if (state == JAM_NONE) {
+                state = JAM_OFF;
+            } else if (state == JAM_WARMING && --this.jamWarmup <= 0) {
+                state = JAM_ON;
+            } else if (state == JAM_ON && !infinite) {
+                JammingPodItem.drain(pod);
+            }
+            if (!infinite && JammingPodItem.energy(pod) <= 0) {
+                state = JAM_OFF;
+            }
+        }
+        this.entityData.set(JAM, state);
+        int percent = pod.isEmpty() ? 0 : infinite ? 100 : Mth.ceil(100F * JammingPodItem.energy(pod) / JammingPodItem.CAPACITY);
+        if (gun != null && gun.ammo.get() != percent) {
+            this.modifyGunData(JAM_WEAPON, data -> data.ammo.set(percent));
+        }
+    }
+
+    /** Firing the JAM weapon switches the pod on (same warm-up as the radar) or off. */
+    private void toggleJammer() {
+        if (this.level().isClientSide || this.jamState() == JAM_NONE || this.tickCount - this.jamToggledAt < 10) {
+            return;
+        }
+        this.jamToggledAt = this.tickCount;
+        if (this.jamState() == JAM_OFF) {
+            ItemStack pod = this.jammingPod();
+            if (!pod.isEmpty() && (this.hasCreativeAmmoBoxCached() || JammingPodItem.energy(pod) > 0)) {
+                this.jamWarmup = FighterRadar.WARMUP;
+                this.entityData.set(JAM, JAM_WARMING);
+            }
+        } else {
+            this.entityData.set(JAM, JAM_OFF);
+        }
+    }
+
+    @Override
+    public void vehicleShoot(LivingEntity living, UUID uuid, Vec3 target) {
+        GunData jam = this.getGunData(JAM_WEAPON);
+        if (jam != null && this.getGunData(living) == jam) {
+            this.toggleJammer();
+            return;
+        }
+        super.vehicleShoot(living, uuid, target);
+    }
+
+    @Override
+    public void vehicleShoot(LivingEntity living, String weapon, UUID uuid, Vec3 target) {
+        if (JAM_WEAPON.equals(weapon)) {
+            this.toggleJammer();
+            return;
+        }
+        super.vehicleShoot(living, weapon, uuid, target);
+    }
+
+    @Override
+    public Component firstPersonAmmoComponent(GunData data, Player player) {
+        return data == this.getGunData(JAM_WEAPON) ? this.jamLabel(data) : super.firstPersonAmmoComponent(data, player);
+    }
+
+    @Override
+    public Component thirdPersonAmmoComponent(GunData data, Player player) {
+        return data == this.getGunData(JAM_WEAPON) ? this.jamLabel(data) : super.thirdPersonAmmoComponent(data, player);
+    }
+
+    /**
+     * In singleplayer the client reads the very NBT the server thread is writing, and SBW's IntValue.get() is not atomic:
+     * it can throw while a value is being removed. The next frame reads it fine.
+     */
+    public static int ammo(GunData gun, int fallback) {
+        try {
+            return gun.ammo.get();
+        } catch (NullPointerException raced) {
+            return fallback;
+        }
+    }
+
+    private Component jamLabel(GunData data) {
+        String state = switch (this.jamState()) {
+            // warm-up from 0 to 100 %
+            case JAM_WARMING -> " WARM " + Mth.clamp(
+                    100 * (this.level().getGameTime() - this.jamWarmStart) / FighterRadar.WARMUP, 0, 100) + "%";
+            case JAM_ON -> " ON";
+            default -> "";
+        };
+        return Component.translatable("weapon.ultimaratio.jam").append(" " + ammo(data, 0) + "%" + state);
+    }
+
     /** Client-only, for the loadout screen's copy: it never ticks, so the gear clip is started by hand. */
     public void previewGear(boolean up) {
         VehicleAnimationInstance<?> anim = this.getAnim();
@@ -78,6 +241,9 @@ public class RafaleEntity extends VehicleEntity {
     @Override
     public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
         super.onSyncedDataUpdated(key);
+        if (JAM.equals(key) && this.jamState() == JAM_WARMING && this.level().isClientSide()) {
+            this.jamWarmStart = this.level().getGameTime();
+        }
         if (VehicleEntity.OVERRIDE.equals(key)) {
             this.setGunDataMap(new LinkedHashMap<>(this.getGunDataMap()));
         }
@@ -98,12 +264,31 @@ public class RafaleEntity extends VehicleEntity {
         return super.getEngineSoundVolume() * (this.level().isClientSide() ? 1F - this.idle3pFade : 1F);
     }
 
+    /** Fuel burn grows with what hangs under the jet: x1 clean, x2 fully loaded. SBW keeps one EngineInfo per vehicle. */
+    private void burnForLoad() {
+        var engine = this.getEngineInfo();
+        if (engine != null && !Loadout.stations(this).isEmpty()) {
+            engine.setEnergyCostRate(this.computed().getEngineInfo().get("EnergyCostRate").getAsDouble() * (1 + Loadout.load(this)));
+        }
+    }
+
     @Override
     public void baseTick() {
         super.baseTick();
+        this.burnForLoad();
         if (!this.level().isClientSide) {
+            if (!Loadout.stations(this).isEmpty()) {
+                this.tickJammer();
+            }
+            // super.baseTick() just registered a visible radar entry: overwrite it in the same tick
+            if (this.isAlive() && !(this.onGround() && this.isWreck()) && this.stealthy()) {
+                this.registeringRadarEntry = true;
+                ServerSyncedEntityHandler.register(this);
+                this.registeringRadarEntry = false;
+            }
             return;
         }
+        com.nokosse.ultimaratio.client.JammerSounds.tick(this);
 
         this.idle3pFade = Mth.approach(this.idle3pFade,
                 com.nokosse.ultimaratio.client.RafaleSounds.idle3pActive(this) ? 1F : 0F, 0.05F);

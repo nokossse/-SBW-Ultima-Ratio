@@ -1,8 +1,6 @@
 package com.nokosse.ultimaratio.entity;
 
 import com.atsuishio.superbwarfare.client.animation.AnimationPlayType;
-import com.atsuishio.superbwarfare.data.vehicle.DefaultVehicleData;
-import com.atsuishio.superbwarfare.tools.ServerSyncedEntityHandler;
 import com.nokosse.ultimaratio.inventory.F35Menu;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Inventory;
@@ -22,7 +20,6 @@ public class F35Entity extends RafaleEntity {
 
     /** Client-only: bays were open last tick. */
     private boolean bayWasOpen;
-    private boolean registeringRadarEntry;
 
     public F35Entity(EntityType<? extends F35Entity> type, Level level) {
         super(type, level);
@@ -43,15 +40,10 @@ public class F35Entity extends RafaleEntity {
         return "animation.f35a.gear_down";
     }
 
-    /**
-     * Radar stealth. SBW uses TrackDistanceMultiply both for radars (tactical map included) and for seeker locks; only radars
-     * must lose the F-35, so it is 0 only while the radar entry is being registered (see baseTick) and untouched otherwise.
-     */
+    /** Radar stealth with the gear up and the bays closed. */
     @Override
-    public DefaultVehicleData computed() {
-        DefaultVehicleData data = super.computed();
-        data.trackDistanceMultiply = this.registeringRadarEntry ? 0.0 : 1.0;
-        return data;
+    protected boolean stealthy() {
+        return this.getSynchedGearRot() >= 1F && !this.bayOpen();
     }
 
     /** The bays are open while a bay weapon (AIM-120 or bombs, slots 2-3) is selected. */
@@ -63,12 +55,6 @@ public class F35Entity extends RafaleEntity {
     public void baseTick() {
         super.baseTick();
         if (!this.level().isClientSide) {
-            // super.baseTick() just registered a visible radar entry: overwrite it in the same tick, gear up and bays closed
-            if (this.isAlive() && !(this.onGround() && this.isWreck()) && this.getSynchedGearRot() >= 1F && !this.bayOpen()) {
-                this.registeringRadarEntry = true;
-                ServerSyncedEntityHandler.register(this);
-                this.registeringRadarEntry = false;
-            }
             return;
         }
         var anim = this.getAnim();

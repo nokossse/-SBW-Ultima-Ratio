@@ -33,6 +33,7 @@ import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
+import java.util.Arrays;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -89,6 +90,11 @@ public class RafaleRenderer extends GeoVehicleRenderer<RafaleEntity> {
         }
         // the F-35A's screen is part of its airframe model: radarScreen draws it, with the radar's texture
         this.hideBone(instance, RADAR_BONE);
+        // Gripen: the Damocles designation pod is only carried along with AGMs
+        BoneState damocles = instance.getBone("move_damocles");
+        if (damocles != null) {
+            damocles.visible = Arrays.asList(Loadout.current(entity)).contains("AGM65");
+        }
 
         if (entity.isWreck()) {
             return;
@@ -307,7 +313,7 @@ public class RafaleRenderer extends GeoVehicleRenderer<RafaleEntity> {
     private void stores(RafaleEntity entity, VehicleModelInstance instance, PoseStack poseStack, float entityYaw,
                         float partialTicks, MultiBufferSource buffer, int packedLight) {
         List<Loadout.Station> stations = Loadout.stations(entity);
-        if (stations.isEmpty()) {
+        if (stations.isEmpty() || entity.isWreck()) { // a wreck hangs no stores
             return;
         }
         for (var store : Loadout.stores().entrySet()) {
@@ -316,7 +322,13 @@ public class RafaleRenderer extends GeoVehicleRenderer<RafaleEntity> {
                 continue;
             }
             List<Vec3> positions = gun.get(GunProp.SHOOT_POS).getPositions();
-            int loaded = entity.loadoutPreview ? positions.size() : Math.min(gun.ammo.get(), positions.size());
+            int loaded = entity.loadoutPreview ? positions.size() : Math.min(RafaleEntity.ammo(gun, positions.size()), positions.size());
+            if (store.getValue().has("Pod")) {
+                loaded = 0; // no projectile: the pod itself is drawn like a rack, while one is aboard
+                if (!entity.loadoutPreview && entity.jamState() == RafaleEntity.JAM_NONE) {
+                    continue;
+                }
+            }
             this.racks(store.getValue(), store.getKey(), positions, stations, instance, poseStack, buffer, packedLight);
             for (int i = 0; i < loaded; i++) {
                 Loadout.Mount mount = Loadout.mount(stations, store.getKey(), positions.get(i));

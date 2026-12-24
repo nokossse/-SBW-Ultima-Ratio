@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "s": { "item": "superbwarfare:steel_block" },
+    "l": { "item": "superbwarfare:laser_unit" },
+    "b": { "item": "superbwarfare:large_battery_pack" },
+    "k": { "item": "superbwarfare:seeker" },
+    "m": { "item": "superbwarfare:legendary_material_pack" }
+  },
+  "pattern": [
+    "sls",
+    "bkb",
+    "sms"
+  ],
+  "result": { "item": "ultimaratio:ew_jamming_pod" }
+}

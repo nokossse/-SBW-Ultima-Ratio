@@ -104,11 +104,6 @@ public class ModSounds {
             () -> SoundEvent.createVariableRangeEvent(new ResourceLocation(UltimaRatio.MODID, "rafale_engine_stop_3p"))
     );
 
-    public static final RegistryObject<SoundEvent> RAFALE_AFTERBURNER_3P_TOP = REGISTRY.register(
-            "rafale_afterburner_3p_top",
-            () -> SoundEvent.createVariableRangeEvent(new ResourceLocation(UltimaRatio.MODID, "rafale_afterburner_3p_top"))
-    );
-
     public static final RegistryObject<SoundEvent> RAFALE_GEAR_START = REGISTRY.register(
             "rafale_gear_start",
             () -> SoundEvent.createVariableRangeEvent(new ResourceLocation(UltimaRatio.MODID, "rafale_gear_start"))
@@ -198,9 +193,29 @@ public class ModSounds {
             () -> SoundEvent.createVariableRangeEvent(new ResourceLocation(UltimaRatio.MODID, "rwr_appear_on_radar"))
     );
 
+    public static final RegistryObject<SoundEvent> JAMMER_READY = REGISTRY.register(
+            "jammer_ready",
+            () -> SoundEvent.createVariableRangeEvent(new ResourceLocation(UltimaRatio.MODID, "jammer_ready"))
+    );
+
+    public static final RegistryObject<SoundEvent> JAMMER_LOOP = REGISTRY.register(
+            "jammer_loop",
+            () -> SoundEvent.createVariableRangeEvent(new ResourceLocation(UltimaRatio.MODID, "jammer_loop"))
+    );
+
+    public static final RegistryObject<SoundEvent> JAMMER_OFF = REGISTRY.register(
+            "jammer_off",
+            () -> SoundEvent.createVariableRangeEvent(new ResourceLocation(UltimaRatio.MODID, "jammer_off"))
+    );
+
     public static final RegistryObject<SoundEvent> MISSILE_RELOAD = REGISTRY.register(
             "missile_reload",
             () -> SoundEvent.createVariableRangeEvent(new ResourceLocation(UltimaRatio.MODID, "missile_reload"))
+    );
+
+    public static final RegistryObject<SoundEvent> RAFALE_AFTERBURNER_3P_TOP = REGISTRY.register(
+            "rafale_afterburner_3p_top",
+            () -> SoundEvent.createVariableRangeEvent(new ResourceLocation(UltimaRatio.MODID, "rafale_afterburner_3p_top"))
     );
 
     public static final RegistryObject<SoundEvent> RAFALE_WIND_3P = REGISTRY.register(

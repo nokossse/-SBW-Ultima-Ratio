@@ -46,6 +46,10 @@ public class ModBlocks {
     public static final RegistryObject<Item> GF300_ITEM =
             ITEMS.register("gf300", () -> new DescribedBlockItem(GF300.get(), new Item.Properties(), "gf300", 0));
     public static final RegistryObject<Item> M51_ITEM = ITEMS.register("m51_missile", M51MissileItem::new);
+    public static final RegistryObject<Item> EW_JAMMING_POD = ITEMS.register("ew_jamming_pod", com.nokosse.ultimaratio.item.JammingPodItem::new);
+    /** Radar-guided (active radar homing) version of SBW's medium anti-air missile. */
+    public static final RegistryObject<Item> MEDIUM_AA_ARH =
+            ITEMS.register("medium_anti_air_missile_arh", () -> new Item(new Item.Properties()));
     public static final RegistryObject<Item> BH3_ITEM = ITEMS.register("bh3", com.nokosse.ultimaratio.item.Bh3Item::new);
     public static final RegistryObject<Item> GO12_ITEM = ITEMS.register("go12", com.nokosse.ultimaratio.item.Go12Item::new);
     public static final RegistryObject<Block> GCS =BLOCKS.register("gcs", GcsBlock::new);

@@ -161,14 +161,6 @@
       }
     ]
   },
-  "rafale_afterburner_3p_top": {
-    "sounds": [
-      {
-        "name": "ultimaratio:rafale_afterburner_3p_top",
-        "attenuation_distance": 768
-      }
-    ]
-  },
   "rafale_gear_start": {
     "sounds": [
       {
@@ -331,11 +323,22 @@
       }
     ]
   },
+  "jammer_ready": {"sounds": [{"name": "ultimaratio:jammer_ready", "stream": false}]},
+  "jammer_loop": {"sounds": [{"name": "ultimaratio:jammer_loop", "stream": false}]},
+  "jammer_off": {"sounds": [{"name": "ultimaratio:jammer_off", "stream": false}]},
   "missile_reload": {
     "sounds": [
       {
         "name": "ultimaratio:missile_reload",
         "attenuation_distance": 48
+      }
+    ]
+  },
+  "rafale_afterburner_3p_top": {
+    "sounds": [
+      {
+        "name": "ultimaratio:rafale_afterburner_3p_top",
+        "attenuation_distance": 768
       }
     ]
   },

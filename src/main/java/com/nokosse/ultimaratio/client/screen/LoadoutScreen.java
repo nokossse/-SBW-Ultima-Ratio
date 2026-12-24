@@ -20,6 +20,9 @@ import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.client.resources.language.I18n;
+import net.minecraft.ChatFormatting;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
@@ -71,6 +74,8 @@ public class LoadoutScreen extends Screen {
     /** A press happened on this screen: the release of the click that opened it must not pick a pylon. */
     private boolean pressed;
     private String shownOverride;
+    /** Shift held: the store tooltips name the item to put in the inventory instead. */
+    private boolean shift;
 
     public LoadoutScreen(Screen inventory, VehicleEntity vehicle) {
         super(Component.translatable("gui.ultimaratio.loadout"));
@@ -176,10 +181,42 @@ public class LoadoutScreen extends Screen {
             this.select(-1);
         }).bounds(this.menuX + 2, y, MENU_WIDTH - 6 - BAR_WIDTH, MENU_ROW).build();
         if (store != null) {
-            // what it is for, in a line
-            button.setTooltip(Tooltip.create(Component.translatable("gui.ultimaratio.loadout.help." + store.toLowerCase(Locale.ROOT))));
+            // what this choice adds on this station, both sides of a pair counted
+            String[] only = new String[this.stations.size()];
+            only[this.selected] = store;
+            button.setTooltip(Tooltip.create(this.shift ? needed(this.selected, store) : help(store).append(Component.literal("\n").append(Component.translatable(
+                    "gui.ultimaratio.loadout.adds", percent(Loadout.load(this.stations, only)))).withStyle(ChatFormatting.AQUA))));
         }
         this.addRenderableWidget(button);
+    }
+
+    /** The inventory item that loads this station with the store, and how many (both sides of a pair). */
+    private Component needed(int station, String store) {
+        return Component.translatable("gui.ultimaratio.loadout.needed").withStyle(ChatFormatting.GRAY)
+                .append(Component.literal("\n" + Loadout.rounds(store) * this.stations.get(station).sides() + " x ")
+                        .append(ammo(store).getHoverName()).withStyle(ChatFormatting.YELLOW));
+    }
+
+    /** The store's type in white, then "+" lines in green, "~" (average) in orange and "-" lines in red. */
+    private static MutableComponent help(String store) {
+        MutableComponent help = Component.empty();
+        String[] lines = I18n.get("gui.ultimaratio.loadout.help." + store.toLowerCase(Locale.ROOT)).split("\n");
+        help.append(Component.literal(lines[0]).withStyle(ChatFormatting.WHITE));
+        for (int i = 1; i < lines.length; i++) {
+            ChatFormatting color = switch (lines[i].charAt(0)) {
+                case '+' -> ChatFormatting.GREEN;
+                case '~' -> ChatFormatting.GOLD;
+                default -> ChatFormatting.RED;
+            };
+            String sign = lines[i].charAt(0) == '+' ? "+ " : "- ";
+            help.append(Component.literal("\n" + sign + lines[i].substring(1)).withStyle(color));
+        }
+        return help;
+    }
+
+    /** 0.09 -> "9", 0.045 -> "4.5". */
+    private static String percent(double load) {
+        return java.math.BigDecimal.valueOf(Math.round(load * 1000), 1).stripTrailingZeros().toPlainString();
     }
 
     private int barX() {
@@ -233,6 +270,9 @@ public class LoadoutScreen extends Screen {
         if (store == null) {
             return ItemStack.EMPTY;
         }
+        if (Loadout.stores().get(store).has("Pod")) {
+            return new ItemStack(com.nokosse.ultimaratio.init.ModBlocks.EW_JAMMING_POD.get());
+        }
         JsonElement type = Loadout.stores().get(store).getAsJsonObject("Weapon").get("AmmoType");
         if (type.isJsonArray()) {
             type = type.getAsJsonArray().get(0).getAsJsonObject().get("Ammo");
@@ -272,6 +312,10 @@ public class LoadoutScreen extends Screen {
         this.renderBackground(graphics);
         if (this.preview == null) {
             return;
+        }
+        if (this.shift != hasShiftDown()) {
+            this.shift = hasShiftDown();
+            this.rebuildWidgets();
         }
         if (!this.vehicle.getOverride().equals(this.shownOverride)) {
             this.shownOverride = this.vehicle.getOverride();
@@ -314,12 +358,30 @@ public class LoadoutScreen extends Screen {
         }
         super.render(graphics, mouseX, mouseY, partialTick);
         graphics.drawCenteredString(this.font, this.title, this.width / 2, 12, 0xFFFFFF);
+        // the controls, under the back button
+        String[] controls = I18n.get("gui.ultimaratio.loadout.controls").split("\n");
+        for (int i = 0; i < controls.length; i++) {
+            graphics.drawString(this.font, controls[i], 8, 34 + i * 11, 0x909090);
+        }
         String[] carried = Loadout.current(this.vehicle);
         this.bar(graphics, carried, hovered);
+        double load = Loadout.load(this.stations, carried);
+        graphics.drawCenteredString(this.font, Component.translatable("gui.ultimaratio.loadout.load",
+                percent(load), String.format(Locale.ROOT, "%.2f", 1 + load)), this.width / 2, this.barY() - 12,
+                load * 100 < 33.5 ? 0x55FF55 : load * 100 < 66.5 ? 0xFFFF55 : 0xFF5555);
         int cell = this.cellAt(mouseX, mouseY);
         if (cell >= 0 && !this.inMenu(mouseX, mouseY)) {
             int station = this.stationOf(cell);
-            graphics.renderTooltip(this.font, this.slotName(station).copy().append(" : ").append(storeName(carried[station])), mouseX, mouseY);
+            Component name = this.slotName(station).copy().append(" : ").append(storeName(carried[station]));
+            if (this.shift && carried[station] != null) {
+                // the needed text is two lines: split at its line break
+                List<net.minecraft.util.FormattedCharSequence> lines = new ArrayList<>();
+                lines.add(name.getVisualOrderText());
+                lines.addAll(this.font.split(needed(station, carried[station]), 220));
+                graphics.renderTooltip(this.font, lines, mouseX, mouseY);
+            } else {
+                graphics.renderTooltip(this.font, name, mouseX, mouseY);
+            }
         }
     }
 

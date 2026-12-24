@@ -27,6 +27,9 @@ public class ModTabs {
                         output.accept(ModBlocks.GO12_ITEM.get());
                         output.accept(ModBlocks.BH3_ITEM.get());
                         output.accept(ModBlocks.M51_ITEM.get());
+                        output.accept(ModBlocks.MEDIUM_AA_ARH.get());
+                        output.accept(ModBlocks.EW_JAMMING_POD.get());
+                        output.accept(com.nokosse.ultimaratio.item.JammingPodItem.charged());
                     })
                     .build()
     );
