@@ -15,7 +15,7 @@ import java.util.function.Supplier;
 
 public final class ModNetwork {
     /** Bump whenever a message's format changes: a client and server out of step then refuse to connect instead of misreading. */
-    private static final String PROTOCOL = "2";
+    private static final String PROTOCOL = "3";
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(UltimaRatio.MODID, "main"),
             () -> PROTOCOL,
@@ -46,6 +46,7 @@ public final class ModNetwork {
         toServer(RadarBlockToggleMessage.class, RadarBlockToggleMessage::encode, RadarBlockToggleMessage::decode, RadarBlockToggleMessage::handle);
         toServer(RadarLockMessage.class, RadarLockMessage::encode, RadarLockMessage::decode, RadarLockMessage::handle);
         toClient(RwrMessage.class, RwrMessage::encode, RwrMessage::decode, RwrMessage::handle);
+        toServer(LoadoutMessage.class, LoadoutMessage::encode, LoadoutMessage::decode, LoadoutMessage::handle);
     }
 
     private static <M> void toServer(Class<M> type, BiConsumer<M, FriendlyByteBuf> encoder, Function<FriendlyByteBuf, M> decoder,

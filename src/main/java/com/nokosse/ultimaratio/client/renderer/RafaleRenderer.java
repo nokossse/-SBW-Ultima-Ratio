@@ -2,15 +2,22 @@ package com.nokosse.ultimaratio.client.renderer;
 
 import com.atsuishio.superbwarfare.client.model.entity.VehicleModelInstance;
 import com.atsuishio.superbwarfare.client.renderer.entity.GeoVehicleRenderer;
+import com.atsuishio.superbwarfare.data.gun.GunData;
+import com.atsuishio.superbwarfare.data.gun.GunProp;
+import com.atsuishio.superbwarfare.entity.projectile.FastThrowableProjectile;
 import com.atsuishio.superbwarfare.event.ClientEventHandler;
+import com.atsuishio.superbwarfare.resource.model.ProjectileModelReloadListener;
 import com.atsuishio.superbwarfare.resource.model.VehicleModelReloadListener;
+import com.google.gson.JsonObject;
 import com.github.mcmodderanchor.simplebedrockmodel.v1.client.renderer.BedrockModelRenderTypes;
 import com.github.mcmodderanchor.simplebedrockmodel.v2.common.model.baked.BakedBedrockModel;
 import com.github.mcmodderanchor.simplebedrockmodel.v2.common.model.runtime.BakedModelInstance;
 import com.github.mcmodderanchor.simplebedrockmodel.v2.common.model.runtime.BoneState;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.math.Axis;
 import com.nokosse.ultimaratio.client.FighterRadarClient;
+import com.nokosse.ultimaratio.entity.Loadout;
 import com.nokosse.ultimaratio.entity.RafaleEntity;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LightTexture;
@@ -20,11 +27,18 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 public class RafaleRenderer extends GeoVehicleRenderer<RafaleEntity> {
     // Cockpit dashboard: separate model + x128 texture so the airframe texture stays small.
@@ -152,6 +166,7 @@ public class RafaleRenderer extends GeoVehicleRenderer<RafaleEntity> {
         }
 
         this.radarScreen(entity, instance, poseStack, buffer);
+        this.stores(entity, instance, poseStack, entityYaw, partialTicks, buffer, packedLight);
 
         // Glass and HUD planes last, in a translucent pass that does not write depth.
         this.glass(instance, this.getTextureLocation(entity), poseStack, buffer, packedLight);
@@ -281,6 +296,155 @@ public class RafaleRenderer extends GeoVehicleRenderer<RafaleEntity> {
             COS[i] = Mth.cos(i * Mth.TWO_PI / SEGMENTS);
             SIN[i] = Mth.sin(i * Mth.TWO_PI / SEGMENTS);
         }
+    }
+
+    /** True while a pylon store is drawn: its launch animation must not play (BasicProjectileAnimationMixin). */
+    public static boolean drawingStore;
+
+    private final Map<String, Entity> storeModels = new HashMap<>();
+
+    /** The missiles on the pylons (one per round loaded), and the loadout screen's pylon highlight. */
+    private void stores(RafaleEntity entity, VehicleModelInstance instance, PoseStack poseStack, float entityYaw,
+                        float partialTicks, MultiBufferSource buffer, int packedLight) {
+        List<Loadout.Station> stations = Loadout.stations(entity);
+        if (stations.isEmpty()) {
+            return;
+        }
+        for (var store : Loadout.stores().entrySet()) {
+            GunData gun = entity.getGunData(store.getKey());
+            if (gun == null) {
+                continue;
+            }
+            List<Vec3> positions = gun.get(GunProp.SHOOT_POS).getPositions();
+            int loaded = entity.loadoutPreview ? positions.size() : Math.min(gun.ammo.get(), positions.size());
+            this.racks(store.getValue(), store.getKey(), positions, stations, instance, poseStack, buffer, packedLight);
+            for (int i = 0; i < loaded; i++) {
+                Loadout.Mount mount = Loadout.mount(stations, store.getKey(), positions.get(i));
+                BoneState bone = mount == null ? null : instance.getBone(stations.get(mount.station()).dummy()[mount.side()]);
+                Entity missile = this.storeModel(entity, gun.get(GunProp.PROJECTILE).getItemId());
+                if (bone == null || missile == null) {
+                    continue;
+                }
+                float scale = store.getValue().get("Scale").getAsFloat();
+                poseStack.pushPose();
+                poseStack.mulPoseMatrix(bone.getGlobalTransform(instance));
+                var def = bone.definition();
+                poseStack.translate(def.pivotX(), def.pivotY(), def.pivotZ());
+                // racks are mirror-symmetric, so x needs no flip; data z is model -z
+                poseStack.translate(mount.offset().x, mount.offset().y, -mount.offset().z);
+                // [up, aft] so this model's body hangs where the dummy puts a Meteor's
+                if (store.getValue().has("Offset")) {
+                    var offset = store.getValue().getAsJsonArray("Offset");
+                    poseStack.translate(0, offset.get(0).getAsDouble(), offset.get(1).getAsDouble());
+                }
+                poseStack.scale(scale, scale, scale);
+                poseStack.mulPose(Axis.YP.rotationDegrees(180F));
+                drawingStore = true;
+                Minecraft.getInstance().getEntityRenderDispatcher().render(missile, 0, 0, 0, entityYaw, partialTicks, poseStack, buffer, packedLight);
+                drawingStore = false;
+                poseStack.popPose();
+            }
+        }
+        if (entity.loadoutPreview) {
+            entity.pylonsOnScreen = this.onScreen(instance, stations, poseStack);
+        }
+        for (int i = 0; i < stations.size(); i++) {
+            if (i == entity.highlight || i == entity.selected) {
+                // selected: orange; only hovered: cyan
+                float[] color = i == entity.selected ? new float[]{1F, 0.55F, 0F} : new float[]{0F, 0.7F, 1F};
+                for (String name : stations.get(i).pylon()) {
+                    this.glow(entity, instance, name, color, poseStack, buffer);
+                }
+            }
+        }
+    }
+
+    private final Map<String, BakedModelInstance> rackModels = new HashMap<>();
+    private final Map<String, BakedBedrockModel> rackBaked = new HashMap<>();
+
+    /** The bomb racks: one per station side carrying the store, still there once its bombs are gone. */
+    private void racks(JsonObject store, String name, List<Vec3> positions, List<Loadout.Station> stations,
+                       VehicleModelInstance instance, PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
+        if (!store.has("RackModel")) {
+            return;
+        }
+        BakedBedrockModel baked = ProjectileModelReloadListener.INSTANCE.getModel(new ResourceLocation(store.get("RackModel").getAsString()));
+        if (baked == null) {
+            return;
+        }
+        // a resource reload bakes new models: the instance must follow
+        if (this.rackBaked.put(name, baked) != baked) {
+            this.rackModels.put(name, baked.createInstance());
+        }
+        ResourceLocation texture = new ResourceLocation(store.get("RackTexture").getAsString());
+        Set<BoneState> drawn = new HashSet<>();
+        for (Vec3 position : positions) {
+            Loadout.Mount mount = Loadout.mount(stations, name, position);
+            BoneState bone = mount == null ? null : instance.getBone(stations.get(mount.station()).dummy()[mount.side()]);
+            if (bone == null || !drawn.add(bone)) {
+                continue;
+            }
+            var offset = store.getAsJsonArray("RackOffset");
+            float scale = store.get("Scale").getAsFloat();
+            poseStack.pushPose();
+            poseStack.mulPoseMatrix(bone.getGlobalTransform(instance));
+            var def = bone.definition();
+            poseStack.translate(def.pivotX(), def.pivotY(), def.pivotZ());
+            poseStack.translate(0, offset.get(0).getAsDouble(), offset.get(1).getAsDouble());
+            poseStack.scale(scale, scale, scale);
+            this.rackModels.get(name).renderToBuffer(poseStack, buffer, RenderType.entityCutout(texture),
+                    BedrockModelRenderTypes.polyMeshCutout(texture), packedLight, OverlayTexture.NO_OVERLAY);
+            poseStack.popPose();
+        }
+    }
+
+    /** Each pylon's axis, taken from its bone, through the very matrices that draw it. */
+    private float[][][] onScreen(VehicleModelInstance instance, List<Loadout.Station> stations, PoseStack poseStack) {
+        float[][][] result = new float[stations.size()][][];
+        for (int i = 0; i < stations.size(); i++) {
+            result[i] = new float[stations.get(i).sides()][];
+            for (int side = 0; side < stations.get(i).sides(); side++) {
+                BoneState bone = instance.getBone(stations.get(i).pylon()[side]);
+                if (bone == null) {
+                    continue;
+                }
+                var def = bone.definition();
+                Matrix4f matrix = new Matrix4f(poseStack.last().pose()).mul(bone.getGlobalTransform(instance))
+                        .translate(def.pivotX(), def.pivotY(), def.pivotZ());
+                Vector3f front = matrix.transformPosition(0F, 0F, stations.get(i).front(), new Vector3f());
+                Vector3f back = matrix.transformPosition(0F, 0F, stations.get(i).aft(), new Vector3f());
+                result[i][side] = new float[]{front.x, front.y, back.x, back.y};
+            }
+        }
+        return result;
+    }
+
+    private Entity storeModel(RafaleEntity jet, String id) {
+        Entity model = this.storeModels.get(id);
+        if (model == null || model.level() != jet.level()) {
+            model = EntityType.byString(id).map(type -> type.create(jet.level())).orElse(null);
+            if (model != null) {
+                model.tickCount = 1;
+                if (model instanceof FastThrowableProjectile projectile) {
+                    projectile.setSyncedTick(1); // its renderer draws nothing at 0
+                }
+                this.storeModels.put(id, model);
+            }
+        }
+        return model;
+    }
+
+    /** Paints a bone again, additively: the same geometry passes the depth test and only brightens. */
+    private void glow(RafaleEntity entity, BakedModelInstance instance, String name, float[] rgb, PoseStack poseStack, MultiBufferSource buffer) {
+        BoneState bone = instance.getBone(name);
+        if (bone == null) {
+            return;
+        }
+        ResourceLocation texture = this.getTextureLocation(entity);
+        instance.renderSingleBonePass(poseStack, instance.getIndex(name), buffer.getBuffer(UrRenderTypes.GLOW.apply(texture)),
+                LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, rgb[0], rgb[1], rgb[2], 1F, true, false);
+        instance.renderSingleBonePass(poseStack, instance.getIndex(name), buffer.getBuffer(UrRenderTypes.GLOW_POLY.apply(texture)),
+                LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, rgb[0], rgb[1], rgb[2], 1F, false, false);
     }
 
     /** The live radar picture, full bright, only on the jet this client sits in. */

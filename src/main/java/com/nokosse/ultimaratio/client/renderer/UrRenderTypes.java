@@ -41,6 +41,20 @@ public class UrRenderTypes extends RenderType {
         return RenderType.create("ultimaratio_glass_poly", DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.TRIANGLES, 256, true, true, state);
     });
 
+    /** Additive full-bright repaint of a bone (loadout screen highlight), quads then the poly meshes' triangles. */
+    public static final Function<ResourceLocation, RenderType> GLOW = Util.memoize(texture -> glow(texture, VertexFormat.Mode.QUADS));
+    public static final Function<ResourceLocation, RenderType> GLOW_POLY = Util.memoize(texture -> glow(texture, VertexFormat.Mode.TRIANGLES));
+
+    private static RenderType glow(ResourceLocation texture, VertexFormat.Mode mode) {
+        RenderType.CompositeState state = RenderType.CompositeState.builder()
+                .setShaderState(RENDERTYPE_EYES_SHADER)
+                .setTextureState(new TextureStateShard(texture, false, false))
+                .setTransparencyState(ADDITIVE_TRANSPARENCY)
+                .setWriteMaskState(COLOR_WRITE)
+                .createCompositeState(false);
+        return RenderType.create("ultimaratio_glow_" + mode.name(), DefaultVertexFormat.NEW_ENTITY, mode, 256, false, false, state);
+    }
+
     /**
      * A lit screen: the texture exactly as it is, whatever the sun, the night or the angle (even the "emissive" entity type
      * still shades by the face's direction). The eyes shader does that; here it replaces the picture instead of adding to it.

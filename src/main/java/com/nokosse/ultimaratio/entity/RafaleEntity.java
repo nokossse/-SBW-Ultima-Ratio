@@ -4,9 +4,12 @@ import com.atsuishio.superbwarfare.client.animation.AnimationPlayType;
 import com.atsuishio.superbwarfare.client.animation.entity.VehicleAnimationContext;
 import com.atsuishio.superbwarfare.client.animation.entity.VehicleAnimationInstance;
 import com.atsuishio.superbwarfare.entity.vehicle.base.VehicleEntity;
+import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
+
+import java.util.LinkedHashMap;
 
 /** Rafale C: SBW aircraft flight model (like the A-10), only the landing gear clips are ours. */
 public class RafaleEntity extends VehicleEntity {
@@ -35,6 +38,12 @@ public class RafaleEntity extends VehicleEntity {
     /** Client-only, 0..2: nozzle petals opening at full reheat (yellow flame): 0..1 inner ring, then 1..2 outer ring, 1 s each. */
     public float nozzleOpen;
     public float nozzleOpenO;
+    /** Client-only, for the loadout screen's copy: draw every store whatever the ammo, and light up these pylon pairs. */
+    public boolean loadoutPreview;
+    public int highlight = -1;
+    public int selected = -1;
+    /** Where the preview's pylons were last drawn, in GUI pixels: [station][side] = {x1, y1, x2, y2} of the pylon's axis. */
+    public float[][][] pylonsOnScreen;
 
     /** Client-only: gear was mid-travel last tick, to play the start/loop/end sounds. */
     private boolean gearWasMoving;
@@ -53,6 +62,25 @@ public class RafaleEntity extends VehicleEntity {
 
     public RafaleEntity(EntityType<? extends RafaleEntity> type, Level level) {
         super(type, level);
+    }
+
+    /** Client-only, for the loadout screen's copy: it never ticks, so the gear clip is started by hand. */
+    public void previewGear(boolean up) {
+        VehicleAnimationInstance<?> anim = this.getAnim();
+        VehicleAnimationContext<?> ctx = anim == null ? null : anim.getContext();
+        if (ctx != null) {
+            ctx.stopAnimation(up ? this.gearDownAnim() : this.gearUpAnim(), 0);
+            ctx.playAnimation(up ? this.gearUpAnim() : this.gearDownAnim(), AnimationPlayType.PLAY_ONCE_HOLD, 0);
+        }
+    }
+
+    /** A new loadout (SBW's Override) changes magazines and fire positions, but SBW keeps its weapon map cached. */
+    @Override
+    public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
+        super.onSyncedDataUpdated(key);
+        if (VehicleEntity.OVERRIDE.equals(key)) {
+            this.setGunDataMap(new LinkedHashMap<>(this.getGunDataMap()));
+        }
     }
 
     /** Client-only: false once the power gauge has dropped to 0 (and before it has risen on ignition). */
