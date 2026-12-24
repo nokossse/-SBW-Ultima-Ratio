@@ -440,7 +440,7 @@
       "SoundInfo": {
         "Fire1P": "superbwarfare:happiest_ghast_missile_fire",
         "Fire3P": "superbwarfare:happiest_ghast_missile_fire",
-        "VehicleReload3p": "superbwarfare:bomb_reload",
+        "VehicleReload3p": "ultimaratio:missile_reload",
         "VehicleReloadSoundTime": 11,
         "Change": "superbwarfare:into_missile",
         "Locking": "superbwarfare:missile_locking",
@@ -616,7 +616,7 @@
       "SoundInfo": {
         "Fire1P": "superbwarfare:happiest_ghast_missile_fire",
         "Fire3P": "superbwarfare:happiest_ghast_missile_fire",
-        "VehicleReload3p": "superbwarfare:bomb_reload",
+        "VehicleReload3p": "ultimaratio:missile_reload",
         "VehicleReloadSoundTime": 11,
         "Change": "superbwarfare:into_missile"
       },

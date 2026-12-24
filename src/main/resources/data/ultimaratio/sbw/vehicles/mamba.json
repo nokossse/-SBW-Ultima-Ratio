@@ -117,7 +117,7 @@
       "SoundInfo": {
         "Fire1P": "ultimaratio:sampt_fire",
         "Fire3P": "ultimaratio:sampt_fire",
-        "VehicleReload3p": "superbwarfare:bomb_reload",
+        "VehicleReload3p": "ultimaratio:missile_reload",
         "VehicleReloadSoundTime": 11,
         "Change": "superbwarfare:into_missile",
         "Locking": "superbwarfare:javelin_locking",

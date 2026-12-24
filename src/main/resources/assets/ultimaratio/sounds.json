@@ -330,5 +330,13 @@
         "stream": false
       }
     ]
+  },
+  "missile_reload": {
+    "sounds": [
+      {
+        "name": "ultimaratio:missile_reload",
+        "attenuation_distance": 48
+      }
+    ]
   }
 }

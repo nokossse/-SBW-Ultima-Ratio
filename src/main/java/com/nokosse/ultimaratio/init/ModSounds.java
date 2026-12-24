@@ -197,4 +197,9 @@ public class ModSounds {
             "rwr_appear_on_radar",
             () -> SoundEvent.createVariableRangeEvent(new ResourceLocation(UltimaRatio.MODID, "rwr_appear_on_radar"))
     );
+
+    public static final RegistryObject<SoundEvent> MISSILE_RELOAD = REGISTRY.register(
+            "missile_reload",
+            () -> SoundEvent.createVariableRangeEvent(new ResourceLocation(UltimaRatio.MODID, "missile_reload"))
+    );
 }
