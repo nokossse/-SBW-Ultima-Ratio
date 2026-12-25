@@ -160,6 +160,60 @@
       "SoundRadius": 8
     }
   },
+  "MICA-EM": {
+    "Scale": 0.6,
+    "Load": 2,
+    "Weapon": {
+      "AmmoType": "ultimaratio:medium_anti_air_missile_arh",
+      "Icon": "ultimaratio:textures/overlay/vehicle/weapon/icons/mica_em.png",
+      "DefaultZoom": 1.5,
+      "DefaultFireMode": "Semi",
+      "AvailableFireModes": "Semi",
+      "EmptyReloadTime": 300,
+      "Projectile": "ultimaratio:mica_em",
+      "Name": "weapon.ultimaratio.mica_em",
+      "ProjectileLife": 1200,
+      "Damage": 600,
+      "ExplosionDamage": 250,
+      "ExplosionRadius": 9,
+      "AddShooterDeltaMovement": true,
+      "Velocity": 3,
+      "ShootDelayTime": 2,
+      "SeekWeaponInfo": {
+        "MinTargetHeight": 16,
+        "SeekDirection": "Default",
+        "CanGuidedByRadar": true,
+        "AffectedByStealthTarget": true,
+        "MaxGuidedRange": 15000,
+        "SeekRange": 1536,
+        "SeekAngle": 30,
+        "SeekTime": 15,
+        "MinTargetSize": 0.1,
+        "OnlyLockEntity": true
+      },
+      "ShootPos": {
+        "Transform": "Vehicle",
+        "ShootPositionForHud": [
+          0,
+          1.189,
+          0
+        ],
+        "BoundUpWithAmmoAmount": true
+      },
+      "SoundInfo": {
+        "Fire1P": "superbwarfare:happiest_ghast_missile_fire",
+        "Fire3P": "superbwarfare:happiest_ghast_missile_fire",
+        "VehicleReload3p": "superbwarfare:bomb_reload",
+        "VehicleReloadSoundTime": 11,
+        "Change": "superbwarfare:into_missile",
+        "Locking": "superbwarfare:missile_locking",
+        "Locked": "superbwarfare:missile_locked"
+      },
+      "Crosshair": "@VehicleCommonSeekMissile",
+      "CrosshairColor": "0x66FF00",
+      "SoundRadius": 8
+    }
+  },
   "AGM65": {
     "Scale": 0.75,
     "Load": 6,
