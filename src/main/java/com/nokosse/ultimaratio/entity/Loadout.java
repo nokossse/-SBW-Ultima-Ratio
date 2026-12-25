@@ -64,6 +64,21 @@ public final class Loadout {
             station("front", new Vec3(0.906, 0.808, -0.25), 4, -1.13F, 0.06F, "IRIS-T", "Meteor"),
             station("rear", new Vec3(0.9, 0.808, -4.125), 5, -0.59F, 0.59F, "IRIS-T", "Meteor"));
 
+    /** One-click loadouts, stations 1 to 5 (null = empty), in the order of PRESETS. */
+    public static final List<String> PRESETS = List.of("air", "ground", "versatile");
+    private static final String[][] JAS39E_PRESETS = {
+            {"IRIS-T", "IRIS-T", "Meteor", "Meteor", "JAM"},
+            {null, "Mk82", "Mk82", "Mk84", "JAM"},
+            {"IRIS-T", "Meteor", "AGM65", "Mk82", "JAM"}};
+    private static final String[][] EUROFIGHTER_PRESETS = {
+            {"IRIS-T", "IRIS-T", "IRIS-T", "Meteor", "Meteor"},
+            {"IRIS-T", "Mk82", "HARM", null, null},
+            {"IRIS-T", "Mk82", "HARM", "Meteor", "IRIS-T"}};
+
+    public static String[] preset(List<Station> stations, int index) {
+        return (stations == EUROFIGHTER ? EUROFIGHTER_PRESETS : JAS39E_PRESETS)[index].clone();
+    }
+
     /** dummy_0_<slot>_1 / _2 (left, right) are the model's store anchors; move_pylon_<id>_l / _r its pylons. */
     private static Station station(String id, Vec3 pos, int slot, float front, float aft, String... stores) {
         return new Station(id, pos, new String[]{"dummy_0_" + slot + "_1", "dummy_0_" + slot + "_2"},

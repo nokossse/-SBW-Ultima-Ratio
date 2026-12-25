@@ -112,6 +112,14 @@ public class LoadoutScreen extends Screen {
             }
             button.setMessage(gearLabel());
         }).bounds(this.width - 88, 30, 80, 20).build());
+        // bottom-left presets, staged like any other choice; a narrow window puts them above the bar
+        for (int i = 0; i < Loadout.PRESETS.size(); i++) {
+            int preset = i;
+            this.addRenderableWidget(Button.builder(Component.translatable("gui.ultimaratio.loadout.preset." + Loadout.PRESETS.get(i)), button -> {
+                this.stage(Loadout.preset(this.stations, preset));
+                this.select(-1);
+            }).bounds(8, this.presetY() + i * 22, 80, 20).build());
+        }
         // left of the bar: empties every station; once emptied, brings back what the jet carries
         this.clear = this.addRenderableWidget(Button.builder(Component.translatable("gui.ultimaratio.loadout.clear"), button -> {
             if (this.restores()) {
@@ -273,6 +281,12 @@ public class LoadoutScreen extends Screen {
         return java.math.BigDecimal.valueOf(Math.round(load * 1000), 1).stripTrailingZeros().toPlainString();
     }
 
+    /** Top of the preset buttons: bottom-left, or above the bar when the window is too narrow for both. */
+    private int presetY() {
+        int bottom = this.barX() - 66 >= 92 ? this.height - 8 : this.barY() - 16;
+        return bottom - Loadout.PRESETS.size() * 22 + 2;
+    }
+
     private int barX() {
         return (this.width - this.cells() * (CELL + 2)) / 2;
     }
@@ -419,6 +433,7 @@ public class LoadoutScreen extends Screen {
         for (int i = 0; i < controls.length; i++) {
             graphics.drawString(this.font, controls[i], 8, 34 + i * 11, 0x909090);
         }
+        graphics.drawString(this.font, Component.translatable("gui.ultimaratio.loadout.presets"), 8, this.presetY() - 11, 0x909090);
         String[] carried = this.chosen();
         this.bar(graphics, carried, hovered);
         double load = Loadout.load(this.stations, carried);
