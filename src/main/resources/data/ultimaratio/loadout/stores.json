@@ -298,6 +298,7 @@
   },
   "HARM": {
     "Scale": 0.6,
+    "Load": 7,
     "Weapon": {
       "AmmoType": "ultimaratio:large_anti_ground_missile_radar",
       "Icon": "ultimaratio:textures/overlay/vehicle/weapon/icons/agm_88.png",

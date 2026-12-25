@@ -25,7 +25,7 @@ import java.util.Map;
  * one weapon per store carried, its ShootPos being the stations it hangs from. Nothing else is stored.
  */
 public final class Loadout {
-    /** Weapons that are not on a pylon. */
+    /** The one weapon whose magazine a loadout change leaves alone. */
     private static final String CANNON = "Cannon";
 
     /**
@@ -55,6 +55,14 @@ public final class Loadout {
             station("belly", new Vec3(0.731, 0.814, -2.625), 4, -0.7F, 2.6F, "IRIS-T", "Meteor", "Mk82", "Mk84"),
             new Station("centre", new Vec3(0, 0.814, -2.625), new String[]{"dummy_0_5_1"}, new String[]{"move_pylon_centre"},
                     -2.3F, 1.0F, List.of("IRIS-T", "Meteor", "JAM")));
+
+    // Eurofighter: slot 1 (outer wing) to 3 (inner wing), 4 and 5 (front and rear belly).
+    private static final List<Station> EUROFIGHTER = List.of(
+            station("outer", new Vec3(4.117, 0.979, -4.352), 1, -1.25F, 1.19F, "IRIS-T"),
+            station("middle", new Vec3(2.99, 0.96, -2.783), 2, -1.25F, 1.19F, "IRIS-T", "Meteor", "AGM65", "Mk82"),
+            station("inner", new Vec3(1.742, 0.916, -1.158), 3, -1.25F, 1.19F, "IRIS-T", "Meteor", "HARM", "Mk82", "Mk84"),
+            station("front", new Vec3(0.906, 0.808, -0.25), 4, -1.13F, 0.06F, "IRIS-T", "Meteor"),
+            station("rear", new Vec3(0.9, 0.808, -4.125), 5, -0.59F, 0.59F, "IRIS-T", "Meteor"));
 
     /** dummy_0_<slot>_1 / _2 (left, right) are the model's store anchors; move_pylon_<id>_l / _r its pylons. */
     private static Station station(String id, Vec3 pos, int slot, float front, float aft, String... stores) {
@@ -100,7 +108,8 @@ public final class Loadout {
 
     /** The jet's pylons, empty for a vehicle without loadouts. */
     public static List<Station> stations(VehicleEntity vehicle) {
-        return vehicle.getType() == ModEntities.JAS39E.get() ? JAS39E : List.of();
+        return vehicle.getType() == ModEntities.JAS39E.get() ? JAS39E
+                : vehicle.getType() == ModEntities.EUROFIGHTER.get() ? EUROFIGHTER : List.of();
     }
 
     /** Store id -> {"Scale", "Weapon"}. */
@@ -118,29 +127,44 @@ public final class Loadout {
         return stores;
     }
 
-    /** Share of the heaviest setup hanging right now (1 = full): every round left counts its "Load" percent. */
-    public static double load(VehicleEntity vehicle) {
-        double percent = 0;
-        for (var entry : stores().entrySet()) {
-            GunData gun = vehicle.getGunData(entry.getKey());
-            if (gun != null && entry.getValue().has("Load")) {
-                // the pod's ammo is its charge: it weighs the same flat or full
-                int rounds = entry.getValue().has("Pod") ? 1 : RafaleEntity.ammo(gun, 0);
-                percent += rounds * entry.getValue().get("Load").getAsDouble();
-            }
-        }
-        return percent / 100;
+    /** The Typhoon's heaviest setup, stations 1 to 5: it reads 100 %. */
+    private static final String[] EUROFIGHTER_FULL = {"IRIS-T", "Mk82", "Mk84", "Meteor", "Meteor"};
+
+    /** "Load" percents that make 100 % on the jet with these stations. */
+    private static double capacity(List<Station> stations) {
+        return stations == EUROFIGHTER ? percents(stations, EUROFIGHTER_FULL) : 100;
     }
 
-    /** Same for a loadout as chosen on the screen, every station full. */
-    public static double load(List<Station> stations, String[] carried) {
+    private static double percents(List<Station> stations, String[] carried) {
         double percent = 0;
         for (int i = 0; i < carried.length; i++) {
             if (carried[i] != null) {
                 percent += stores().get(carried[i]).get("Load").getAsDouble() * rounds(carried[i]) * stations.get(i).sides();
             }
         }
-        return percent / 100;
+        return percent;
+    }
+
+    /** Share of the heaviest setup hanging right now (1 = full): every round left counts its "Load" percent. */
+    public static double load(VehicleEntity vehicle) {
+        List<Station> stations = stations(vehicle);
+        double percent = 0;
+        for (var entry : stores().entrySet()) {
+            GunData gun = vehicle.getGunData(entry.getKey());
+            // a built-in weapon no station accepts (the Typhoon's jammer) weighs nothing
+            if (gun != null && entry.getValue().has("Load")
+                    && stations.stream().anyMatch(s -> s.stores().contains(entry.getKey()))) {
+                // the pod's ammo is its charge: it weighs the same flat or full
+                int rounds = entry.getValue().has("Pod") ? 1 : RafaleEntity.ammo(gun, 0);
+                percent += rounds * entry.getValue().get("Load").getAsDouble();
+            }
+        }
+        return percent / capacity(stations);
+    }
+
+    /** Same for a loadout as chosen on the screen, every station full. */
+    public static double load(List<Station> stations, String[] carried) {
+        return percents(stations, carried) / capacity(stations);
     }
 
     /** On the ground and not moving. */
@@ -195,8 +219,11 @@ public final class Loadout {
         JsonObject defaults = DataLoader.GSON.toJsonTree(VehicleData.getDefault(vehicle)).getAsJsonObject();
         JsonObject weapons = new JsonObject();
         JsonArray names = new JsonArray();
-        weapons.add(CANNON, defaults.getAsJsonObject("Weapons").get(CANNON));
-        names.add(CANNON);
+        // the built-in weapons: the cannon, and the Typhoon's jammer
+        for (var entry : defaults.getAsJsonObject("Weapons").entrySet()) {
+            weapons.add(entry.getKey(), entry.getValue());
+            names.add(entry.getKey());
+        }
         for (var entry : stores().entrySet()) {
             JsonArray positions = new JsonArray();
             for (int i = 0; i < choice.length; i++) {

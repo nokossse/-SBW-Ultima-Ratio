@@ -145,7 +145,8 @@ public class RafaleEntity extends VehicleEntity {
             } else if (state == JAM_WARMING && --this.jamWarmup <= 0) {
                 state = JAM_ON;
             } else if (state == JAM_ON && !infinite) {
-                JammingPodItem.drain(pod);
+                // Typhoon's built-in jammer: 60 s per pod; the Gripen's pylon pod: 2 min
+                JammingPodItem.drain(pod, this.getType() == com.nokosse.ultimaratio.init.ModEntities.EUROFIGHTER.get() ? 1200 : 2400);
             }
             if (!infinite && JammingPodItem.energy(pod) <= 0) {
                 state = JAM_OFF;

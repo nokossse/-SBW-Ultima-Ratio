@@ -4,223 +4,1668 @@
   "OBB": [
     {
       "Size": [
-        1.0,
-        0.625,
-        5.875
-      ],
-      "CustomRotate": [
-        -5.0,
-        0.0,
-        0.0
+        0.5,
+        0.0297,
+        2.0094
       ],
       "Position": [
-        0.0,
-        2.1179,
-        -0.3419
-      ]
-    },
-    {
-      "Size": [
-        3.6562,
-        0.0625,
-        0.7812
+        -3.1635,
+        1.4863,
+        -3.7607
       ],
       "CustomRotate": [
-        -2.865,
-        55.103,
-        -1.099
-      ],
-      "Position": [
-        2.6418,
-        1.6149,
-        -0.99
-      ]
-    },
-    {
-      "Size": [
-        2.2188,
-        0.0625,
-        1.0625
-      ],
-      "CustomRotate": [
-        -2.865,
-        -55.103,
-        1.099
-      ],
-      "Position": [
-        -1.3105,
-        1.5168,
-        -2.2996
-      ]
-    },
-    {
-      "Size": [
-        0.375,
-        0.0625,
-        2.25
-      ],
-      "CustomRotate": [
-        -1.717,
-        -90.113,
-        2.544
-      ],
-      "Position": [
-        -3.1268,
-        1.4999,
-        -3.91
-      ]
-    },
-    {
-      "Size": [
-        3.6562,
-        0.0625,
-        0.7812
-      ],
-      "CustomRotate": [
-        -2.865,
-        -55.103,
-        1.099
-      ],
-      "Position": [
-        -2.6418,
-        1.6149,
-        -0.99
-      ]
-    },
-    {
-      "Size": [
-        2.2188,
-        0.0625,
-        1.0625
-      ],
-      "CustomRotate": [
-        -2.865,
-        55.103,
-        -1.099
-      ],
-      "Position": [
-        1.3105,
-        1.5168,
-        -2.2996
-      ]
-    },
-    {
-      "Size": [
-        0.375,
-        0.0625,
-        2.25
-      ],
-      "CustomRotate": [
-        -1.717,
-        90.113,
-        -2.544
-      ],
-      "Position": [
-        3.1268,
-        1.4999,
-        -3.91
+        -0.718,
+        -86.179,
+        1.66
       ]
     },
     {
       "Size": [
         0.125,
-        2.2188,
-        0.75
-      ],
-      "CustomRotate": [
-        -56.5,
-        0.0,
-        0.0
+        0.0625,
+        1.2563
       ],
       "Position": [
-        0.0,
-        3.3788,
-        -5.3284
-      ]
-    },
-    {
-      "Size": [
-        0.125,
-        1.6562,
-        0.375
-      ],
-      "CustomRotate": [
-        -29.0,
-        0.0,
-        0.0
-      ],
-      "Position": [
-        0.0,
-        3.5984,
-        -6.2896
-      ]
-    },
-    {
-      "Size": [
-        0.5,
-        0.7188,
-        1.9062
-      ],
-      "CustomRotate": [
-        -5.0,
-        0.0,
-        0.0
-      ],
-      "Position": [
-        0.0,
-        2.7759,
-        2.5179
-      ]
-    },
-    {
-      "Size": [
-        0.5,
-        0.4062,
-        1.7188
-      ],
-      "CustomRotate": [
-        -5.0,
-        0.0,
-        0.0
-      ],
-      "Position": [
-        0.0,
-        2.3447,
-        6.1945
-      ]
-    },
-    {
-      "Size": [
-        0.5,
-        0.25,
-        2.0625
-      ],
-      "CustomRotate": [
-        17.5,
-        0.0,
-        0.0
-      ],
-      "Position": [
-        0.0,
-        2.7994,
-        6.2461
-      ]
-    },
-    {
-      "Size": [
-        1.0,
-        0.3125,
-        4.4375
+        -1.0625,
+        1.3032,
+        -2.6781
       ],
       "CustomRotate": [
         -2.5,
         0.0,
         0.0
+      ]
+    },
+    {
+      "Size": [
+        0.125,
+        0.0625,
+        2.1875
+      ],
+      "Position": [
+        -1.0625,
+        1.4528,
+        0.7498
+      ],
+      "CustomRotate": [
+        -2.5,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "Size": [
+        0.125,
+        0.125,
+        3.125
+      ],
+      "Position": [
+        -1.0625,
+        1.572,
+        -0.8193
+      ],
+      "CustomRotate": [
+        -2.5,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "Size": [
+        0.125,
+        0.0563,
+        0.5
+      ],
+      "Position": [
+        -1.0625,
+        1.2639,
+        -4.4275
+      ],
+      "CustomRotate": [
+        2.5,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "Size": [
+        0.0938,
+        0.0555,
+        0.2188
+      ],
+      "Position": [
+        -0.9569,
+        1.2824,
+        -4.9907
+      ],
+      "CustomRotate": [
+        -1.522,
+        -52.526,
+        1.984
+      ]
+    },
+    {
+      "Size": [
+        0.125,
+        0.0563,
+        0.5094
+      ],
+      "Position": [
+        -1.0625,
+        1.3954,
+        -4.432
+      ],
+      "CustomRotate": [
+        -12.5,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "Size": [
+        0.0,
+        0.0781,
+        0.2812
+      ],
+      "Position": [
+        -1.1875,
+        1.3579,
+        -4.2195
+      ],
+      "CustomRotate": [
+        -2.5,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "Size": [
+        0.3438,
+        0.0625,
+        2.0312
+      ],
+      "Position": [
+        -3.1477,
+        1.5035,
+        -3.1766
+      ],
+      "CustomRotate": [
+        -0.492,
+        -93.771,
+        1.74
+      ]
+    },
+    {
+      "Size": [
+        3.3438,
+        0.0622,
+        0.4688
+      ],
+      "Position": [
+        -2.8002,
+        1.5768,
+        -0.5896
+      ],
+      "CustomRotate": [
+        -1.513,
+        -52.776,
+        0.99
+      ]
+    },
+    {
+      "Size": [
+        0.4688,
+        0.0609,
+        1.5312
+      ],
+      "Position": [
+        -2.4525,
+        1.5217,
+        -2.3169
+      ],
+      "CustomRotate": [
+        -0.492,
+        -93.771,
+        1.74
+      ]
+    },
+    {
+      "Size": [
+        0.4375,
+        0.0609,
+        1.1562
+      ],
+      "Position": [
+        -2.1377,
+        1.546,
+        -1.3884
+      ],
+      "CustomRotate": [
+        -0.492,
+        -93.771,
+        1.74
+      ]
+    },
+    {
+      "Size": [
+        0.4688,
+        0.0609,
+        0.75
+      ],
+      "Position": [
+        -1.7917,
+        1.5701,
+        -0.4578
+      ],
+      "CustomRotate": [
+        -0.492,
+        -93.771,
+        1.74
+      ]
+    },
+    {
+      "Size": [
+        0.3594,
+        0.0609,
+        0.4375
+      ],
+      "Position": [
+        -1.5341,
+        1.5925,
+        0.3888
+      ],
+      "CustomRotate": [
+        -0.492,
+        -93.771,
+        1.74
+      ]
+    },
+    {
+      "Size": [
+        0.125,
+        0.0625,
+        0.3366
+      ],
+      "Position": [
+        -1.0625,
+        1.663,
+        2.5942
+      ],
+      "CustomRotate": [
+        19.301,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "Size": [
+        0.0,
+        0.0625,
+        0.1803
+      ],
+      "Position": [
+        -1.1875,
+        1.5966,
+        2.4054
+      ],
+      "CustomRotate": [
+        19.301,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "Size": [
+        0.125,
+        0.125,
+        1.0625
+      ],
+      "Position": [
+        -5.2516,
+        1.5199,
+        -3.4429
+      ],
+      "CustomRotate": [
+        -2.5,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "Size": [
+        0.5,
+        0.0297,
+        2.0094
+      ],
+      "Position": [
+        3.1635,
+        1.4863,
+        -3.7607
+      ],
+      "CustomRotate": [
+        -0.718,
+        86.179,
+        -1.66
+      ]
+    },
+    {
+      "Size": [
+        0.125,
+        0.0625,
+        1.2563
+      ],
+      "Position": [
+        1.0625,
+        1.3032,
+        -2.6781
+      ],
+      "CustomRotate": [
+        -2.5,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "Size": [
+        0.125,
+        0.0625,
+        2.1875
+      ],
+      "Position": [
+        1.0625,
+        1.4528,
+        0.7498
+      ],
+      "CustomRotate": [
+        -2.5,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "Size": [
+        0.125,
+        0.125,
+        3.125
+      ],
+      "Position": [
+        1.0625,
+        1.572,
+        -0.8193
+      ],
+      "CustomRotate": [
+        -2.5,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "Size": [
+        0.125,
+        0.0563,
+        0.5
+      ],
+      "Position": [
+        1.0625,
+        1.2639,
+        -4.4275
+      ],
+      "CustomRotate": [
+        2.5,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "Size": [
+        0.0938,
+        0.0555,
+        0.2188
+      ],
+      "Position": [
+        0.9569,
+        1.2824,
+        -4.9907
+      ],
+      "CustomRotate": [
+        -1.522,
+        52.526,
+        -1.984
+      ]
+    },
+    {
+      "Size": [
+        0.125,
+        0.0563,
+        0.5094
+      ],
+      "Position": [
+        1.0625,
+        1.3954,
+        -4.432
+      ],
+      "CustomRotate": [
+        -12.5,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "Size": [
+        0.0,
+        0.0781,
+        0.2812
+      ],
+      "Position": [
+        1.1875,
+        1.3579,
+        -4.2195
+      ],
+      "CustomRotate": [
+        -2.5,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "Size": [
+        0.3438,
+        0.0625,
+        2.0312
+      ],
+      "Position": [
+        3.1477,
+        1.5035,
+        -3.1766
+      ],
+      "CustomRotate": [
+        -0.492,
+        93.771,
+        -1.74
+      ]
+    },
+    {
+      "Size": [
+        3.3438,
+        0.0622,
+        0.4688
+      ],
+      "Position": [
+        2.8002,
+        1.5768,
+        -0.5896
+      ],
+      "CustomRotate": [
+        -1.513,
+        52.776,
+        -0.99
+      ]
+    },
+    {
+      "Size": [
+        0.4688,
+        0.0609,
+        1.5312
+      ],
+      "Position": [
+        2.4525,
+        1.5217,
+        -2.3169
+      ],
+      "CustomRotate": [
+        -0.492,
+        93.771,
+        -1.74
+      ]
+    },
+    {
+      "Size": [
+        0.4375,
+        0.0609,
+        1.1562
+      ],
+      "Position": [
+        2.1377,
+        1.546,
+        -1.3884
+      ],
+      "CustomRotate": [
+        -0.492,
+        93.771,
+        -1.74
+      ]
+    },
+    {
+      "Size": [
+        0.4688,
+        0.0609,
+        0.75
+      ],
+      "Position": [
+        1.7917,
+        1.5701,
+        -0.4578
+      ],
+      "CustomRotate": [
+        -0.492,
+        93.771,
+        -1.74
+      ]
+    },
+    {
+      "Size": [
+        0.3594,
+        0.0609,
+        0.4375
+      ],
+      "Position": [
+        1.5341,
+        1.5925,
+        0.3888
+      ],
+      "CustomRotate": [
+        -0.492,
+        93.771,
+        -1.74
+      ]
+    },
+    {
+      "Size": [
+        0.125,
+        0.0625,
+        0.3366
+      ],
+      "Position": [
+        1.0625,
+        1.663,
+        2.5942
+      ],
+      "CustomRotate": [
+        19.301,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "Size": [
+        0.0,
+        0.0625,
+        0.1803
+      ],
+      "Position": [
+        1.1875,
+        1.5966,
+        2.4054
+      ],
+      "CustomRotate": [
+        19.301,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "Size": [
+        0.125,
+        0.125,
+        1.0625
+      ],
+      "Position": [
+        5.2516,
+        1.5199,
+        -3.4429
+      ],
+      "CustomRotate": [
+        -2.5,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "Size": [
+        0.0625,
+        2.3438,
+        0.0938
       ],
       "Position": [
         0.0,
-        1.3638,
-        -0.5295
+        3.6578,
+        -4.6676
+      ],
+      "CustomRotate": [
+        -56.5,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "Size": [
+        0.0624,
+        2.3125,
+        0.375
+      ],
+      "Position": [
+        0.0,
+        3.2496,
+        -4.9003
+      ],
+      "CustomRotate": [
+        -56.5,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "Size": [
+        0.0624,
+        0.8125,
+        0.25
+      ],
+      "Position": [
+        0.0,
+        2.5905,
+        -5.0368
+      ],
+      "CustomRotate": [
+        -56.5,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "Size": [
+        0.0625,
+        0.375,
+        0.0938
+      ],
+      "Position": [
+        0.0,
+        4.8939,
+        -6.9323
+      ],
+      "CustomRotate": [
+        -83.5,
+        180.0,
+        180.0
+      ]
+    },
+    {
+      "Size": [
+        0.0625,
+        0.1875,
+        0.0625
+      ],
+      "Position": [
+        0.0,
+        4.987,
+        -6.7633
+      ],
+      "CustomRotate": [
+        -84.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "Size": [
+        0.0625,
+        0.1938,
+        0.0625
+      ],
+      "Position": [
+        0.0,
+        4.948,
+        -7.1072
+      ],
+      "CustomRotate": [
+        -71.5,
+        180.0,
+        180.0
+      ]
+    },
+    {
+      "Size": [
+        0.0624,
+        0.3438,
+        0.125
+      ],
+      "Position": [
+        0.0,
+        4.6801,
+        -6.8765
+      ],
+      "CustomRotate": [
+        -83.5,
+        180.0,
+        180.0
+      ]
+    },
+    {
+      "Size": [
+        0.0625,
+        0.0625,
+        1.4844
+      ],
+      "Position": [
+        0.0,
+        3.6103,
+        -6.6621
+      ],
+      "CustomRotate": [
+        -61.5,
+        180.0,
+        180.0
+      ]
+    },
+    {
+      "Size": [
+        0.0625,
+        0.4062,
+        1.5156
+      ],
+      "Position": [
+        0.0,
+        3.422,
+        -6.0265
+      ],
+      "CustomRotate": [
+        -61.5,
+        180.0,
+        180.0
+      ]
+    },
+    {
+      "Size": [
+        0.0312,
+        0.0312,
+        0.0938
+      ],
+      "Position": [
+        0.0,
+        4.6563,
+        -7.3035
+      ],
+      "CustomRotate": [
+        2.5,
+        180.0,
+        135.0
+      ]
+    },
+    {
+      "Size": [
+        0.1562,
+        0.2031,
+        0.8125
+      ],
+      "Position": [
+        0.0,
+        2.5045,
+        -3.415
+      ],
+      "CustomRotate": [
+        -4.75,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "Size": [
+        0.75,
+        0.4375,
+        1.5625
+      ],
+      "Position": [
+        0.0,
+        2.2271,
+        5.1578
+      ],
+      "CustomRotate": [
+        -2.5,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "Size": [
+        0.3125,
+        0.25,
+        0.75
+      ],
+      "Position": [
+        0.0,
+        2.328,
+        7.4681
+      ],
+      "CustomRotate": [
+        -2.5,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "Size": [
+        1.0,
+        0.625,
+        4.2188
+      ],
+      "Position": [
+        0.0,
+        1.7252,
+        -0.6071
+      ],
+      "CustomRotate": [
+        -2.5,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "Size": [
+        1.0,
+        0.5,
+        0.6562
+      ],
+      "Position": [
+        0.0,
+        1.5125,
+        -5.4774
+      ],
+      "CustomRotate": [
+        -2.5,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "Size": [
+        0.2812,
+        0.125,
+        1.7188
+      ],
+      "Position": [
+        0.3059,
+        2.3489,
+        0.661
+      ],
+      "CustomRotate": [
+        -14.25,
+        -0.0,
+        -90.75
+      ]
+    },
+    {
+      "Size": [
+        0.2812,
+        0.125,
+        1.7188
+      ],
+      "Position": [
+        -0.3059,
+        2.3489,
+        0.661
+      ],
+      "CustomRotate": [
+        -14.25,
+        0.0,
+        90.75
+      ]
+    },
+    {
+      "Size": [
+        0.1594,
+        0.125,
+        1.375
+      ],
+      "Position": [
+        0.2332,
+        2.7255,
+        0.9201
+      ],
+      "CustomRotate": [
+        -14.25,
+        0.0,
+        -44.25
+      ]
+    },
+    {
+      "Size": [
+        0.2062,
+        0.2812,
+        0.875
+      ],
+      "Position": [
+        0.0,
+        2.7705,
+        1.4245
+      ],
+      "CustomRotate": [
+        -14.25,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "Size": [
+        0.1594,
+        0.125,
+        1.375
+      ],
+      "Position": [
+        -0.2332,
+        2.7255,
+        0.9201
+      ],
+      "CustomRotate": [
+        -14.25,
+        -0.0,
+        44.25
+      ]
+    },
+    {
+      "Size": [
+        0.2062,
+        0.1562,
+        1.9375
+      ],
+      "Position": [
+        0.0,
+        2.4839,
+        -0.9674
+      ],
+      "CustomRotate": [
+        -7.5,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "Size": [
+        0.2062,
+        0.0938,
+        0.9437
+      ],
+      "Position": [
+        0.0,
+        2.2511,
+        -3.8475
+      ],
+      "CustomRotate": [
+        -2.5,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "Size": [
+        0.0625,
+        0.093,
+        0.4062
+      ],
+      "Position": [
+        -0.1086,
+        2.1917,
+        -5.1892
+      ],
+      "CustomRotate": [
+        -2.49,
+        -5.005,
+        0.218
+      ]
+    },
+    {
+      "Size": [
+        0.0625,
+        0.093,
+        0.4062
+      ],
+      "Position": [
+        0.1086,
+        2.1917,
+        -5.1892
+      ],
+      "CustomRotate": [
+        -2.49,
+        5.005,
+        -0.218
+      ]
+    },
+    {
+      "Size": [
+        0.1437,
+        0.2188,
+        0.6562
+      ],
+      "Position": [
+        0.0,
+        2.0564,
+        -5.4405
+      ],
+      "CustomRotate": [
+        -2.5,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "Size": [
+        0.0312,
+        0.0312,
+        0.1562
+      ],
+      "Position": [
+        0.0,
+        2.1271,
+        -6.2569
+      ],
+      "CustomRotate": [
+        -2.5,
+        0.0,
+        45.0
+      ]
+    },
+    {
+      "Size": [
+        0.1,
+        0.1,
+        0.6531
+      ],
+      "Position": [
+        0.0,
+        1.838,
+        -5.4279
+      ],
+      "CustomRotate": [
+        -2.5,
+        0.0,
+        -45.0
+      ]
+    },
+    {
+      "Size": [
+        0.0312,
+        0.0938,
+        0.9437
+      ],
+      "Position": [
+        0.2133,
+        2.2463,
+        -3.8473
+      ],
+      "CustomRotate": [
+        -2.5,
+        0.0,
+        22.5
+      ]
+    },
+    {
+      "Size": [
+        0.0312,
+        0.0938,
+        0.9437
+      ],
+      "Position": [
+        -0.2133,
+        2.2463,
+        -3.8473
+      ],
+      "CustomRotate": [
+        -2.5,
+        0.0,
+        -22.5
+      ]
+    },
+    {
+      "Size": [
+        0.1875,
+        0.0938,
+        2.0625
+      ],
+      "Position": [
+        -0.2005,
+        2.4148,
+        -1.0844
+      ],
+      "CustomRotate": [
+        -7.5,
+        -0.0,
+        65.0
+      ]
+    },
+    {
+      "Size": [
+        0.1875,
+        0.0938,
+        2.0625
+      ],
+      "Position": [
+        0.2005,
+        2.4148,
+        -1.0844
+      ],
+      "CustomRotate": [
+        -7.5,
+        0.0,
+        -65.0
+      ]
+    },
+    {
+      "Size": [
+        0.0469,
+        0.4062,
+        2.1562
+      ],
+      "Position": [
+        0.4269,
+        2.4877,
+        3.9259
+      ],
+      "CustomRotate": [
+        6.949,
+        -1.007,
+        -0.104
+      ]
+    },
+    {
+      "Size": [
+        0.0469,
+        0.0312,
+        0.125
+      ],
+      "Position": [
+        0.3875,
+        2.5336,
+        6.2005
+      ],
+      "CustomRotate": [
+        34.449,
+        -1.066,
+        -0.126
+      ]
+    },
+    {
+      "Size": [
+        0.0469,
+        0.0312,
+        0.125
+      ],
+      "Position": [
+        -0.3875,
+        2.5336,
+        6.2005
+      ],
+      "CustomRotate": [
+        34.449,
+        1.066,
+        0.126
+      ]
+    },
+    {
+      "Size": [
+        0.0469,
+        0.4062,
+        2.1562
+      ],
+      "Position": [
+        -0.4269,
+        2.4877,
+        3.9259
+      ],
+      "CustomRotate": [
+        6.949,
+        1.007,
+        0.104
+      ]
+    },
+    {
+      "Size": [
+        0.1562,
+        0.0312,
+        0.2188
+      ],
+      "Position": [
+        -0.2946,
+        2.6056,
+        6.3089
+      ],
+      "CustomRotate": [
+        28.0,
+        0.0,
+        45.0
+      ]
+    },
+    {
+      "Size": [
+        0.2062,
+        0.0312,
+        0.2188
+      ],
+      "Position": [
+        0.0,
+        2.6951,
+        6.3565
+      ],
+      "CustomRotate": [
+        28.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "Size": [
+        0.1562,
+        0.0312,
+        0.2188
+      ],
+      "Position": [
+        0.2946,
+        2.6056,
+        6.3089
+      ],
+      "CustomRotate": [
+        28.0,
+        -0.0,
+        -45.0
+      ]
+    },
+    {
+      "Size": [
+        0.4375,
+        0.375,
+        1.1875
+      ],
+      "Position": [
+        0.0,
+        3.0368,
+        3.1411
+      ],
+      "CustomRotate": [
+        -7.5,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "Size": [
+        0.4375,
+        0.375,
+        1.1875
+      ],
+      "Position": [
+        0.0,
+        2.8489,
+        5.2893
+      ],
+      "CustomRotate": [
+        17.5,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "Size": [
+        0.0312,
+        0.0312,
+        0.0312
+      ],
+      "Position": [
+        0.5553,
+        2.1543,
+        5.2931
+      ],
+      "CustomRotate": [
+        4.295,
+        173.689,
+        9.819
+      ]
+    },
+    {
+      "Size": [
+        0.0312,
+        0.0312,
+        0.7719
+      ],
+      "Position": [
+        0.613,
+        2.146,
+        5.3317
+      ],
+      "CustomRotate": [
+        4.295,
+        173.689,
+        9.819
+      ]
+    },
+    {
+      "Size": [
+        0.0312,
+        0.0297,
+        0.725
+      ],
+      "Position": [
+        0.6792,
+        2.1319,
+        5.2928
+      ],
+      "CustomRotate": [
+        4.295,
+        173.689,
+        9.819
+      ]
+    },
+    {
+      "Size": [
+        0.0312,
+        0.0297,
+        0.6906
+      ],
+      "Position": [
+        0.7441,
+        2.1187,
+        5.2663
+      ],
+      "CustomRotate": [
+        4.295,
+        173.689,
+        9.819
+      ]
+    },
+    {
+      "Size": [
+        1.0518,
+        0.0313,
+        0.0314
+      ],
+      "Position": [
+        1.2676,
+        2.028,
+        5.3416
+      ],
+      "CustomRotate": [
+        4.976,
+        44.402,
+        -9.516
+      ]
+    },
+    {
+      "Size": [
+        0.9268,
+        0.0297,
+        0.0938
+      ],
+      "Position": [
+        1.2671,
+        2.0182,
+        5.1649
+      ],
+      "CustomRotate": [
+        4.976,
+        44.402,
+        -9.516
+      ]
+    },
+    {
+      "Size": [
+        0.5831,
+        0.0297,
+        0.0938
+      ],
+      "Position": [
+        1.0713,
+        2.0499,
+        5.0971
+      ],
+      "CustomRotate": [
+        4.976,
+        44.402,
+        -9.516
+      ]
+    },
+    {
+      "Size": [
+        0.2393,
+        0.0297,
+        0.0938
+      ],
+      "Position": [
+        0.8755,
+        2.0817,
+        5.0293
+      ],
+      "CustomRotate": [
+        4.976,
+        44.402,
+        -9.516
+      ]
+    },
+    {
+      "Size": [
+        0.2344,
+        0.0312,
+        0.0312
+      ],
+      "Position": [
+        1.9588,
+        1.8504,
+        4.3987
+      ],
+      "CustomRotate": [
+        10.572,
+        97.147,
+        -1.833
+      ]
+    },
+    {
+      "Size": [
+        0.0312,
+        0.0312,
+        0.6875
+      ],
+      "Position": [
+        1.3129,
+        1.9654,
+        4.3627
+      ],
+      "CustomRotate": [
+        10.715,
+        109.866,
+        0.525
+      ]
+    },
+    {
+      "Size": [
+        0.125,
+        0.0297,
+        0.6562
+      ],
+      "Position": [
+        1.3369,
+        1.9698,
+        4.5202
+      ],
+      "CustomRotate": [
+        10.715,
+        109.866,
+        0.525
+      ]
+    },
+    {
+      "Size": [
+        0.0938,
+        0.0297,
+        0.6906
+      ],
+      "Position": [
+        1.3271,
+        1.9847,
+        4.7563
+      ],
+      "CustomRotate": [
+        10.715,
+        109.866,
+        0.525
+      ]
+    },
+    {
+      "Size": [
+        0.0312,
+        0.0312,
+        0.0312
+      ],
+      "Position": [
+        -0.5553,
+        2.1543,
+        5.2931
+      ],
+      "CustomRotate": [
+        4.295,
+        -173.689,
+        -9.819
+      ]
+    },
+    {
+      "Size": [
+        0.0312,
+        0.0312,
+        0.7719
+      ],
+      "Position": [
+        -0.613,
+        2.146,
+        5.3317
+      ],
+      "CustomRotate": [
+        4.295,
+        -173.689,
+        -9.819
+      ]
+    },
+    {
+      "Size": [
+        0.0312,
+        0.0297,
+        0.725
+      ],
+      "Position": [
+        -0.6792,
+        2.1319,
+        5.2928
+      ],
+      "CustomRotate": [
+        4.295,
+        -173.689,
+        -9.819
+      ]
+    },
+    {
+      "Size": [
+        0.0312,
+        0.0297,
+        0.6906
+      ],
+      "Position": [
+        -0.7441,
+        2.1187,
+        5.2663
+      ],
+      "CustomRotate": [
+        4.295,
+        -173.689,
+        -9.819
+      ]
+    },
+    {
+      "Size": [
+        1.0518,
+        0.0313,
+        0.0314
+      ],
+      "Position": [
+        -1.2676,
+        2.028,
+        5.3416
+      ],
+      "CustomRotate": [
+        4.976,
+        -44.402,
+        9.516
+      ]
+    },
+    {
+      "Size": [
+        0.9268,
+        0.0297,
+        0.0938
+      ],
+      "Position": [
+        -1.2671,
+        2.0182,
+        5.1649
+      ],
+      "CustomRotate": [
+        4.976,
+        -44.402,
+        9.516
+      ]
+    },
+    {
+      "Size": [
+        0.5831,
+        0.0297,
+        0.0938
+      ],
+      "Position": [
+        -1.0713,
+        2.0499,
+        5.0971
+      ],
+      "CustomRotate": [
+        4.976,
+        -44.402,
+        9.516
+      ]
+    },
+    {
+      "Size": [
+        0.2393,
+        0.0297,
+        0.0938
+      ],
+      "Position": [
+        -0.8755,
+        2.0817,
+        5.0293
+      ],
+      "CustomRotate": [
+        4.976,
+        -44.402,
+        9.516
+      ]
+    },
+    {
+      "Size": [
+        0.2344,
+        0.0312,
+        0.0312
+      ],
+      "Position": [
+        -1.9588,
+        1.8504,
+        4.3987
+      ],
+      "CustomRotate": [
+        10.572,
+        -97.147,
+        1.833
+      ]
+    },
+    {
+      "Size": [
+        0.0312,
+        0.0312,
+        0.6875
+      ],
+      "Position": [
+        -1.3129,
+        1.9654,
+        4.3627
+      ],
+      "CustomRotate": [
+        10.715,
+        -109.866,
+        -0.525
+      ]
+    },
+    {
+      "Size": [
+        0.125,
+        0.0297,
+        0.6562
+      ],
+      "Position": [
+        -1.3369,
+        1.9698,
+        4.5202
+      ],
+      "CustomRotate": [
+        10.715,
+        -109.866,
+        -0.525
+      ]
+    },
+    {
+      "Size": [
+        0.0938,
+        0.0297,
+        0.6906
+      ],
+      "Position": [
+        -1.3271,
+        1.9847,
+        4.7563
+      ],
+      "CustomRotate": [
+        10.715,
+        -109.866,
+        -0.525
       ]
     }
   ],
@@ -275,9 +1720,7 @@
     "HasThermalImaging": true,
     "Weapons": [
       "Cannon",
-      "MICA",
-      "Bomb82",
-      "HARM"
+      "JAM"
     ]
   },
   "HudType": "@Aircraft",
@@ -330,301 +1773,24 @@
         ]
       }
     },
-    "MICA": {
-      "AmmoType": [
-        {
-          "Ammo": "superbwarfare:medium_anti_air_missile"
-        },
-        {
-          "Ammo": "superbwarfare:medium_anti_air_missile",
-          "AmmoSlot": "IRIS-T",
-          "Override": {
-            "Icon": "ultimaratio:textures/overlay/vehicle/weapon/icons/iris_t.png",
-            "Projectile": "ultimaratio:iris_t",
-            "Name": "weapon.ultimaratio.iris_t",
-            "ProjectileLife": 600,
-            "Damage": 500,
-            "ExplosionDamage": 200,
-            "ExplosionRadius": 8,
-            "SeekWeaponInfo": {
-              "MinTargetHeight": 16,
-              "SeekDirection": "Default",
-              "CanGuidedByRadar": false,
-              "AffectedByStealthTarget": false,
-              "MaxGuidedRange": 7500,
-              "SeekRange": 512,
-              "SeekAngle": 60,
-              "SeekTime": 8,
-              "MinTargetSize": 0.1,
-              "OnlyLockEntity": true
-            }
-          }
-        }
-      ],
-      "Icon": "ultimaratio:textures/overlay/vehicle/weapon/icons/mica.png",
-      "DefaultZoom": 1.5,
+    "JAM": {
+      "AmmoType": "Empty",
+      "Icon": "ultimaratio:textures/overlay/vehicle/weapon/icons/jam.png",
+      "Name": "weapon.ultimaratio.jam",
+      "Magazine": 100,
+      "RPM": 60,
       "DefaultFireMode": "Semi",
       "AvailableFireModes": "Semi",
-      "Magazine": 4,
-      "EmptyReloadTime": 300,
-      "Projectile": "ultimaratio:mica",
-      "Name": "weapon.ultimaratio.mica",
-      "ProjectileLife": 1200,
-      "Damage": 600,
-      "ExplosionDamage": 250,
-      "ExplosionRadius": 9,
-      "AddShooterDeltaMovement": true,
-      "Velocity": 3,
-      "ShootDelayTime": 2,
-      "SeekWeaponInfo": {
-        "MinTargetHeight": 16,
-        "SeekDirection": "Default",
-        "CanGuidedByRadar": false,
-        "AffectedByStealthTarget": false,
-        "MaxGuidedRange": 15000,
-        "SeekRange": 1024,
-        "SeekAngle": 30,
-        "SeekTime": 15,
-        "MinTargetSize": 0.1,
-        "OnlyLockEntity": true
-      },
-      "ProjectileDummyInfo": {
-        "Offset": [
-          0,
-          0,
-          0
-        ],
-        "Rotate": [
-          0,
-          0,
-          0
-        ],
-        "Scale": [
-          0.6,
-          0.6,
-          0.6
-        ],
-        "HideDummyWhileZooming": false
-      },
-      "ShootPos": {
-        "Transform": "Vehicle",
-        "ShootPositionForHud": [
-          0,
-          1.189,
-          0
-        ],
-        "Positions": [
-          [
-            1.0,
-            0.933,
-            -4.125
-          ],
-          [
-            1.0,
-            0.933,
-            -0.062
-          ],
-          [
-            -1.0,
-            0.933,
-            -0.062
-          ],
-          [
-            -1.0,
-            0.933,
-            -4.125
-          ]
-        ],
-        "BoundUpWithAmmoAmount": true
-      },
-      "SoundInfo": {
-        "Fire1P": "superbwarfare:happiest_ghast_missile_fire",
-        "Fire3P": "superbwarfare:happiest_ghast_missile_fire",
-        "VehicleReload3p": "ultimaratio:missile_reload",
-        "VehicleReloadSoundTime": 11,
-        "Change": "superbwarfare:into_missile",
-        "Locking": "superbwarfare:missile_locking",
-        "Locked": "superbwarfare:missile_locked"
-      },
-      "Crosshair": "@VehicleCommonSeekMissile",
-      "CrosshairColor": "0x66FF00",
-      "SoundRadius": 8
-    },
-    "Bomb82": {
-      "Icon": "superbwarfare:textures/overlay/vehicle/weapon/icons/mk_82.png",
-      "AmmoType": "superbwarfare:medium_aerial_bomb",
-      "DefaultZoom": 2,
-      "DefaultFireMode": "Auto",
-      "AvailableFireModes": "Semi",
-      "Magazine": 6,
-      "EmptyReloadTime": 300,
-      "Projectile": "superbwarfare:mk_82",
-      "Gravity": 0.06,
-      "Spread": 0.5,
-      "Name": "weapon.superbwarfare.mk_82_bomb",
-      "ExplosionDamage": 650,
-      "ExplosionRadius": 22,
-      "AddShooterDeltaMovement": true,
-      "Velocity": 0.95,
-      "ShootPos": {
-        "Transform": "Vehicle",
-        "ShootPositionForHud": [
-          0,
-          0.326,
-          0
-        ],
-        "ShootDirectionForHud": "Bomb",
-        "Positions": [
-          [
-            -2.862,
-            0.283,
-            -0.688
-          ],
-          [
-            -3.269,
-            0.658,
-            -1.876
-          ],
-          [
-            -2.456,
-            0.658,
-            -1.876
-          ],
-          [
-            2.862,
-            0.283,
-            -0.688
-          ],
-          [
-            2.456,
-            0.658,
-            -1.876
-          ],
-          [
-            3.269,
-            0.658,
-            -1.876
-          ]
-        ],
-        "BoundUpWithAmmoAmount": true,
-        "Directions": [
-          "DeltaMovement"
-        ],
-        "ViewPosition": [
-          0,
-          0.326,
-          0
-        ],
-        "ViewDirection": "Bomb"
-      },
-      "ProjectileDummyInfo": {
-        "Offset": [
-          0,
-          0,
-          0
-        ],
-        "Rotate": [
-          0,
-          0,
-          0
-        ],
-        "Scale": [
-          0.75,
-          0.75,
-          0.75
-        ],
-        "HideDummyWhileZooming": false
-      },
-      "SoundInfo": {
-        "Fire1P": "superbwarfare:bomb_release",
-        "Fire3P": "superbwarfare:bomb_release",
-        "VehicleReload3p": "superbwarfare:bomb_reload",
-        "VehicleReloadSoundTime": 11,
-        "Change": "superbwarfare:into_missile"
-      },
-      "Crosshair": "@AirBomb",
-      "CrosshairColor": "0x66FF00",
-      "SoundRadius": 8
-    },
-    "HARM": {
-      "AmmoType": "ultimaratio:large_anti_ground_missile_radar",
-      "Icon": "ultimaratio:textures/overlay/vehicle/weapon/icons/agm_88.png",
-      "DefaultZoom": 1.5,
-      "DefaultFireMode": "Semi",
-      "AvailableFireModes": "Semi",
-      "Magazine": 2,
-      "EmptyReloadTime": 300,
-      "Projectile": "ultimaratio:agm_88",
-      "Name": "weapon.ultimaratio.agm_88",
-      "ProjectileLife": 1300,
-      "Damage": 800,
-      "ExplosionDamage": 350,
-      "ExplosionRadius": 10,
-      "AddShooterDeltaMovement": true,
-      "Velocity": 3,
-      "ShootDelayTime": 2,
-      "SeekWeaponInfo": {
-        "SeekDirection": "Default",
-        "CanGuidedByRadar": false,
-        "AffectedByStealthTarget": true,
-        "MaxGuidedRange": 1,
-        "SeekRange": 1,
-        "SeekAngle": 1,
-        "SeekTime": 15,
-        "MinTargetSize": 1000,
-        "OnlyLockEntity": true
-      },
-      "ProjectileDummyInfo": {
-        "Offset": [
-          0,
-          0,
-          0
-        ],
-        "Rotate": [
-          0,
-          0,
-          0
-        ],
-        "Scale": [
-          0.6,
-          0.6,
-          0.6
-        ],
-        "HideDummyWhileZooming": false
-      },
-      "ShootPos": {
-        "Transform": "Vehicle",
-        "ShootPositionForHud": [
-          0,
-          1.189,
-          0
-        ],
-        "Positions": [
-          [
-            4.044,
-            0.933,
-            -3.438
-          ],
-          [
-            -4.044,
-            0.933,
-            -3.438
-          ]
-        ],
-        "BoundUpWithAmmoAmount": true
-      },
-      "SoundInfo": {
-        "Fire1P": "superbwarfare:happiest_ghast_missile_fire",
-        "Fire3P": "superbwarfare:happiest_ghast_missile_fire",
-        "VehicleReload3p": "ultimaratio:missile_reload",
-        "VehicleReloadSoundTime": 11,
-        "Change": "superbwarfare:into_missile"
-      },
       "Crosshair": "@AirCraftCommon",
       "CrosshairColor": "0x66FF00",
-      "SoundRadius": 8,
-      "Gravity": 0,
-      "ExplosionDestroy": true
+      "ShootPos": {
+        "Transform": "Vehicle",
+        "ShootPositionForHud": [
+          0,
+          0.814,
+          -2.625
+        ]
+      }
     }
   },
   "UpStep": 1.1,

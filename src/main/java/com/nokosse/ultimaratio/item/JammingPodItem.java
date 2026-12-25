@@ -33,8 +33,6 @@ import java.util.function.Consumer;
  */
 public class JammingPodItem extends Item {
     public static final int CAPACITY = 1_200_000;
-    /** A full pod jams for 2 min. */
-    private static final int DRAIN = CAPACITY / 2400;
     private static final String ENERGY = "Energy";
 
     public JammingPodItem() {
@@ -46,9 +44,9 @@ public class JammingPodItem extends Item {
         return tag == null ? 0 : Mth.clamp(tag.getInt(ENERGY), 0, CAPACITY);
     }
 
-    /** One tick of jamming. */
-    public static void drain(ItemStack stack) {
-        stack.getOrCreateTag().putInt(ENERGY, Math.max(0, energy(stack) - DRAIN));
+    /** One tick of jamming, for a jet that empties a full pod in this many ticks. */
+    public static void drain(ItemStack stack, int fullTicks) {
+        stack.getOrCreateTag().putInt(ENERGY, Math.max(0, energy(stack) - CAPACITY / fullTicks));
     }
 
     public static ItemStack charged() {
