@@ -140,7 +140,7 @@ public final class MapScanner {
         waiting.clear();
     }
 
-    private interface Blocksource {
+    public interface Blocksource {
         BlockState at(int x, int y, int z);
     }
 
@@ -148,7 +148,7 @@ public final class MapScanner {
         int x = job.rx * 32 + cx, z = job.rz * 32 + cz, minY = job.level.getMinBuildHeight();
         LevelChunk chunk = job.level.getChunkSource().getChunkNow(x, z);
         if (chunk != null) {
-            sample(job, cx, cz, minY,
+            sample(job.classes, job.heights, cx, cz, minY,
                     (bx, bz) -> chunk.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, bx, bz),
                     (bx, bz) -> chunk.getHeight(Heightmap.Types.WORLD_SURFACE, bx, bz),
                     (bx, by, bz) -> chunk.getBlockState(new BlockPos(x * 16 + bx, by, z * 16 + bz)));
@@ -187,7 +187,7 @@ public final class MapScanner {
                         .result().orElse(null);
             }
         }
-        sample(job, cx, cz, minY,
+        sample(job.classes, job.heights, cx, cz, minY,
                 (bx, bz) -> minY + groundBits.get(bx + bz * 16) - 1,
                 (bx, bz) -> minY + surfaceBits.get(bx + bz * 16) - 1,
                 (bx, by, bz) -> {
@@ -196,12 +196,13 @@ public final class MapScanner {
                 });
     }
 
-    private interface Top {
+    public interface Top {
         int at(int x, int z);
     }
 
     /** The chunk's 8 x 8 samples; a built block anywhere in a sample's 2 x 2 wins, so thin roads stay. */
-    private static void sample(Job job, int cx, int cz, int minY, Top ground, Top surface, Blocksource blocks) {
+    public static void sample(byte[] classes, byte[] heights, int cx, int cz, int minY, Top ground, Top surface,
+                              Blocksource blocks) {
         for (int sz = 0; sz < 8; sz++) {
             for (int sx = 0; sx < 8; sx++) {
                 int index = (cz * 8 + sz) * 256 + cx * 8 + sx;
@@ -216,8 +217,8 @@ public final class MapScanner {
                         kind = BUILT;
                     }
                 }
-                job.classes[index] = kind;
-                job.heights[index] = (byte) Mth.clamp((y - minY) / 2, 0, 255);
+                classes[index] = kind;
+                heights[index] = (byte) Mth.clamp((y - minY) / 2, 0, 255);
             }
         }
     }

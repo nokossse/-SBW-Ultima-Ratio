@@ -551,8 +551,13 @@ public final class FighterRadarClient {
         if (air && jetPicture.width != jetWidth) {
             jetPicture.resize(jetWidth, RWR_SIZE, Minecraft.ON_OSX);
         }
+        // radar off in the cockpit: the displays are plain dark blue, no frame, no text
+        boolean dark = !hud && aircraft instanceof RadarCarrier carrier && carrier.ultimaratio$hasRadar()
+                && !carrier.ultimaratio$radarOn() && !carrier.ultimaratio$radarWarming();
         begin(air ? jetPicture : target, air && hud);
-        if (scope != null) {
+        if (dark) {
+            dark();
+        } else if (scope != null) {
             if (air) {
                 drawSector(scope, hud);
             } else {
@@ -566,7 +571,9 @@ public final class FighterRadarClient {
         if (twoDisplays(aircraft) && !hud && pilotedJet() != null) {
             Scope map = scope(event.renderTickTime);
             // goes dark and boots with the radar, like the RWR and the sector
-            if (map.boot() >= 0 || !map.on()) {
+            if (dark) {
+                TopoMapClient.darken();
+            } else if (map.boot() >= 0 || !map.on()) {
                 TopoMapClient.off(map.boot());
             } else {
                 TopoMapClient.draw(map.at(), map.heading(), map.range(), contacts, map.lock(), selected);
@@ -575,7 +582,11 @@ public final class FighterRadarClient {
         }
         if (two || rwr) {
             begin(rwrPicture, hud);
-            drawRwr(aircraft, event.renderTickTime, hud);
+            if (dark) {
+                dark();
+            } else {
+                drawRwr(aircraft, event.renderTickTime, hud);
+            }
             if (!hud) {
                 seal();
             }
@@ -587,6 +598,12 @@ public final class FighterRadarClient {
         RenderSystem.applyModelViewMatrix();
         RenderSystem.restoreProjectionMatrix();
         Minecraft.getInstance().getMainRenderTarget().bindWrite(true);
+    }
+
+    /** A switched-off cockpit display: the bound picture in one colour (HSL 230, 12 %, 20 %). */
+    static void dark() {
+        RenderSystem.clearColor(45 / 255F, 47 / 255F, 57 / 255F, 1F);
+        RenderSystem.clear(org.lwjgl.opengl.GL11.GL_COLOR_BUFFER_BIT, Minecraft.ON_OSX);
     }
 
     /**

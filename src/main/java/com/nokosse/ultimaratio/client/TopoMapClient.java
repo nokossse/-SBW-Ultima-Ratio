@@ -1,8 +1,10 @@
 package com.nokosse.ultimaratio.client;
 
+import com.atsuishio.superbwarfare.client.ClientSyncedEntityHandler;
 import com.atsuishio.superbwarfare.data.gun.GunProp;
 import com.atsuishio.superbwarfare.entity.vehicle.base.VehicleEntity;
 import com.atsuishio.superbwarfare.event.ClientEventHandler;
+import com.atsuishio.superbwarfare.tools.SeekTool;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
@@ -24,8 +26,12 @@ import net.minecraft.client.renderer.FogRenderer;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.core.BlockPos;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 
@@ -35,7 +41,8 @@ import java.util.Map;
 
 /**
  * The Gripen's centre display: a plan and relief map (pale blue water, beige ground by height, contour lines), heading up
- * with the jet in the middle, from the regions MapScanner sends. The view distance circle, tracks, bombs and their
+ * with the jet in the middle. Loaded chunks are drawn by the client at once, the rest comes from the regions MapScanner
+ * sends. The view distance circle, tracks, bombs and their
  * impact points are drawn over it; its range is the radar's zoom (F + wheel).
  */
 public final class TopoMapClient {
@@ -48,8 +55,26 @@ public final class TopoMapClient {
 
     private static RenderTarget picture;
     private static ClientLevel level;
-    private static final Map<Long, ResourceLocation> tiles = new HashMap<>();
+    /** One region's samples and their picture. */
+    private static final class Tile {
+        final byte[] heights = new byte[TILE * TILE], classes = new byte[TILE * TILE];
+        final DynamicTexture texture = new DynamicTexture(TILE, TILE, false);
+        final ResourceLocation name;
+        boolean dirty = true;
+
+        Tile(int rx, int rz) {
+            this.name = new ResourceLocation(UltimaRatio.MODID, "topo/" + rx + "_" + rz);
+            paint(this, 0, 0, TILE, TILE);
+            Minecraft.getInstance().getTextureManager().register(this.name, this.texture);
+        }
+    }
+
+    private static final Map<Long, Tile> tiles = new HashMap<>();
     private static final Map<Long, Long> received = new HashMap<>(), asked = new HashMap<>();
+    /** When each loaded chunk was last drawn; again after REDRAW, for what has been built or destroyed since. */
+    private static final Map<Long, Long> drawn = new HashMap<>();
+    private static final long REDRAW = 3_000;
+    private static final int CHUNKS_PER_FRAME = 40;
 
     private TopoMapClient() {
     }
@@ -66,7 +91,8 @@ public final class TopoMapClient {
     private static void checkLevel() {
         if (Minecraft.getInstance().level != level) {
             level = Minecraft.getInstance().level;
-            tiles.values().forEach(Minecraft.getInstance().getTextureManager()::release);
+            tiles.values().forEach(tile -> Minecraft.getInstance().getTextureManager().release(tile.name));
+            drawn.clear();
             tiles.clear();
             received.clear();
             asked.clear();
@@ -79,19 +105,74 @@ public final class TopoMapClient {
             return;
         }
         long key = key(message.rx(), message.rz());
-        DynamicTexture texture = new DynamicTexture(TILE, TILE, false);
-        for (int z = 0; z < TILE; z++) {
-            for (int x = 0; x < TILE; x++) {
-                texture.getPixels().setPixelRGBA(x, z, abgr(colour(message.heights(), message.classes(), x, z)));
+        Tile tile = tiles.computeIfAbsent(key, k -> new Tile(message.rx(), message.rz()));
+        for (int i = 0; i < TILE * TILE; i++) {
+            // what the server has not saved yet keeps what the client drew itself
+            if (message.classes()[i] != MapScanner.NONE) {
+                tile.classes[i] = message.classes()[i];
+                tile.heights[i] = message.heights()[i];
             }
         }
-        texture.upload();
-        texture.setFilter(true, false);
-        ResourceLocation name = new ResourceLocation(UltimaRatio.MODID, "topo/" + message.rx() + "_" + message.rz());
-        Minecraft.getInstance().getTextureManager().register(name, texture);
-        tiles.put(key, name);
+        paint(tile, 0, 0, TILE, TILE);
         received.put(key, System.currentTimeMillis());
         asked.remove(key);
+    }
+
+    /** Colours the samples from (x0, z0) to (x1, z1), kept inside the tile. */
+    private static void paint(Tile tile, int x0, int z0, int x1, int z1) {
+        for (int z = Math.max(0, z0); z < Math.min(TILE, z1); z++) {
+            for (int x = Math.max(0, x0); x < Math.min(TILE, x1); x++) {
+                tile.texture.getPixels().setPixelRGBA(x, z, abgr(colour(tile.heights, tile.classes, x, z)));
+            }
+        }
+        tile.dirty = true;
+    }
+
+    /** Draws the loaded chunks around the jet, nearest first, a few each frame: the ground shows as soon as it is there. */
+    private static void loadedChunks(Vec3 at) {
+        int cx = Mth.floor(at.x) >> 4, cz = Mth.floor(at.z) >> 4, r = Minecraft.getInstance().options.getEffectiveRenderDistance();
+        int budget = CHUNKS_PER_FRAME, minY = level.getMinBuildHeight();
+        long now = System.currentTimeMillis();
+        for (int ring = 0; ring <= r && budget > 0; ring++) {
+            for (int x = cx - ring; x <= cx + ring && budget > 0; x++) {
+                // the ring's edges only
+                int step = Math.abs(x - cx) == ring ? 1 : Math.max(1, 2 * ring);
+                for (int z = cz - ring; z <= cz + ring && budget > 0; z += step) {
+                    long chunkKey = key(x, z);
+                    Long last = drawn.get(chunkKey);
+                    if (last != null && now - last < REDRAW || !level.hasChunk(x, z)) {
+                        continue;
+                    }
+                    var chunk = level.getChunk(x, z);
+                    if (chunk.isEmpty()) {
+                        continue;
+                    }
+                    drawn.put(chunkKey, now);
+                    budget--;
+                    int rx = x >> 5, rz = z >> 5, px = (x & 31) * 8, pz = (z & 31) * 8;
+                    Tile tile = tiles.computeIfAbsent(key(rx, rz), k -> new Tile(rx, rz));
+                    BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+                    MapScanner.sample(tile.classes, tile.heights, x & 31, z & 31, minY,
+                            (bx, bz) -> {
+                                // the client has no heightmap without leaves: go down through them
+                                int y = chunk.getHeight(Heightmap.Types.MOTION_BLOCKING, bx, bz);
+                                pos.set(chunk.getPos().getBlockX(bx), y, chunk.getPos().getBlockZ(bz));
+                                while (y > minY) {
+                                    var state = chunk.getBlockState(pos.setY(y));
+                                    if (!state.isAir() && !state.is(BlockTags.LEAVES)) {
+                                        break;
+                                    }
+                                    y--;
+                                }
+                                return y;
+                            },
+                            (bx, bz) -> chunk.getHeight(Heightmap.Types.WORLD_SURFACE, bx, bz),
+                            (bx, by, bz) -> chunk.getBlockState(pos.set(chunk.getPos().getBlockX(bx), by, chunk.getPos().getBlockZ(bz))));
+                    // one sample further: coast, shading and contours look at their neighbours
+                    paint(tile, px - 1, pz - 1, px + 9, pz + 9);
+                }
+            }
+        }
     }
 
     private static int height(byte[] heights, int x, int z) {
@@ -125,16 +206,22 @@ public final class TopoMapClient {
             return 0x3E9DBA;
         }
         // lit from the north west
-        float light = Mth.clamp((h - height(heights, x - 1, z - 1)) * 0.035F, -0.22F, 0.16F);
+        float light = Mth.clamp((h - known(heights, classes, x - 1, z - 1, h)) * 0.035F, -0.22F, 0.16F);
         colour = light > 0 ? mix(colour, 0xFFFFFF, light) : mix(colour, 0x3A3020, -light);
-        int step = Math.floorDiv(h, 8), east = Math.floorDiv(height(heights, x + 1, z), 8),
-                south = Math.floorDiv(height(heights, x, z + 1), 8);
+        int step = Math.floorDiv(h, 8), east = Math.floorDiv(known(heights, classes, x + 1, z, h), 8),
+                south = Math.floorDiv(known(heights, classes, x, z + 1, h), 8);
         if (step != east || step != south) {
             // every fourth line stronger
             boolean major = Math.floorMod(Math.max(step, Math.max(east, south)), 4) == 0;
             colour = mix(colour, 0x8A6A40, major ? 0.55F : 0.28F);
         }
         return colour;
+    }
+
+    /** The neighbour's height, or {@code own} where nothing is known there. */
+    private static int known(byte[] heights, byte[] classes, int x, int z, int own) {
+        int index = Mth.clamp(z, 0, TILE - 1) * TILE + Mth.clamp(x, 0, TILE - 1);
+        return classes[index] == MapScanner.NONE ? own : height(heights, x, z);
     }
 
     private static boolean water(byte[] classes, int x, int z) {
@@ -152,7 +239,16 @@ public final class TopoMapClient {
         return 0xFF000000 | (rgb & 255) << 16 | rgb & 0xFF00 | rgb >> 16 & 255;
     }
 
-    /** Radar off: the frame and "MAP OFF" on the dark screen; warming up ({@code boot} 0 to 1): its start-up. */
+    /** Switched off. */
+    static void darken() {
+        if (picture == null) {
+            picture = FighterRadarClient.picture(TEXTURE, SIZE);
+        }
+        FighterRadarClient.begin(picture, false);
+        FighterRadarClient.dark();
+    }
+
+    /** Radar off outside the cockpit's dark screen: the frame and "MAP OFF"; warming up ({@code boot} 0 to 1): its start-up. */
     static void off(float boot) {
         if (picture == null) {
             picture = FighterRadarClient.picture(TEXTURE, SIZE);
@@ -188,6 +284,7 @@ public final class TopoMapClient {
 
         float yaw = (heading - 180F) * Mth.DEG_TO_RAD, blocksPerPixel = (float) range / RADIUS;
         var view = new FighterRadarClient.View(at.x, at.z, Mth.sin(yaw), Mth.cos(yaw), MID, MID, blocksPerPixel);
+        loadedChunks(at);
         regions(view, at, range);
 
         BufferBuilder buffer = Tesselator.getInstance().getBuilder();
@@ -206,16 +303,7 @@ public final class TopoMapClient {
         FighterRadarClient.quad(buffer, INK, MID, MID - 8, MID - 6, MID + 6, MID, MID + 3, MID + 6, MID + 6);
         BufferUploader.drawWithShader(buffer.end());
 
-        var locked = ClientEventHandler.lockingEntityVehicle != null
-                ? ClientEventHandler.lockingEntityVehicle
-                : ClientEventHandler.seekingEntityVehicle;
-        for (var c : contacts) {
-            if (c.kind() >= 0 && c.kind() <= FighterRadar.FRIENDLY) {
-                boolean held = locked != null && locked.getId() == c.id() || c.id() == lock || c.id() == selected;
-                FighterRadarClient.textured(FighterRadarClient.dot(c.kind() + (held ? 3 : 0)),
-                        view.screenX(c.x(), c.z()) - 11, view.screenY(c.x(), c.z()) - 11, 22, 22);
-            }
-        }
+        vehicles(view, heading, lock, selected);
         // north, on the rim; own position; width of the picture's half
         var buffers = Minecraft.getInstance().renderBuffers().bufferSource();
         FogRenderer.setupNoFog();
@@ -231,6 +319,83 @@ public final class TopoMapClient {
             text(buffers, font, distance, pill[0] - font.width(distance), pill[1] - 7);
         }
         buffers.endBatch();
+    }
+
+    /**
+     * The vehicles the team's tactical map (SBW) shows, friendly and hostile, with its icons: what the team does not see
+     * there is not on this map either. The pilot's own target is ringed; off the picture, faded on its edge.
+     */
+    private static void vehicles(FighterRadarClient.View view, float heading, int lock, int selected) {
+        var player = Minecraft.getInstance().player;
+        var friendly = new HashMap<Integer, Entity>();
+        ClientSyncedEntityHandler.getSyncedFriendlyEntities(level).forEach(e -> friendly.put(e.getId(), e));
+        // the real entity, when loaded, over the synced stand-in
+        new SeekTool.Builder(player).friendly().notPlayer().build().forEach(e -> friendly.put(e.getId(), e));
+        var hostile = new HashMap<Integer, Entity>();
+        ClientSyncedEntityHandler.getSyncedHostileEntities(level).forEach(e -> hostile.put(e.getId(), e));
+        var locked = ClientEventHandler.lockingEntityVehicle != null
+                ? ClientEventHandler.lockingEntityVehicle
+                : ClientEventHandler.seekingEntityVehicle;
+        for (var side : List.of(friendly, hostile)) {
+            float[] colour = side == friendly ? new float[]{0.08F, 0.52F, 0.28F} : new float[]{0.83F, 0.16F, 0.16F};
+            for (Entity e : side.values()) {
+                if (!(e instanceof VehicleEntity vehicle) || e.getVehicle() != null || e == player.getVehicle()) {
+                    continue;
+                }
+                float x = view.screenX(e.getX(), e.getZ()), y = view.screenY(e.getX(), e.getZ());
+                float cx = Mth.clamp(x, 12, SIZE - 12), cy = Mth.clamp(y, 12, SIZE - 12);
+                float alpha = x == cx && y == cy ? 1F : 0.5F;
+                ResourceLocation icon = icon(vehicle);
+                float turn = (e.getYRot() - heading) * Mth.DEG_TO_RAD;
+                // a white edge keeps it readable on any ground
+                RenderSystem.setShaderColor(1F, 1F, 1F, alpha);
+                turned(icon, cx, cy, 13, turn);
+                RenderSystem.setShaderColor(colour[0], colour[1], colour[2], alpha);
+                turned(icon, cx, cy, 10, turn);
+                RenderSystem.setShaderColor(1F, 1F, 1F, 1F);
+                boolean held = locked != null && locked.getId() == e.getId() || e.getId() == lock || e.getId() == selected;
+                if (held) {
+                    ring(cx, cy, 16);
+                }
+            }
+        }
+    }
+
+    private static void turned(ResourceLocation texture, float x, float y, float half, float turn) {
+        float cos = Mth.cos(turn) * half, sin = Mth.sin(turn) * half;
+        FighterRadarClient.textured(texture, x - cos + sin, y - sin - cos, x - cos - sin, y - sin + cos,
+                x + cos - sin, y + sin + cos, x + cos + sin, y + sin - cos);
+    }
+
+    private static void ring(float x, float y, float radius) {
+        BufferBuilder buffer = Tesselator.getInstance().getBuilder();
+        RenderSystem.setShader(GameRenderer::getPositionColorShader);
+        buffer.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
+        for (int deg = 0; deg < 360; deg += 20) {
+            float from = deg * Mth.DEG_TO_RAD, to = (deg + 20) * Mth.DEG_TO_RAD;
+            FighterRadarClient.line(buffer, x + radius * Mth.sin(from), y - radius * Mth.cos(from),
+                    x + radius * Mth.sin(to), y - radius * Mth.cos(to), INK);
+        }
+        BufferUploader.drawWithShader(buffer.end());
+    }
+
+    /** SBW's tactical map icon for this vehicle. */
+    private static ResourceLocation icon(VehicleEntity vehicle) {
+        String name = switch (vehicle.getVehicleType()) {
+            case AIRPLANE -> "aircraft";
+            case HELICOPTER -> "helicopter";
+            case TANK -> "tank";
+            case APC -> "apc";
+            case AA -> "aa";
+            case CAR -> "car";
+            case ARTILLERY -> "artillery";
+            case DRONE -> "drone";
+            case BOAT -> "boat";
+            case DEFENSE -> "defense";
+            case AIRSHIP -> "airship";
+            default -> "indicator";
+        };
+        return new ResourceLocation("superbwarfare", "textures/overlay/tactical_map/vehicle/" + name + ".png");
     }
 
     private static final int BOMB = 0xFFE5484D, HALO = 0xE6FFFFFF;
@@ -334,10 +499,15 @@ public final class TopoMapClient {
                         asked.put(key, now);
                         ModNetwork.CHANNEL.sendToServer(new MapRequestMessage(rx, rz));
                     }
-                    ResourceLocation tile = tiles.get(key);
+                    Tile tile = tiles.get(key);
                     if (tile != null) {
+                        if (tile.dirty) {
+                            tile.texture.upload();
+                            tile.texture.setFilter(true, false);
+                            tile.dirty = false;
+                        }
                         double x0 = (double) rx * TILE_BLOCKS, z0 = (double) rz * TILE_BLOCKS, x1 = x0 + TILE_BLOCKS, z1 = z0 + TILE_BLOCKS;
-                        FighterRadarClient.textured(tile, view.screenX(x0, z0), view.screenY(x0, z0), view.screenX(x0, z1),
+                        FighterRadarClient.textured(tile.name, view.screenX(x0, z0), view.screenY(x0, z0), view.screenX(x0, z1),
                                 view.screenY(x0, z1), view.screenX(x1, z1), view.screenY(x1, z1), view.screenX(x1, z0),
                                 view.screenY(x1, z0));
                     }
