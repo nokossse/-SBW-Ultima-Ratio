@@ -1327,6 +1327,7 @@
       "Cannon"
     ]
   },
+  "HUDColor": "0xA6F2B4",
   "HudType": "@Aircraft",
   "Weapons": {
     "Cannon": {
@@ -1355,7 +1356,7 @@
         "Change": "superbwarfare:into_cannon"
       },
       "Crosshair": "@AirCraftCommon",
-      "CrosshairColor": "0x66FF00",
+      "CrosshairColor": "0xA6F2B4",
       "ShootPos": {
         "Transform": "Vehicle",
         "Positions": [

@@ -300,6 +300,7 @@
       "SCALP"
     ]
   },
+  "HUDColor": "0xA6F2B4",
   "HudType": "@Aircraft",
   "Weapons": {
     "Cannon": {
@@ -326,7 +327,7 @@
         "Change": "superbwarfare:into_cannon"
       },
       "Crosshair": "@AirCraftCommon",
-      "CrosshairColor": "0x66FF00",
+      "CrosshairColor": "0xA6F2B4",
       "ShootPos": {
         "Transform": "Vehicle",
         "Positions": [
@@ -508,7 +509,7 @@
         "Locked": "superbwarfare:missile_locked"
       },
       "Crosshair": "@VehicleCommonSeekMissile",
-      "CrosshairColor": "0x66FF00",
+      "CrosshairColor": "0xA6F2B4",
       "SoundRadius": 8
     },
     "Bomb82": {
@@ -604,7 +605,7 @@
         "Change": "superbwarfare:into_missile"
       },
       "Crosshair": "@AirBomb",
-      "CrosshairColor": "0x66FF00",
+      "CrosshairColor": "0xA6F2B4",
       "SoundRadius": 8
     },
     "Bomb84": {
@@ -680,7 +681,7 @@
         "Change": "superbwarfare:into_missile"
       },
       "Crosshair": "@AirBomb",
-      "CrosshairColor": "0x66FF00",
+      "CrosshairColor": "0xA6F2B4",
       "SoundRadius": 8
     },
     "SCALP": {
@@ -776,7 +777,7 @@
       },
       "Crosshair": "@AirCraftMissile",
       "CrosshairZooming": "@AirCraftNacelle",
-      "CrosshairColor": "0x66FF00",
+      "CrosshairColor": "0xA6F2B4",
       "SoundRadius": 8
     }
   },

@@ -71,14 +71,10 @@ public class JetHud {
                 && (jet.getType() == ModEntities.JAS39E.get() || jet.getType() == ModEntities.RAFALE_C.get()) ? jet : null;
     }
 
-    /** Whether the glass takes SBW's HUD's place: cockpit view, except thermal (no glass) and the zoomed bomb sight. */
+    /** Whether the glass takes SBW's HUD's place: cockpit view, except thermal (no glass) and aiming (no cockpit in view). */
     public static boolean replacesScreenHud() {
-        VehicleEntity jet = jet();
-        if (jet == null || !Minecraft.getInstance().options.getCameraType().isFirstPerson() || ClientEventHandler.activeThermalImaging) {
-            return false;
-        }
-        var gun = jet.getGunData(Minecraft.getInstance().player);
-        return !(ClientEventHandler.zoomVehicle && gun != null && "@AirBomb".equals(gun.get(GunProp.CROSSHAIR)));
+        return jet() != null && Minecraft.getInstance().options.getCameraType().isFirstPerson()
+                && !ClientEventHandler.activeThermalImaging && !ClientEventHandler.zoomVehicle;
     }
 
     @SubscribeEvent
@@ -110,7 +106,10 @@ public class JetHud {
         focal = gripen ? 368F : 467F;
         LINES.clear();
         LABELS.clear();
-        symbols(jet, event.renderTickTime);
+        // engine off: the glass stays clear; it lights the moment the engine has power
+        if (((RafaleEntity) jet).engineSoundOn()) {
+            symbols(jet, event.renderTickTime);
+        }
         paint(COLOR);
     }
 
@@ -190,6 +189,18 @@ public class JetHud {
         line(tip[0], tip[1], left[0], left[1]);
         line(tip[0], tip[1], right[0], right[1]);
         line(left[0], left[1], right[0], right[1]);
+
+        // where the nose points, "-W-": what the pitch ladder is read against
+        float[] nose = project(toLocal, jet.getViewVector(partialTick));
+        if (inside(nose)) {
+            float x = nose[0], y = nose[1];
+            line(x - 14, y, x - 6, y);
+            line(x - 6, y, x - 3, y + 4);
+            line(x - 3, y + 4, x, y);
+            line(x, y, x + 3, y + 4);
+            line(x + 3, y + 4, x + 6, y);
+            line(x + 6, y, x + 14, y);
+        }
 
         // flight path marker
         if (speed > 20) {

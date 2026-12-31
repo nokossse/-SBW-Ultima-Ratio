@@ -18,7 +18,7 @@ import net.minecraftforge.fml.common.Mod;
  */
 @Mod.EventBusSubscriber(modid = UltimaRatio.MODID, value = Dist.CLIENT)
 public final class PowerFov {
-    private static final int COCKPIT_FOV = 75;
+    private static final int COCKPIT_FOV = 80;
 
     private PowerFov() {
     }
