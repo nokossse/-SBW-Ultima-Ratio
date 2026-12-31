@@ -5,6 +5,7 @@ import com.atsuishio.superbwarfare.entity.vehicle.base.VehicleEntity;
 import com.atsuishio.superbwarfare.event.ClientEventHandler;
 import com.atsuishio.superbwarfare.tools.SeekTool;
 import com.nokosse.ultimaratio.UltimaRatioConfig;
+import com.nokosse.ultimaratio.client.FighterRadarClient;
 import net.minecraft.world.entity.player.Player;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -17,6 +18,11 @@ public abstract class VehicleSeekFilterMixin {
             at = @At(value = "INVOKE", target = "Lcom/atsuishio/superbwarfare/tools/SeekTool$Builder;noVehicle()Lcom/atsuishio/superbwarfare/tools/SeekTool$Builder;"))
     private SeekTool.Builder ultimaratio$filter(SeekTool.Builder builder, Player player) {
         builder.noVehicle();
+        // the track picked with Q is the only one the radar-guided missile locks
+        int picked = FighterRadarClient.pickedTrack();
+        if (picked >= 0) {
+            builder.custom(e -> e.getId() == picked);
+        }
         if (!(player.getVehicle() instanceof VehicleEntity vehicle) || vehicle.getGunData(player) == null) {
             return builder;
         }

@@ -20,12 +20,18 @@ public record FighterRadarContactsMessage(List<FighterRadar.Contact> contacts) {
             b.writeFloat(c.y());
             b.writeFloat(c.z());
             b.writeVarInt(c.type());
+            b.writeVarLong(c.seen());
         });
     }
 
     public static FighterRadarContactsMessage decode(FriendlyByteBuf buf) {
-        return new FighterRadarContactsMessage(buf.readList(b ->
-                new FighterRadar.Contact(b.readVarInt(), b.readByte(), b.readFloat(), b.readFloat(), b.readFloat(), 0, b.readVarInt())));
+        return new FighterRadarContactsMessage(buf.readList(b -> {
+            int id = b.readVarInt();
+            byte kind = b.readByte();
+            float x = b.readFloat(), y = b.readFloat(), z = b.readFloat();
+            int type = b.readVarInt();
+            return new FighterRadar.Contact(id, kind, x, y, z, b.readVarLong(), type);
+        }));
     }
 
     public static void handle(FighterRadarContactsMessage message, Supplier<NetworkEvent.Context> context) {

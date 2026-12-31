@@ -152,6 +152,30 @@ public final class TopoMapClient {
         return 0xFF000000 | (rgb & 255) << 16 | rgb & 0xFF00 | rgb >> 16 & 255;
     }
 
+    /** Radar off: the frame and "MAP OFF" on the dark screen; warming up ({@code boot} 0 to 1): its start-up. */
+    static void off(float boot) {
+        if (picture == null) {
+            picture = FighterRadarClient.picture(TEXTURE, SIZE);
+        }
+        FighterRadarClient.begin(picture, false);
+        BufferBuilder buffer = Tesselator.getInstance().getBuilder();
+        RenderSystem.setShader(GameRenderer::getPositionColorShader);
+        buffer.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
+        if (boot >= 0) {
+            float left = 32, right = SIZE - 32, top = MID - 4, bottom = MID + 4, at = Mth.lerp(boot, left, right);
+            int green = FighterRadarClient.GREEN;
+            FighterRadarClient.quad(buffer, 0x40000000 | green & 0xFFFFFF, left, top, left, bottom, right, bottom, right, top);
+            FighterRadarClient.quad(buffer, green, left, top, left, bottom, at, bottom, at, top);
+        }
+        FighterRadarClient.frame(buffer);
+        BufferUploader.drawWithShader(buffer.end());
+        var buffers = Minecraft.getInstance().renderBuffers().bufferSource();
+        FogRenderer.setupNoFog();
+        String step = boot < 0 ? "MAP OFF" : boot < 0.6F ? "MAP BIT" : boot < 0.9F ? "TERRAIN" : "MAP READY";
+        FighterRadarClient.text(buffers, step, 12, 12, 2.4F);
+        buffers.endBatch();
+    }
+
     /** Draws the display; {@code range} blocks from the jet to the picture's edge, {@code heading} SBW yaw of its nose. */
     static void draw(Vec3 at, float heading, double range, List<FighterRadar.Contact> contacts, int lock, int selected) {
         checkLevel();

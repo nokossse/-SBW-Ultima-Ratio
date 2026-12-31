@@ -23,6 +23,8 @@ import java.util.Locale;
 import java.util.function.Supplier;
 import com.atsuishio.superbwarfare.entity.vehicle.base.VehicleEntity;
 import com.atsuishio.superbwarfare.event.ClientEventHandler;
+import com.atsuishio.superbwarfare.data.gun.GunProp;
+import com.atsuishio.superbwarfare.init.ModKeyMappings;
 import com.atsuishio.superbwarfare.inventory.menu.AbstractVehicleContainerMenu;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.pipeline.TextureTarget;
@@ -563,7 +565,12 @@ public final class FighterRadarClient {
         // the Gripen's centre display, cockpit view only
         if (twoDisplays(aircraft) && !hud && pilotedJet() != null) {
             Scope map = scope(event.renderTickTime);
-            TopoMapClient.draw(map.at(), map.heading(), map.range(), contacts, map.lock(), selected);
+            // goes dark and boots with the radar, like the RWR and the sector
+            if (map.boot() >= 0 || !map.on()) {
+                TopoMapClient.off(map.boot());
+            } else {
+                TopoMapClient.draw(map.at(), map.heading(), map.range(), contacts, map.lock(), selected);
+            }
             seal();
         }
         if (two || rwr) {
@@ -1404,6 +1411,9 @@ public final class FighterRadarClient {
                 lines.add(Component.translatable("gui.ultimaratio.radar.help.hold", key));
             }
             lines.add(Component.translatable("gui.ultimaratio.aircraft.help.tap", key));
+            lines.add(Component.translatable("gui.ultimaratio.aircraft.help.pick",
+                    Minecraft.getInstance().options.keyDrop.getTranslatedKeyMessage(),
+                    ModKeyMappings.VEHICLE_SEEK.getKey().getDisplayName()));
             if (fighter) {
                 lines.add(Component.translatable("gui.ultimaratio.radar.help.zoom", key));
             }
@@ -1447,11 +1457,7 @@ public final class FighterRadarClient {
             float scale = (float) rect[2] / SIZE;
             int x = rect[0] + Math.round(lastView.screenX(c.x(), c.z()) * scale);
             int y = rect[1] + Math.round((lastView.screenY(c.x(), c.z()) - 0.8F * DOT) * scale) - minecraft.font.lineHeight - 1;
-            Entity e = minecraft.level.getEntity(c.id());
-            // the vehicle (or missile) by its type: never the pilot's name; unloaded, the type the server sent
-            Component name = e != null ? e.getRootVehicle().getType().getDescription()
-                    : c.type() >= 0 ? BuiltInRegistries.ENTITY_TYPE.byId(c.type()).getDescription() : Component.literal("?");
-            graphics.drawCenteredString(minecraft.font, name, x, Math.max(rect[1] + 1, y), 0xFFFFFFFF);
+            graphics.drawCenteredString(minecraft.font, trackName(c), x, Math.max(rect[1] + 1, y), 0xFFFFFFFF);
         }
     }
 
@@ -1549,17 +1555,87 @@ public final class FighterRadarClient {
         graphics.setColor(1F, 1F, 1F, 1F);
     }
 
-    /** A thin green box where each enemy or neutral track is, as if it were in sight (it may be beyond view, behind a hill, in cloud). */
-    private static void trackBoxes(GuiGraphics graphics, float partialTick) {
+    /** The track picked for the radar-guided missile (Q steps to the next): only it shows its data and can be locked; -1 none. */
+    private static int picked = -1;
+
+    public static int pickedTrack() {
+        return picked;
+    }
+
+    @SubscribeEvent
+    public static void pickTrack(TickEvent.ClientTickEvent event) {
+        var minecraft = Minecraft.getInstance();
+        if (event.phase != TickEvent.Phase.START || minecraft.level == null || minecraft.player == null) {
+            return;
+        }
+        VehicleEntity jet = pilotedJet();
+        var gun = jet == null || !radarOn(jet) ? null : jet.getGunData(minecraft.player);
+        var seek = gun == null ? null : gun.get(GunProp.SEEK_WEAPON_INFO);
+        if (seek == null || !seek.getCanGuidedByRadar() || !seek.getOnlyLockEntity()) {
+            picked = -1;
+            return;
+        }
+        double cone = seek.getSeekAngle();
+        Vec3 nose = jet.getViewVector(1F);
+        java.util.Map<Integer, Double> offNose = new java.util.HashMap<>();
+        for (var c : contacts) {
+            Entity e = c.kind() == FighterRadar.HOSTILE || c.kind() == FighterRadar.NEUTRAL ? trackEntity(c.id()) : null;
+            if (!(e instanceof VehicleEntity) || UltimaRatioConfig.AIR_TO_AIR_NO_GROUND_LOCK.get()
+                    && com.atsuishio.superbwarfare.tools.SeekTool.ON_GROUND_HEIGHT.test(e, 1.0)) {
+                continue;
+            }
+            Vec3 to = new Vec3(c.x(), c.y(), c.z()).subtract(jet.position()).normalize();
+            double angle = Math.toDegrees(Math.acos(Mth.clamp(nose.dot(to), -1, 1)));
+            if (angle <= cone) {
+                offNose.put(c.id(), angle);
+            }
+        }
+        List<Integer> ids = offNose.keySet().stream().sorted(java.util.Comparator.comparing(offNose::get)).toList();
+        // the pick holds while the lock key is down: a lock never jumps to another track
+        boolean locking = ModKeyMappings.VEHICLE_SEEK.isDown();
+        if (!locking && !ids.contains(picked)) {
+            picked = ids.isEmpty() ? -1 : ids.get(0);
+        }
+        // Q (the drop key), as for the HARM: next track; never drops the held item from the cockpit
+        while (minecraft.options.keyDrop.consumeClick()) {
+            if (!locking && !ids.isEmpty()) {
+                picked = ids.get((ids.indexOf(picked) + 1) % ids.size());
+            }
+        }
+    }
+
+    private static Entity trackEntity(int id) {
         var level = Minecraft.getInstance().level;
+        Entity e = level.getEntity(id);
+        if (e != null) {
+            return e;
+        }
+        var entry = ClientSyncedEntityHandler.getSyncedEntry(level, id);
+        return entry == null ? null : entry.getEntity();
+    }
+
+    /** The vehicle (or missile) by its type: never the pilot's name; unloaded, the type the server sent. */
+    private static Component trackName(FighterRadar.Contact c) {
+        Entity e = Minecraft.getInstance().level.getEntity(c.id());
+        return e != null ? e.getRootVehicle().getType().getDescription()
+                : c.type() >= 0 ? BuiltInRegistries.ENTITY_TYPE.byId(c.type()).getDescription() : Component.literal("?");
+    }
+
+    /**
+     * A thin box where each enemy or neutral track is, as if it were in sight (it may be beyond view, behind a hill, in cloud).
+     * With a track picked, it gets a larger box (red once locked) with name, distance, speed and altitude; the others go grey.
+     */
+    private static void trackBoxes(GuiGraphics graphics, float partialTick) {
+        var minecraft = Minecraft.getInstance();
+        var level = minecraft.level;
+        VehicleEntity jet = pilotedJet();
         for (var c : contacts) {
             if (c.kind() != FighterRadar.HOSTILE && c.kind() != FighterRadar.NEUTRAL) {
                 continue;
             }
             Entity e = level.getEntity(c.id());
-            var entry = e == null ? ClientSyncedEntityHandler.getSyncedEntry(level, c.id()) : null;
             // vehicles only, not mobs or players (a track beyond view is known through SBW's synced entities)
-            if (!((e != null ? e : entry != null ? entry.getEntity() : null) instanceof VehicleEntity)) {
+            if (!(trackEntity(c.id()) instanceof VehicleEntity)) {
                 continue;
             }
             Vec3 at = e != null ? e.getPosition(partialTick).add(0, e.getBbHeight() / 2, 0) : new Vec3(c.x(), c.y(), c.z());
@@ -1568,13 +1644,29 @@ public final class FighterRadarClient {
             if (point.z <= 0) {
                 continue;
             }
+            boolean chosen = c.id() == picked;
+            var locked = ClientEventHandler.lockingEntityVehicle;
+            int color = chosen ? locked != null && locked.getId() == c.id() ? 0xFFFF4040 : GREEN
+                    : picked < 0 ? GREEN : 0xFF8A8A8A;
+            int reach = chosen ? 10 : picked < 0 ? 6 : 5;
             // one screen pixel thick whatever the GUI scale
-            double scale = Minecraft.getInstance().getWindow().getGuiScale();
-            int x = (int) Math.round(point.x * scale), y = (int) Math.round(point.y * scale), half = (int) Math.round(6 * scale);
+            double scale = minecraft.getWindow().getGuiScale();
+            int x = (int) Math.round(point.x * scale), y = (int) Math.round(point.y * scale), half = (int) Math.round(reach * scale);
             graphics.pose().pushPose();
             graphics.pose().scale((float) (1 / scale), (float) (1 / scale), 1F);
-            graphics.renderOutline(x - half, y - half, 2 * half, 2 * half, GREEN);
+            graphics.renderOutline(x - half, y - half, 2 * half, 2 * half, color);
             graphics.pose().popPose();
+            if (!chosen || jet == null) {
+                continue;
+            }
+            int cx = (int) Math.round(point.x), cy = (int) Math.round(point.y), line = minecraft.font.lineHeight;
+            graphics.drawCenteredString(minecraft.font, trackName(c), cx, cy - reach - line - 1, color);
+            graphics.drawString(minecraft.font, distance(jet.getPosition(partialTick).distanceTo(at)), cx + reach + 3, cy - line, color);
+            Integer speed = speeds.get(c.id());
+            if (speed != null) {
+                graphics.drawString(minecraft.font, Math.round(speed / 3.6F) + " m/s", cx + reach + 3, cy + 1, color);
+            }
+            graphics.drawCenteredString(minecraft.font, "ALT " + Math.round(at.y) + " m", cx, cy + reach + 14, color); // under SBW's [X] hint
         }
     }
 }

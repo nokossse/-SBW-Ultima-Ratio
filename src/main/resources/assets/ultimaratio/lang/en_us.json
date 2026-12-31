@@ -251,6 +251,7 @@
   "gui.ultimaratio.radar.help.click": "Click a track to select it, then Lock target",
   "gui.ultimaratio.aircraft.help.title": "Radar controls",
   "gui.ultimaratio.aircraft.help.tap": "Tap %s: third person, show or hide the radar and RWR; in a single-screen cockpit, switch between them",
+  "gui.ultimaratio.aircraft.help.pick": "With a radar missile: %s picks the next target, hold %s to lock it",
   "subtitles.ultimaratio.radar_switch": "Radar switch clicks",
   "subtitles.ultimaratio.radar_contact": "Radar: new air contact",
   "subtitles.ultimaratio.radar_missile": "Radar: missile tracked",

@@ -251,6 +251,7 @@
   "gui.ultimaratio.radar.help.click": "Cliquer sur une piste pour la sélectionner, puis Verrouiller la cible",
   "gui.ultimaratio.aircraft.help.title": "Commandes radar",
   "gui.ultimaratio.aircraft.help.tap": "Appuyer sur %s : en 3e personne, afficher ou cacher le radar et le RWR ; dans un cockpit à un seul écran, passer de l'un à l'autre",
+  "gui.ultimaratio.aircraft.help.pick": "Avec un missile radar : %s change de cible, maintenir %s la verrouille",
   "subtitles.ultimaratio.radar_switch": "Clic de l'interrupteur radar",
   "subtitles.ultimaratio.radar_contact": "Radar : nouveau contact aérien",
   "subtitles.ultimaratio.radar_missile": "Radar : missile détecté",

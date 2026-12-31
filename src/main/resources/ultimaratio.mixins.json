@@ -44,6 +44,7 @@
     "HelicopterHudMixin",
     "AircraftHudMixin",
     "VehicleSeekFilterMixin",
+    "TargetLabelMixin",
     "LevelRendererMixin",
     "LevelRendererSetupMixin",
     "BetterFpsDistMixin",
