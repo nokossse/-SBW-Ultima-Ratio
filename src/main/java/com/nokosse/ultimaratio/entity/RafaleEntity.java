@@ -91,6 +91,7 @@ public class RafaleEntity extends VehicleEntity {
 
     /** Gauge value under which the engine is considered stopped (about one pixel of the power ruler). */
     private static final float ENGINE_OFF_POWER = 0.01F;
+    private static final int JAM_WARMUP = 200;
 
     /** Client-only: last tick's engine state, to start the cockpit sound when it lights. */
     private boolean cockpitSoundRunning;
@@ -226,7 +227,7 @@ public class RafaleEntity extends VehicleEntity {
         if (this.jamState() == JAM_OFF) {
             ItemStack pod = this.jammingPod();
             if (!pod.isEmpty() && (this.hasCreativeAmmoBoxCached() || JammingPodItem.energy(pod) > 0)) {
-                this.jamWarmup = FighterRadar.WARMUP;
+                this.jamWarmup = JAM_WARMUP;
                 this.entityData.set(JAM, JAM_WARMING);
             }
         } else {
@@ -285,7 +286,7 @@ public class RafaleEntity extends VehicleEntity {
         String state = switch (this.jamState()) {
             // warm-up from 0 to 100 %
             case JAM_WARMING -> " WARM " + Mth.clamp(
-                    100 * (this.level().getGameTime() - this.jamWarmStart) / FighterRadar.WARMUP, 0, 100) + "%";
+                    100 * (this.level().getGameTime() - this.jamWarmStart) / JAM_WARMUP, 0, 100) + "%";
             case JAM_ON -> " ON";
             default -> "";
         };

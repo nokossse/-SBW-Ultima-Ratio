@@ -34,9 +34,9 @@ import java.util.Map;
  * whose narrow beam sweeps left and right inside a cone ahead of the jet.
  */
 public final class FighterRadar {
-    public static final double RANGE = 2000;
+    public static final double RANGE = 3000;
     /** Switch-on to transmitting: 10 s of warm-up and self test. */
-    public static final int WARMUP = 200;
+    public static final int WARMUP = 100;
     /** Half angle of the swept cone, and half width of the beam, in degrees. */
     public static final float CONE = 30F, BEAM = 4F;
     /**

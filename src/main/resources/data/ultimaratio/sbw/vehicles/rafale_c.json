@@ -453,7 +453,7 @@
         "CanGuidedByRadar": true,
         "AffectedByStealthTarget": true,
         "MaxGuidedRange": 30000,
-        "SeekRange": 2048,
+        "SeekRange": 3000,
         "SeekAngle": 30,
         "SeekTime": 15,
         "MinTargetSize": 0.1,

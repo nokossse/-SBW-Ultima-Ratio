@@ -34,22 +34,22 @@ public final class UltimaRatioConfig {
                 .define("droneChunkLoading", true);
         GF300_RANGE = b
                 .comment("GF300 radar range in blocks (the wider mode doubles it).")
-                .defineInRange("gf300Range", 1250.0, 16.0, 100000.0);
+                .defineInRange("gf300Range", 3500.0, 16.0, 100000.0);
         GM400_RANGE = b
                 .comment("GM400 radar range in blocks (the wider mode doubles it).")
-                .defineInRange("gm400Range", 2500.0, 16.0, 100000.0);
+                .defineInRange("gm400Range", 4000.0, 16.0, 100000.0);
         GIRAFFE_1X_RANGE = b
                 .comment("Giraffe 1X radar range in blocks (the wider mode doubles it).")
-                .defineInRange("giraffe1xRange", 250.0, 16.0, 100000.0);
+                .defineInRange("giraffe1xRange", 800.0, 16.0, 100000.0);
         GO12_RANGE = b
                 .comment("GO12 radar range in blocks, for vehicles and living things alike (fixed: it has no wider mode).")
                 .defineInRange("go12Range", 500.0, 16.0, 100000.0);
         SAMPT_NG_RADAR_RANGE = b
                 .comment("SAMP/T NG radar range in blocks.")
-                .defineInRange("samptNgRadarRange", 2000.0, 16.0, 100000.0);
+                .defineInRange("samptNgRadarRange", 3500.0, 16.0, 100000.0);
         ARABEL_RADAR_RANGE = b
                 .comment("Arabel (MAMBA radar) range in blocks.")
-                .defineInRange("arabelRadarRange", 1000.0, 16.0, 100000.0);
+                .defineInRange("arabelRadarRange", 2000.0, 16.0, 100000.0);
         REALISTIC_RADAR = b
                 .comment("false: every UR radar sees everything. true: each radar sees only its real targets:",
                         "GM400 / GF300 / SAMP-T NG / Arabel aircraft, missiles and big flying mobs, but nothing within 20 blocks of the ground or water (terrain hugging); Giraffe 1X also small flyers (drones, bats, phantoms, elytra);",
