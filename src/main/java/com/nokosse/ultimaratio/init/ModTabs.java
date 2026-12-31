@@ -30,6 +30,7 @@ public class ModTabs {
                         output.accept(ModBlocks.MEDIUM_AA_ARH.get());
                         output.accept(ModBlocks.LARGE_AG_RADAR.get());
                         output.accept(ModBlocks.EW_JAMMING_POD.get());
+                        output.accept(ModBlocks.G_SUIT.get());
                         output.accept(com.nokosse.ultimaratio.item.JammingPodItem.charged());
                     })
                     .build()

@@ -14,6 +14,7 @@ import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.blaze3d.vertex.VertexSorting;
 import com.nokosse.ultimaratio.UltimaRatio;
+import com.nokosse.ultimaratio.entity.RafaleEntity;
 import com.nokosse.ultimaratio.init.ModEntities;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -140,7 +141,7 @@ public class JetHud {
         box(136, height / 2 - 6, 32);
         label(String.format(Locale.ROOT, "%.0f", jet.getY()), 139, height / 2 - 4);
         label(String.format(Locale.ROOT, "M %.2f", speed / 1235), 32, height / 2 + 10);
-        label(String.format(Locale.ROOT, "G %.1f", 400 * jet.getAcceleration() / 9.8), 32, height / 2 + 20);
+        label(String.format(Locale.ROOT, "G %.1f", ((RafaleEntity) jet).gForce()), 32, height / 2 + 20);
         label(String.format(Locale.ROOT, "%+.0f", motion.y * 20), 139, height / 2 + 10);
 
         label(String.format(Locale.ROOT, "THR %.0f", jet.getPower() * 100), 32, height - 40);

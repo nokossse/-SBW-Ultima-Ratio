@@ -20,6 +20,7 @@ public final class UltimaRatioConfig {
     public static final ForgeConfigSpec.BooleanValue LAND_TO_RELOAD_AIRCRAFT;
     public static final ForgeConfigSpec.BooleanValue CAN_AIRCRAFT_USE_BATTERY;
     public static final ForgeConfigSpec.BooleanValue ENABLE_LOADOUT;
+    public static final ForgeConfigSpec.BooleanValue GFORCE;
 
     static {
         ForgeConfigSpec.Builder b = new ForgeConfigSpec.Builder();
@@ -89,6 +90,10 @@ public final class UltimaRatioConfig {
                 .comment("false: no Loadout tab in the jets' inventory, the pylons cannot be changed (loadouts already set are kept).",
                         "On a multiplayer server, set it on both the server and the players' games.")
                 .define("enableLoadout", true);
+        GFORCE = b
+                .comment("Positive G on Ultima Ratio's jets: tunnel vision, breathing and G-LOC. false: no G-force at all.",
+                        "Read by the server: on a multiplayer server, set it there.")
+                .define("gforce", true);
         SPEC = b.build();
     }
 

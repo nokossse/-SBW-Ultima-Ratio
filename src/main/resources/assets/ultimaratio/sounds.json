@@ -1,4 +1,45 @@
 {
+  "g_breath": {
+    "subtitle": "subtitles.ultimaratio.g_breath",
+    "sounds": [
+      {
+        "name": "ultimaratio:g_breath_1",
+        "stream": false
+      },
+      {
+        "name": "ultimaratio:g_breath_2",
+        "stream": false
+      },
+      {
+        "name": "ultimaratio:g_breath_3",
+        "stream": false
+      },
+      {
+        "name": "ultimaratio:g_breath_4",
+        "stream": false
+      },
+      {
+        "name": "ultimaratio:g_breath_5",
+        "stream": false
+      },
+      {
+        "name": "ultimaratio:g_breath_6",
+        "stream": false
+      },
+      {
+        "name": "ultimaratio:g_breath_7",
+        "stream": false
+      },
+      {
+        "name": "ultimaratio:g_breath_8",
+        "stream": false
+      },
+      {
+        "name": "ultimaratio:g_breath_9",
+        "stream": false
+      }
+    ]
+  },
   "mortar_fire": {
     "subtitle": "subtitles.ultimaratio.mortar_fire",
     "sounds": [

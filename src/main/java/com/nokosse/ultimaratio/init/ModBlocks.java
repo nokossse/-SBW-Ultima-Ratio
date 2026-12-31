@@ -47,6 +47,16 @@ public class ModBlocks {
             ITEMS.register("gf300", () -> new DescribedBlockItem(GF300.get(), new Item.Properties(), "gf300", 0));
     public static final RegistryObject<Item> M51_ITEM = ITEMS.register("m51_missile", M51MissileItem::new);
     public static final RegistryObject<Item> EW_JAMMING_POD = ITEMS.register("ew_jamming_pod", com.nokosse.ultimaratio.item.JammingPodItem::new);
+    /** Anti-G trousers, leather for want of a model; see GLoad. */
+    public static final RegistryObject<Item> G_SUIT = ITEMS.register("g_suit", () -> new net.minecraft.world.item.DyeableArmorItem(
+            net.minecraft.world.item.ArmorMaterials.LEATHER, net.minecraft.world.item.ArmorItem.Type.LEGGINGS, new Item.Properties()) {
+        @Override
+        public void appendHoverText(net.minecraft.world.item.ItemStack stack, net.minecraft.world.level.Level level,
+                                    java.util.List<net.minecraft.network.chat.Component> tooltip, net.minecraft.world.item.TooltipFlag flag) {
+            tooltip.add(net.minecraft.network.chat.Component.translatable("item.ultimaratio.g_suit.tooltip")
+                    .withStyle(net.minecraft.ChatFormatting.GRAY));
+        }
+    });
     /** Radar-guided (active radar homing) version of SBW's medium anti-air missile. */
     public static final RegistryObject<Item> MEDIUM_AA_ARH =
             ITEMS.register("medium_anti_air_missile_arh", () -> new Item(new Item.Properties()));

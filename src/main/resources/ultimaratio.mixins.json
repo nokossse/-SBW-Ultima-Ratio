@@ -55,6 +55,9 @@
     "SkinScreenPagingMixin",
     "SkinDefaultNameMixin",
     "OptionsAccessor",
+    "SoundManagerAccessor",
+    "SoundEngineAccessor",
+    "ChannelAccessor",
     "HumanoidLieMixin",
     "BombHitCacheMixin",
     "BasicProjectileAnimationMixin"

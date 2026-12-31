@@ -1,4 +1,7 @@
 {
+  "item.ultimaratio.g_suit.tooltip": "G tolerance x2, recovery x2 faster",
+  "item.ultimaratio.g_suit": "G-suit",
+  "subtitles.ultimaratio.g_breath": "Pilot straining",
   "item_group.ultimaratio.main": "[SBW] Ultima Ratio",
   "des.superbwarfare.container.sponsor": "Credit: %1$s",
 

@@ -7,10 +7,13 @@ import com.atsuishio.superbwarfare.data.gun.GunData;
 import com.atsuishio.superbwarfare.data.vehicle.DefaultVehicleData;
 import com.atsuishio.superbwarfare.entity.vehicle.base.VehicleEntity;
 import com.atsuishio.superbwarfare.tools.ServerSyncedEntityHandler;
+import com.nokosse.ultimaratio.UltimaRatioConfig;
+import com.nokosse.ultimaratio.init.ModBlocks;
 import com.nokosse.ultimaratio.item.JammingPodItem;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -40,6 +43,13 @@ public class RafaleEntity extends VehicleEntity {
     private static final EntityDataAccessor<Byte> JAM =
             SynchedEntityData.defineId(RafaleEntity.class, EntityDataSerializers.BYTE);
     private static final String JAM_WEAPON = "JAM";
+    private static final EntityDataAccessor<Float> G =
+            SynchedEntityData.defineId(RafaleEntity.class, EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<Float> G_DOSE =
+            SynchedEntityData.defineId(RafaleEntity.class, EntityDataSerializers.FLOAT);
+    /** Server only. */
+    private GLoad gLoad = new GLoad();
+    private Vec3 lastNose;
     /** Server only, not saved: a reload switches the pod off. */
     private int jamWarmup;
     private int jamToggledAt;
@@ -93,6 +103,54 @@ public class RafaleEntity extends VehicleEntity {
     protected void defineSynchedData() {
         super.defineSynchedData();
         this.entityData.define(JAM, JAM_NONE);
+        this.entityData.define(G, 1F);
+        this.entityData.define(G_DOSE, 0F);
+    }
+
+    /** The pilot's positive G load. */
+    public float gForce() {
+        return this.entityData.get(G);
+    }
+
+    /** 0 clear .. 1 G-LOC, see {@link GLoad}. */
+    public float gDose() {
+        return this.entityData.get(G_DOSE);
+    }
+
+    private void tickGForce() {
+        Vec3 nose = this.getViewVector(1F);
+        if (!(this.getFirstPassenger() instanceof LivingEntity pilot)) {
+            this.gLoad = new GLoad();
+        } else {
+            boolean wasOut = this.gLoad.knockedOut();
+            double pull = this.lastNose == null || this.onGround() ? 0
+                    : nose.subtract(this.lastNose).dot(this.getUpVec(1F).normalize());
+            this.gLoad.tick(pull, this.getDeltaMovement().length() * 20,
+                    pilot.getItemBySlot(EquipmentSlot.LEGS).is(ModBlocks.G_SUIT.get()));
+            // off: the HUD still reads the G, nothing else happens to the pilot
+            if (!UltimaRatioConfig.GFORCE.get()) {
+                this.gLoad.clear();
+            }
+            if (this.gLoad.knockedOut() && !wasOut) {
+                super.processInput((short) 0);
+                super.mouseInput(0, 0);
+            }
+        }
+        this.lastNose = nose;
+        this.entityData.set(G, this.gLoad.g());
+        this.entityData.set(G_DOSE, this.gLoad.dose());
+    }
+
+    /** G-LOC: the stick, the keys and the triggers answer nothing until the pilot comes round. */
+    @Override
+    public void processInput(short keys) {
+        super.processInput(this.gLoad.knockedOut() ? 0 : keys);
+    }
+
+    @Override
+    public void mouseInput(double x, double y) {
+        boolean out = this.gLoad.knockedOut();
+        super.mouseInput(out ? 0 : x, out ? 0 : y);
     }
 
     public byte jamState() {
@@ -178,6 +236,9 @@ public class RafaleEntity extends VehicleEntity {
 
     @Override
     public void vehicleShoot(LivingEntity living, UUID uuid, Vec3 target) {
+        if (this.gLoad.knockedOut()) {
+            return;
+        }
         GunData jam = this.getGunData(JAM_WEAPON);
         if (jam != null && this.getGunData(living) == jam) {
             this.toggleJammer();
@@ -188,6 +249,9 @@ public class RafaleEntity extends VehicleEntity {
 
     @Override
     public void vehicleShoot(LivingEntity living, String weapon, UUID uuid, Vec3 target) {
+        if (this.gLoad.knockedOut()) {
+            return;
+        }
         if (JAM_WEAPON.equals(weapon)) {
             this.toggleJammer();
             return;
@@ -278,6 +342,7 @@ public class RafaleEntity extends VehicleEntity {
         super.baseTick();
         this.burnForLoad();
         if (!this.level().isClientSide) {
+            this.tickGForce();
             // a saved loadout carries a copy of the seats, camera included: rebuild it from today's data
             if (this.tickCount == 1 && !Loadout.stations(this).isEmpty() && !this.getOverride().isEmpty()) {
                 this.setOverride(Loadout.override(this, Loadout.current(this)));

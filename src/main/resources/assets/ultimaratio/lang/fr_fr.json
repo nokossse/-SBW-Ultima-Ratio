@@ -1,4 +1,7 @@
 {
+  "item.ultimaratio.g_suit.tooltip": "Résistance aux G x2, récupération x2 plus rapide",
+  "item.ultimaratio.g_suit": "Pantalon anti-G",
+  "subtitles.ultimaratio.g_breath": "Le pilote force sa respiration",
   "item_group.ultimaratio.main": "[SBW] Ultima Ratio",
   "des.superbwarfare.container.sponsor": "Crédit : %1$s",
 
