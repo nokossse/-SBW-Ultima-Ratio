@@ -292,5 +292,7 @@
   "gui.ultimaratio.loadout.help.jam": "Electronic Warfare\n+Invisible to enemy radar while on\n~2 min of battery, 10 s warm-up\n-Infrared missiles still lock you\n-Needs a pod in the inventory",
   "commands.ultimaratio.config.set": "%s = %s (applied now, no /reload needed)",
   "commands.ultimaratio.config.out_of_range": "%s: %s is out of the allowed range",
-  "commands.ultimaratio.config.client_side": "Dedicated server: each player's game reads this option from its own config file too (screens, tooltips, lock)."
+  "commands.ultimaratio.config.client_side": "Dedicated server: each player's game reads this option from its own config file too (screens, tooltips, lock).",
+  "hud.ultimaratio.bomb.pod": "[%s] Aim from the pod",
+  "hud.ultimaratio.bomb.map": "[%s] Aim on the map"
 }

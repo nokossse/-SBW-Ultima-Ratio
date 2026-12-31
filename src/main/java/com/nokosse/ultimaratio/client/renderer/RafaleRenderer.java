@@ -18,6 +18,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import com.nokosse.ultimaratio.client.FighterRadarClient;
 import com.nokosse.ultimaratio.client.JetHud;
+import com.nokosse.ultimaratio.client.TopoMapClient;
 import java.util.function.Function;
 import com.nokosse.ultimaratio.entity.Loadout;
 import com.nokosse.ultimaratio.entity.RafaleEntity;
@@ -54,6 +55,7 @@ public class RafaleRenderer extends GeoVehicleRenderer<RafaleEntity> {
     private static final String RADAR_BONE = "move_radar_display";
     /** Gripen only: its second display and its HUD glass. */
     private static final String RWR_BONE = "move_rwr_display";
+    private static final String MAP_BONE = "move_map_display";
     private static final String HUD_GLASS_BONE = "move_translucent_hud";
     /** The HUD picture (JetHud) on that glass. */
     private static final String HUD_BONE = "move_hud_display";
@@ -98,6 +100,7 @@ public class RafaleRenderer extends GeoVehicleRenderer<RafaleEntity> {
         // the F-35A's screen is part of its airframe model: radarScreen draws it, with the radar's texture
         this.hideBone(instance, RADAR_BONE);
         this.hideBone(instance, RWR_BONE);
+        this.hideBone(instance, MAP_BONE);
         this.hideBone(instance, HUD_GLASS_BONE);
         this.hideBone(instance, HUD_BONE);
         // Gripen: the Damocles designation pod is only carried along with AGMs
@@ -184,6 +187,7 @@ public class RafaleRenderer extends GeoVehicleRenderer<RafaleEntity> {
 
         this.screen(entity, instance, RADAR_BONE, FighterRadarClient.texture(), poseStack, buffer);
         this.screen(entity, instance, RWR_BONE, FighterRadarClient.rwrTexture(), poseStack, buffer);
+        this.screen(entity, instance, MAP_BONE, TopoMapClient.texture(), poseStack, buffer);
         this.stores(entity, instance, poseStack, entityYaw, partialTicks, buffer, packedLight);
 
         // Glass and HUD planes last, in a translucent pass that does not write depth.

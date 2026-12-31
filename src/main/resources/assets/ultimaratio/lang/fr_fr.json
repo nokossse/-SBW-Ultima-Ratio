@@ -292,5 +292,7 @@
   "gui.ultimaratio.loadout.help.jam": "Guerre électronique\n+Invisible aux radars ennemis une fois actif\n~2 min de batterie, 10 s de chauffe\n-Les missiles infrarouges te verrouillent quand même\n-Il faut un pod dans l'inventaire",
   "commands.ultimaratio.config.set": "%s = %s (appliqué tout de suite, pas besoin de /reload)",
   "commands.ultimaratio.config.out_of_range": "%s : %s est hors des limites autorisées",
-  "commands.ultimaratio.config.client_side": "Serveur dédié : le jeu de chaque joueur lit aussi cette option dans son propre fichier de config (écrans, infobulles, verrouillage)."
+  "commands.ultimaratio.config.client_side": "Serveur dédié : le jeu de chaque joueur lit aussi cette option dans son propre fichier de config (écrans, infobulles, verrouillage).",
+  "hud.ultimaratio.bomb.pod": "[%s] Viser depuis le pod",
+  "hud.ultimaratio.bomb.map": "[%s] Viser sur la carte"
 }

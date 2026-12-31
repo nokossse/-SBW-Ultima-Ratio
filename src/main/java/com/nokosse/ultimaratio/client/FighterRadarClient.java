@@ -560,6 +560,12 @@ public final class FighterRadarClient {
         if (!(air && hud)) {
             seal();
         }
+        // the Gripen's centre display, cockpit view only
+        if (twoDisplays(aircraft) && !hud && pilotedJet() != null) {
+            Scope map = scope(event.renderTickTime);
+            TopoMapClient.draw(map.at(), map.heading(), map.range(), contacts, map.lock(), selected);
+            seal();
+        }
         if (two || rwr) {
             begin(rwrPicture, hud);
             drawRwr(aircraft, event.renderTickTime, hud);
