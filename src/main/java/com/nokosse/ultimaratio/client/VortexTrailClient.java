@@ -3,6 +3,7 @@ package com.nokosse.ultimaratio.client;
 import com.atsuishio.superbwarfare.entity.vehicle.base.VehicleEntity;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.nokosse.ultimaratio.UltimaRatio;
+import com.nokosse.ultimaratio.entity.RafaleEntity;
 import com.google.gson.JsonParser;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LevelRenderer;
@@ -35,6 +36,7 @@ import java.util.Map;
 /**
  * Condensation in hard turns, War Thunder style: a thin white vortex off each wingtip and a sheet of vapor over the wings.
  * Purely client-side and driven by how fast the nose turns, so it shows on every jet in sight.
+ * Also the faint exhaust trail of our jets.
  */
 @Mod.EventBusSubscriber(modid = UltimaRatio.MODID, value = Dist.CLIENT)
 public final class VortexTrailClient {
@@ -83,6 +85,11 @@ public final class VortexTrailClient {
         /** Where the two vortices start. */
         final Vec3 right, left;
         final ArrayDeque<Point> points = new ArrayDeque<>();
+        /** One or two nozzle exits, null for a vehicle that does not smoke. */
+        Vec3[] nozzles;
+        /** Their world positions last tick, and the soot then. */
+        Vec3[] exit;
+        float soot;
         Vec3 nose;
         float strength, strengthO;
         /** Same for the wing sheet, fed by pulling up only. */
@@ -124,7 +131,11 @@ public final class VortexTrailClient {
                 ResourceLocation id = ForgeRegistries.ENTITY_TYPES.getKey(vehicle.getType());
                 Wing wing = WINGS.get(String.valueOf(id));
                 if (wing != null) {
-                    JETS.put(vehicle, new Jet(vehicle, wing, TIP_CACHE.computeIfAbsent(id, key -> tips(key, wing))));
+                    Jet jet = new Jet(vehicle, wing, TIP_CACHE.computeIfAbsent(id, key -> tips(key, wing)));
+                    if (vehicle instanceof RafaleEntity) {
+                        jet.nozzles = nozzles(id);
+                    }
+                    JETS.put(vehicle, jet);
                 }
             }
         }
@@ -141,6 +152,17 @@ public final class VortexTrailClient {
 
     /** {right, left} vortex starts, from the model's wingtip bones when it has them, else the wing's own point. */
     private static Vec3[] tips(ResourceLocation id, Wing wing) {
+        Map<String, Vec3> pivots = pivots(id);
+        for (String[] names : TIP_BONES) {
+            if (pivots.containsKey(names[0]) && pivots.containsKey(names[1])) {
+                return new Vec3[]{pivots.get(names[0]), pivots.get(names[1])};
+            }
+        }
+        return new Vec3[]{wing.tip, new Vec3(-wing.tip.x, wing.tip.y, wing.tip.z)};
+    }
+
+    /** Bone pivots of the vehicle's model, in the vehicle's frame. */
+    private static Map<String, Vec3> pivots(ResourceLocation id) {
         ResourceLocation geo = new ResourceLocation(id.getNamespace(), "models/bedrock/vehicle/" + id.getPath() + ".geo.json");
         Map<String, Vec3> pivots = new HashMap<>();
         try (var reader = Minecraft.getInstance().getResourceManager().openAsReader(geo)) {
@@ -156,14 +178,49 @@ public final class VortexTrailClient {
                 }
             }
         } catch (IOException ignored) {
-            // no readable model: the fixed points below
+            // no readable model: no pivots
         }
-        for (String[] names : TIP_BONES) {
-            if (pivots.containsKey(names[0]) && pivots.containsKey(names[1])) {
-                return new Vec3[]{pivots.get(names[0]), pivots.get(names[1])};
+        return pivots;
+    }
+
+    /** Where the smoke shows: a few blocks behind the turbine bones, soot only darkens once the gas has cooled. */
+    private static Vec3[] nozzles(ResourceLocation id) {
+        Map<String, Vec3> pivots = pivots(id);
+        Vec3 left = pivots.get("move_reactor_left_rotation"), right = pivots.get("move_reactor_right_rotation");
+        if (left == null) {
+            return null;
+        }
+        return right == null ? new Vec3[]{left.add(0, 0, -5)} : new Vec3[]{left.add(0, 0, -5), right.add(0, 0, -5)};
+    }
+
+    /** The same faint trail whenever the engine runs, afterburner included. */
+    private static float smoke(RafaleEntity jet) {
+        return jet.engineSoundOn() && !jet.isWreck() ? 1F : 0F;
+    }
+
+    /**
+     * Puffs along the path the nozzles just flew. The particle engine only shows them next tick, when the jet is
+     * drawn past that stretch, so they start right behind the nozzle and never ahead of it.
+     */
+    private static void exhaust(Jet jet, Matrix4d transform) {
+        Vec3[] now = new Vec3[jet.nozzles.length];
+        for (int i = 0; i < now.length; i++) {
+            now[i] = local(jet.vehicle, transform, jet.nozzles[i]);
+        }
+        var mc = Minecraft.getInstance();
+        if (jet.soot > 0.02F && jet.exit != null) {
+            for (int i = 0; i < now.length; i++) {
+                Vec3 step = now[i].subtract(jet.exit[i]);
+                // a puff every 1.1 block, none while parked
+                int puffs = (int) Math.min(24, Math.ceil(step.length() / 1.1));
+                for (int k = 0; k < puffs; k++) {
+                    Vec3 p = jet.exit[i].add(step.scale((double) k / puffs));
+                    mc.particleEngine.add(new SootParticle(mc.level, p.x, p.y, p.z, jet.soot));
+                }
             }
         }
-        return new Vec3[]{wing.tip, new Vec3(-wing.tip.x, wing.tip.y, wing.tip.z)};
+        jet.exit = now;
+        jet.soot = smoke((RafaleEntity) jet.vehicle);
     }
 
     private static void tick(Jet jet) {
@@ -187,6 +244,9 @@ public final class VortexTrailClient {
             liftTarget = (float) Mth.clamp((pull - MIN_PULL) / (FULL_PULL - MIN_PULL), 0, 1);
         }
         jet.nose = nose;
+        if (jet.nozzles != null) {
+            exhaust(jet, transform);
+        }
         jet.strengthO = jet.strength;
         // forms fast, lingers a little: a mouse-flown jet's turn rate jitters from tick to tick
         jet.strength += (target - jet.strength) * (target > jet.strength ? 0.4F : 0.15F);
@@ -224,7 +284,8 @@ public final class VortexTrailClient {
         Vec3 cam = event.getCamera().getPosition();
         TextureAtlas atlas = (TextureAtlas) mc.getTextureManager().getTexture(TextureAtlas.LOCATION_PARTICLES);
         TextureAtlasSprite sprite = atlas.getSprite(new ResourceLocation("minecraft", "generic_7"));
-        RenderType type = RenderType.entityTranslucent(TextureAtlas.LOCATION_PARTICLES);
+        // no depth writes: the afterburner, drawn later, must not be cut off by these see-through ribbons
+        RenderType type = RenderType.entityNoOutline(TextureAtlas.LOCATION_PARTICLES);
         MultiBufferSource.BufferSource buffers = mc.renderBuffers().bufferSource();
         Draw draw = new Draw(buffers.getBuffer(type), event.getPoseStack().last().pose(), cam, sprite);
 
@@ -323,26 +384,31 @@ public final class VortexTrailClient {
     }
 
     private record Draw(VertexConsumer vc, Matrix4f matrix, Vec3 cam, TextureAtlasSprite sprite) {
-        /** A camera-facing ribbon piece, opaque in the middle and fading out to both edges. */
+        /** A piece of white wingtip vortex. */
         void segment(Vec3 from, Vec3 to, Point a, Point b, float partial) {
-            float ageA = age(a, partial), ageB = age(b, partial);
-            float alphaA = 0.7F * a.strength * (1F - ageA), alphaB = 0.7F * b.strength * (1F - ageB);
+            float ageA = age(a, partial, LIFE), ageB = age(b, partial, LIFE);
+            ribbon(from, to, 0.7F * a.strength * (1F - ageA), 0.7F * b.strength * (1F - ageB),
+                    0.12 + 0.45 * ageA, 0.12 + 0.45 * ageB, 1F);
+        }
+
+        /** A camera-facing ribbon piece, opaque in the middle and fading out to both edges. */
+        private void ribbon(Vec3 from, Vec3 to, float alphaA, float alphaB, double halfA, double halfB, float grey) {
             if (alphaA <= 0F && alphaB <= 0F) {
                 return;
             }
             Vec3 side = to.subtract(from).cross(from.subtract(cam)).normalize();
-            Vec3 wideA = side.scale(0.12 + 0.45 * ageA), wideB = side.scale(0.12 + 0.45 * ageB);
+            Vec3 wideA = side.scale(halfA), wideB = side.scale(halfB);
             int light = light(to);
             for (int s = -1; s <= 1; s += 2) {
-                vertex(from, alphaA, 0.5F, light);
-                vertex(to, alphaB, 0.5F, light);
-                vertex(to.add(wideB.scale(s)), 0F, 0.5F, light);
-                vertex(from.add(wideA.scale(s)), 0F, 0.5F, light);
+                vertex(from, alphaA, grey, light);
+                vertex(to, alphaB, grey, light);
+                vertex(to.add(wideB.scale(s)), 0F, grey, light);
+                vertex(from.add(wideA.scale(s)), 0F, grey, light);
             }
         }
 
-        private float age(Point p, float partial) {
-            return Mth.clamp((ticks - p.born + partial) / LIFE, 0F, 1F);
+        private float age(Point p, float partial, int life) {
+            return Mth.clamp((ticks - p.born + partial) / life, 0F, 1F);
         }
 
         private int light(Vec3 pos) {
@@ -350,13 +416,17 @@ public final class VortexTrailClient {
         }
 
         /** Ribbon vertex: all on the sprite's solid centre, the softness comes from the alpha. */
-        private void vertex(Vec3 pos, float alpha, float uv, int light) {
-            uv(pos, alpha, Mth.lerp(uv, sprite.getU0(), sprite.getU1()), Mth.lerp(uv, sprite.getV0(), sprite.getV1()), light);
+        private void vertex(Vec3 pos, float alpha, float grey, int light) {
+            put(pos, alpha, grey, Mth.lerp(0.5F, sprite.getU0(), sprite.getU1()), Mth.lerp(0.5F, sprite.getV0(), sprite.getV1()), light);
         }
 
         private void uv(Vec3 pos, float alpha, float u, float v, int light) {
+            put(pos, alpha, 1F, u, v, light);
+        }
+
+        private void put(Vec3 pos, float alpha, float grey, float u, float v, int light) {
             vc.vertex(matrix, (float) (pos.x - cam.x), (float) (pos.y - cam.y), (float) (pos.z - cam.z))
-                    .color(1F, 1F, 1F, alpha).uv(u, v).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(light)
+                    .color(grey, grey, grey, alpha).uv(u, v).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(light)
                     .normal(0F, 1F, 0F).endVertex();
         }
     }

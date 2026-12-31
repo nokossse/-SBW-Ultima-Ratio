@@ -287,6 +287,14 @@
       }
     ]
   },
+  "rwr_track": {
+    "subtitle": "subtitles.ultimaratio.rwr_track",
+    "sounds": [{"name": "ultimaratio:rwr_track"}]
+  },
+  "rwr_launch": {
+    "subtitle": "subtitles.ultimaratio.rwr_launch",
+    "sounds": [{"name": "ultimaratio:rwr_launch"}]
+  },
   "rwr_appear_on_radar": {
     "subtitle": "subtitles.ultimaratio.rwr_appear_on_radar",
     "sounds": [

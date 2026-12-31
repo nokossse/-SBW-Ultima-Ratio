@@ -13,10 +13,13 @@ import net.minecraftforge.fml.common.Mod;
 
 /**
  * Third person on a plane: the field of view widens with the power gauge. Under 30 % the player's own FOV, rising to +5°
- * at 100 %, then up to +10° more as the orange bar fills (SBW: power 1 to 3).
+ * at 100 %, then up to +10° more as the orange bar fills (SBW: power 1 to 3). In first person the field of view is
+ * fixed at {@value #COCKPIT_FOV}, where the cockpit reads best.
  */
 @Mod.EventBusSubscriber(modid = UltimaRatio.MODID, value = Dist.CLIENT)
 public final class PowerFov {
+    private static final int COCKPIT_FOV = 75;
+
     private PowerFov() {
     }
 
@@ -41,6 +44,10 @@ public final class PowerFov {
         // eased over about a second, whatever the frame rate
         extra += (target - extra) * (1 - Math.exp(-(now - last) / 0.4e9));
         last = now;
-        event.setFOV(event.getFOV() + extra);
+        // the weapon zoom keeps its own field of view
+        boolean cockpit = mc.player != null && mc.player.getVehicle() instanceof VehicleEntity jet
+                && AircraftHud.ID.equals(jet.computed().getHudType())
+                && mc.options.getCameraType().isFirstPerson() && !ClientEventHandler.zoomVehicle;
+        event.setFOV(cockpit ? COCKPIT_FOV : event.getFOV() + extra);
     }
 }

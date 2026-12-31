@@ -14,7 +14,7 @@ import java.util.function.Supplier;
  * The radars lighting up the aircraft this player rides (Rwr), for its RWR scope and beep, and the ground radars
  * transmitting within reach, the only ones an anti-radiation missile can be aimed at.
  */
-public record RwrMessage(List<Rwr.Emitter> emitters, List<Rwr.Ground> grounds) {
+public record RwrMessage(List<Rwr.Emitter> emitters, List<Rwr.Ground> grounds, byte warning) {
     public static void encode(RwrMessage message, FriendlyByteBuf buf) {
         buf.writeCollection(message.emitters, (b, e) -> {
             b.writeInt(e.key());
@@ -29,16 +29,17 @@ public record RwrMessage(List<Rwr.Emitter> emitters, List<Rwr.Ground> grounds) {
             b.writeFloat(g.y());
             b.writeFloat(g.z());
         });
+        buf.writeByte(message.warning);
     }
 
     public static RwrMessage decode(FriendlyByteBuf buf) {
         return new RwrMessage(buf.readList(b -> new Rwr.Emitter(b.readInt(), b.readByte(), b.readFloat(), b.readFloat())),
-                buf.readList(b -> new Rwr.Ground(b.readUtf(), b.readComponent(), b.readFloat(), b.readFloat(), b.readFloat())));
+                buf.readList(b -> new Rwr.Ground(b.readUtf(), b.readComponent(), b.readFloat(), b.readFloat(), b.readFloat())), buf.readByte());
     }
 
     public static void handle(RwrMessage message, Supplier<NetworkEvent.Context> context) {
         NetworkEvent.Context ctx = context.get();
-        ctx.enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> RwrClient.setEmitters(message.emitters, message.grounds)));
+        ctx.enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> RwrClient.setEmitters(message.emitters, message.grounds, message.warning)));
         ctx.setPacketHandled(true);
     }
 }

@@ -68,19 +68,14 @@ public class UrRenderTypes extends RenderType {
         return RenderType.create("ultimaratio_screen", DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 256, false, false, state);
     });
 
-    /** Full-bright additive colour quads (vanilla lightning blend) for engine flames; no depth write so layers stack. */
-    public static final RenderType AFTERBURNER = RenderType.create(
-            "ultimaratio_afterburner",
-            DefaultVertexFormat.POSITION_COLOR,
-            VertexFormat.Mode.QUADS,
-            8192,
-            false,
-            true,
-            RenderType.CompositeState.builder()
-                    .setShaderState(RENDERTYPE_LIGHTNING_SHADER)
-                    .setTransparencyState(LIGHTNING_TRANSPARENCY)
-                    .setCullState(NO_CULL)
-                    .setWriteMaskState(COLOR_WRITE)
-                    .createCompositeState(false)
-    );
+    /** A HUD picture floating in its glass: full bright, see-through where empty, filtered soft, no depth written. */
+    public static final Function<ResourceLocation, RenderType> HUD = Util.memoize(texture -> {
+        RenderType.CompositeState state = RenderType.CompositeState.builder()
+                .setShaderState(RENDERTYPE_EYES_SHADER)
+                .setTextureState(new TextureStateShard(texture, true, false))
+                .setTransparencyState(TRANSLUCENT_TRANSPARENCY)
+                .setWriteMaskState(COLOR_WRITE)
+                .createCompositeState(false);
+        return RenderType.create("ultimaratio_hud", DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 256, false, true, state);
+    });
 }

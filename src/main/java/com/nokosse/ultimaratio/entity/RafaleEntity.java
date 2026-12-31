@@ -278,6 +278,10 @@ public class RafaleEntity extends VehicleEntity {
         super.baseTick();
         this.burnForLoad();
         if (!this.level().isClientSide) {
+            // a saved loadout carries a copy of the seats, camera included: rebuild it from today's data
+            if (this.tickCount == 1 && !Loadout.stations(this).isEmpty() && !this.getOverride().isEmpty()) {
+                this.setOverride(Loadout.override(this, Loadout.current(this)));
+            }
             if (!Loadout.stations(this).isEmpty()) {
                 this.tickJammer();
             }

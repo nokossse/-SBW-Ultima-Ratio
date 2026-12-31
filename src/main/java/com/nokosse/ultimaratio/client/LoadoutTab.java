@@ -3,6 +3,7 @@ package com.nokosse.ultimaratio.client;
 import com.atsuishio.superbwarfare.client.screens.AbstractVehicleContainerScreen;
 import com.atsuishio.superbwarfare.entity.vehicle.base.VehicleEntity;
 import com.nokosse.ultimaratio.UltimaRatio;
+import com.nokosse.ultimaratio.UltimaRatioConfig;
 import com.nokosse.ultimaratio.client.screen.LoadoutScreen;
 import com.nokosse.ultimaratio.entity.Loadout;
 import net.minecraft.client.Minecraft;
@@ -26,7 +27,7 @@ public final class LoadoutTab {
     public static void onInit(ScreenEvent.Init.Post event) {
         if (event.getScreen() instanceof AbstractVehicleContainerScreen<?> screen) {
             VehicleEntity vehicle = screen.getMenu().getVehicle();
-            if (vehicle != null && !Loadout.stations(vehicle).isEmpty()) {
+            if (vehicle != null && UltimaRatioConfig.ENABLE_LOADOUT.get() && !Loadout.stations(vehicle).isEmpty()) {
                 int x = screen.getGuiLeft();
                 int y = screen.getGuiTop() - Tab.HEIGHT;
                 event.addListener(new Tab(x, y, "gui.ultimaratio.loadout.inventory", true, vehicle, () -> { }));
@@ -68,7 +69,11 @@ public final class LoadoutTab {
         @Override
         public void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
             this.active = !this.needsParked || Loadout.parked(this.vehicle);
-            this.setTooltip(this.active ? null : Tooltip.create(Component.translatable("gui.ultimaratio.loadout.parked")));
+            if (!this.selected) {
+                var hint = Component.translatable("gui.ultimaratio.loadout.config");
+                this.setTooltip(Tooltip.create(this.active ? hint
+                        : Component.translatable("gui.ultimaratio.loadout.parked").append("\n").append(hint)));
+            }
             int x = this.getX();
             int y = this.getY() + (this.selected ? 0 : 2);
             int right = x + this.width;

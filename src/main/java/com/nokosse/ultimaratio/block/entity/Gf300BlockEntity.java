@@ -183,6 +183,7 @@ public class Gf300BlockEntity extends BlockEntity implements MenuProvider {
             this.lockPos = e.position();
             this.sync();
         }
+        com.nokosse.ultimaratio.entity.Rwr.track(e);
         return e;
     }
 

@@ -78,19 +78,26 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Radar scopes, client side. Fighter: the button under the jet's inventory, and the picture (heading up, own jet at the
- * bottom centre, SBW's tactical map under it out to the radar range) drawn on the Rafale's radar_display and on the HUD
- * (see onRenderGui), with a green box on screen over each track. Radar trucks (ARABEL, NG, VCMR) and radar blocks
- * (GF300, GM400, Giraffe 1X): the same picture, heading up (blocks: north up) with the radar in the middle, on the HUD or in the block's
+ * Radar scopes, client side. Fighter: a black sector (own jet at its apex, air contacts only) in the RWR's style, drawn on
+ * the Rafale's radar_display and on the HUD (see onRenderGui), with a green box on screen over each track. Radar trucks (ARABEL, NG, VCMR) and radar blocks
+ * (GF300, GM400, Giraffe 1X): a picture over SBW's tactical map, heading up (blocks: north up) with the radar in the middle, on the HUD or in the block's
  * screen, and an on/off button. MAMBA and VL MICA: an auto fire button.
  */
 @Mod.EventBusSubscriber(modid = UltimaRatio.MODID, value = Dist.CLIENT)
 public final class FighterRadarClient {
-    private static final int SIZE = 800;
+    private static final int SIZE = 256;
+    /** The RWR's and the fighter radar's pictures are coarser: one image pixel a dot, like War Thunder's. */
+    private static final int RWR_SIZE = 128;
+    /** The single cockpit display is showing the RWR: texture() hands out the RWR's picture. */
+    private static boolean screenShowsRwr;
     /** Symbol sizes are given for a 128 px screen and scaled by this. */
     static final float UI = SIZE / 128F;
     private static final int LINE = SIZE / 256;
-    private static final int JET_X = SIZE / 2, JET_Y = SIZE - Math.round(4 * UI);
+    /** Fighter sector, in RWR_SIZE pixels: its apex, and its radius (set by drawSector so the whole cone fits). */
+    private static float apexX;
+    /** On the HUD the sector stands as tall as the RWR's circle (112 px); at 60 degrees a side that needs a wider picture. */
+    private static final int HUD_SECTOR_WIDTH = 208;
+    private static float apexY, sectorRadius;
     /** Ground radars: picture centre and radius. */
     private static final float MID = SIZE / 2F, GROUND_RADIUS = SIZE / 2F - 2 * UI;
     /** The ground radars' 150 degree sector (MobileRadar, Gf300BlockEntity), half of it. */
@@ -103,8 +110,12 @@ public final class FighterRadarClient {
 
     private static List<FighterRadar.Contact> contacts = List.of();
     /** The picture is drawn by the GPU into this, at most 30 times a second. */
-    private static RenderTarget target;
-    private static final ResourceLocation[] OVERLAYS = new ResourceLocation[8];
+    private static RenderTarget target, rwrPicture, jetPicture;
+    private static final ResourceLocation JET_TEXTURE = new ResourceLocation(UltimaRatio.MODID, "jet_radar");
+    /** In an aircraft: texture() hands out the fighter sector's picture. */
+    private static boolean jetShown;
+    private static final ResourceLocation RWR_TEXTURE = new ResourceLocation(UltimaRatio.MODID, "rwr_screen");
+    private static final ResourceLocation[] OVERLAYS = new ResourceLocation[2];
     private static ResourceLocation[] dots;
     private static long drawnAt;
 
@@ -149,7 +160,20 @@ public final class FighterRadarClient {
     /** Enemy aircraft on the picture at the last update: one that was not chimes (a track that left and came back too). */
     private static java.util.Set<Integer> enemyAircraft = java.util.Set.of();
 
+    /** Speed of each track in km/h, from how far it went between two updates. */
+    private static final java.util.Map<Integer, Integer> speeds = new java.util.HashMap<>();
+
     public static void setContacts(List<FighterRadar.Contact> list) {
+        for (var c : list) {
+            for (var old : contacts) {
+                // same kind: a bomb's impact point shares its id
+                if (old.id() == c.id() && old.kind() == c.kind() && c.seen() > old.seen()) {
+                    double blocks = Mth.length(c.x() - old.x(), c.y() - old.y(), c.z() - old.z());
+                    speeds.put(c.id(), (int) Math.round(blocks / (c.seen() - old.seen()) * 72));
+                }
+            }
+        }
+        speeds.keySet().removeIf(id -> list.stream().noneMatch(c -> c.id() == id));
         contacts = list;
         var level = Minecraft.getInstance().level;
         if (level == null) {
@@ -306,7 +330,7 @@ public final class FighterRadarClient {
         return ((RadarCarrier) jet).ultimaratio$radarWarming();
     }
 
-    /** F: a tap (released without the wheel) steps the aircraft's screen (truck: picture on/off), a 0.75 s hold switches the radar. Before vanilla reads its own swap-hands key. */
+    /** F: a tap (released without the wheel) shows or hides the aircraft's HUD pictures (cockpit view: steps its screen; truck: picture on/off), a 0.75 s hold switches the radar. Before vanilla reads its own swap-hands key. */
     private static void radarKey() {
         boolean clicked = false;
         while (RADAR_KEY.consumeClick()) {
@@ -336,12 +360,14 @@ public final class FighterRadarClient {
             switchClick();
             scrolled = true;
         }
-        // a tap: next screen (aircraft) or picture on/off (truck)
+        // a tap: HUD pictures on/off or, in a cockpit, the next screen (aircraft); picture on/off (truck)
         if (radarHeld && !down) {
             radarHeld = false;
             if (!scrolled && heldTicks < HOLD_TICKS) {
                 if (jet instanceof RadarVehicleEntity) {
                     groundDisplay = !groundDisplay;
+                } else if (onHud(jet)) {
+                    hudHidden = !hudHidden;
                 } else {
                     nextScreen();
                 }
@@ -379,23 +405,46 @@ public final class FighterRadarClient {
 
     public static ResourceLocation texture() {
         if (target == null) {
-            target = new TextureTarget(SIZE, SIZE, false, Minecraft.ON_OSX);
-            Minecraft.getInstance().getTextureManager().register(TEXTURE, new AbstractTexture() {
-                @Override
-                public int getId() {
-                    return target.getColorTextureId();
-                }
-
-                @Override
-                public void releaseId() {
-                }
-
-                @Override
-                public void load(ResourceManager manager) {
-                }
-            });
+            target = picture(TEXTURE, SIZE);
         }
-        return TEXTURE;
+        if (screenShowsRwr && rwrPicture != null) {
+            return RWR_TEXTURE;
+        }
+        return jetShown && jetPicture != null ? JET_TEXTURE : TEXTURE;
+    }
+
+    /** The RWR's own picture (HUD, or the Gripen's RWR display), null before it was first drawn. */
+    public static ResourceLocation rwrTexture() {
+        return rwrPicture == null ? null : RWR_TEXTURE;
+    }
+
+    /** The Gripen's dashboard has a display each for the radar and the RWR. */
+    private static boolean twoDisplays(VehicleEntity aircraft) {
+        return aircraft != null && aircraft.getType() == com.nokosse.ultimaratio.init.ModEntities.JAS39E.get();
+    }
+
+    static RenderTarget picture(ResourceLocation name, int size) {
+        RenderTarget picture = new TextureTarget(size, size, false, Minecraft.ON_OSX);
+        Minecraft.getInstance().getTextureManager().register(name, new AbstractTexture() {
+            @Override
+            public int getId() {
+                return picture.getColorTextureId();
+            }
+
+            @Override
+            public void releaseId() {
+            }
+
+            @Override
+            public void load(ResourceManager manager) {
+            }
+        });
+        return picture;
+    }
+
+    /** The aircraft's pictures are on the HUD, except in first person in a jet with a cockpit display. */
+    private static boolean onHud(VehicleEntity aircraft) {
+        return !Minecraft.getInstance().options.getCameraType().isFirstPerson() || !(aircraft instanceof RafaleEntity);
     }
 
     @SubscribeEvent
@@ -418,6 +467,10 @@ public final class FighterRadarClient {
         Scope scope = scope(1F);
         if (scope == null) {
             contacts = List.of();
+            return;
+        }
+        // only the ground radars' pictures have a map
+        if (scope.fighter()) {
             return;
         }
         var level = Minecraft.getInstance().level;
@@ -460,40 +513,59 @@ public final class FighterRadarClient {
         if (now - drawnAt < 33_000_000L) {
             return;
         }
-        // an aircraft's screen: RWR, or blank, or (radar jet) the radar
+        // the screen: the radar, or (a single cockpit display; the HUD and the Gripen show both) the RWR; blank without a radar
         VehicleEntity aircraft = RwrClient.aircraft();
-        boolean rwr = aircraft != null && screen == SCREEN_RWR;
-        boolean blank = aircraft != null && !rwr && (screen == SCREEN_NONE || pilotedJet() == null);
+        boolean hud = aircraft != null && onHud(aircraft);
+        boolean two = hud || twoDisplays(aircraft);
+        boolean rwr = aircraft != null && !two && screen == SCREEN_RWR;
+        boolean blank = aircraft != null && !rwr && pilotedJet() == null;
         Scope scope = rwr || blank ? null : scope(event.renderTickTime);
-        if (!rwr && !blank && scope == null) {
+        screenShowsRwr = rwr;
+        if (aircraft == null && scope == null) {
             return;
         }
         drawnAt = now;
         texture();
+        boolean air = aircraft != null && !rwr;
+        jetShown = air;
+        if (air && jetPicture == null) {
+            jetPicture = picture(JET_TEXTURE, RWR_SIZE);
+        }
+        if ((two || rwr) && rwrPicture == null) {
+            rwrPicture = picture(RWR_TEXTURE, RWR_SIZE);
+        }
 
-        // draw into the radar's own buffer: image coordinates, row 0 at the top of the screen picture
+        // draw into the pictures' own buffers: image coordinates, row 0 at the top of the screen picture
         RenderSystem.backupProjectionMatrix();
-        RenderSystem.setProjectionMatrix(new Matrix4f().setOrtho(0, SIZE, 0, SIZE, -1, 1), VertexSorting.ORTHOGRAPHIC_Z);
         PoseStack modelView = RenderSystem.getModelViewStack();
         modelView.pushPose();
         modelView.setIdentity();
         RenderSystem.applyModelViewMatrix();
-        target.setClearColor(0.04F, 0.086F, 0.047F, 1F);
-        target.clear(Minecraft.ON_OSX);
-        target.bindWrite(true);
         RenderSystem.disableCull();
         RenderSystem.disableDepthTest();
         RenderSystem.enableBlend();
-        // keep the buffer opaque whatever is blended into it
-        RenderSystem.blendFuncSeparate(GlStateManager.SourceFactor.SRC_ALPHA,
-                GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA, GlStateManager.SourceFactor.ZERO,
-                GlStateManager.DestFactor.ONE);
         RenderSystem.setShaderColor(1F, 1F, 1F, 1F);
-        if (rwr) {
-            RwrClient.draw(SIZE, aircraft.getPosition(event.renderTickTime), aircraft.getViewYRot(event.renderTickTime),
-                    aircraft.level().getGameTime());
-        } else if (!blank) {
-            draw(scope);
+        int jetWidth = hud ? HUD_SECTOR_WIDTH : RWR_SIZE;
+        if (air && jetPicture.width != jetWidth) {
+            jetPicture.resize(jetWidth, RWR_SIZE, Minecraft.ON_OSX);
+        }
+        begin(air ? jetPicture : target, air && hud);
+        if (scope != null) {
+            if (air) {
+                drawSector(scope, hud);
+            } else {
+                draw(scope);
+            }
+        }
+        if (!(air && hud)) {
+            seal();
+        }
+        if (two || rwr) {
+            begin(rwrPicture, hud);
+            drawRwr(aircraft, event.renderTickTime, hud);
+            if (!hud) {
+                seal();
+            }
         }
         RenderSystem.defaultBlendFunc();
         RenderSystem.enableDepthTest();
@@ -505,10 +577,45 @@ public final class FighterRadarClient {
     }
 
     /**
+     * Makes the bound picture opaque again: the vanilla shaders set their own blending, so every translucent shape left
+     * its own alpha behind and the cockpit screen showed the model through it.
+     */
+    private static void seal() {
+        RenderSystem.colorMask(false, false, false, true);
+        RenderSystem.clearColor(0F, 0F, 0F, 1F);
+        RenderSystem.clear(org.lwjgl.opengl.GL11.GL_COLOR_BUFFER_BIT, Minecraft.ON_OSX);
+        RenderSystem.colorMask(true, true, true, true);
+    }
+
+    /** Clears and binds a picture. {@code clear}: no background (only the RWR's circle and boxes are backed, see RwrClient). */
+    static void begin(RenderTarget picture, boolean clear) {
+        picture.setClearColor(0.04F, 0.086F, 0.047F, clear ? 0F : 1F);
+        picture.clear(Minecraft.ON_OSX);
+        picture.bindWrite(true);
+        // text drawn into the picture before this one leaves blending off: a screen's greys would come out white
+        if (!clear) {
+            RenderSystem.enableBlend();
+        }
+        RenderSystem.setProjectionMatrix(new Matrix4f().setOrtho(0, picture.width, 0, picture.height, -1, 1), VertexSorting.ORTHOGRAPHIC_Z);
+        // keep an opaque buffer opaque whatever is blended into it; a clear one takes the alpha of what is drawn
+        RenderSystem.blendFuncSeparate(GlStateManager.SourceFactor.SRC_ALPHA,
+                GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA,
+                clear ? GlStateManager.SourceFactor.ONE : GlStateManager.SourceFactor.ZERO,
+                clear ? GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA : GlStateManager.DestFactor.ONE);
+    }
+
+    private static void drawRwr(VehicleEntity aircraft, float partialTick, boolean hud) {
+        // the RWR boots with the radar
+        float boot = warmStart < 0 ? -1F
+                : Mth.clamp((aircraft.level().getGameTime() - warmStart + partialTick) / FighterRadar.WARMUP, 0F, 1F);
+        RwrClient.draw(RWR_SIZE, aircraft.getPosition(partialTick), aircraft.getViewYRot(partialTick), aircraft.level().getGameTime(), hud, boot);
+    }
+
+    /**
      * World position of the scope's centre and the Minecraft yaw of its up, where the centre sits on the picture and its
      * scale, to turn world points into picture points.
      */
-    private record View(double x, double z, float sin, float cos, float ox, float oy, float blocksPerPixel) {
+    record View(double x, double z, float sin, float cos, float ox, float oy, float blocksPerPixel) {
         float screenX(double wx, double wz) {
             return ox + (float) (-cos * (wx - x) - sin * (wz - z)) / blocksPerPixel;
         }
@@ -518,6 +625,7 @@ public final class FighterRadarClient {
         }
     }
 
+    /** The ground radars' picture. */
     private static void draw(Scope scope) {
         if (scope.boot() >= 0) {
             boot(scope.boot(), scope.bootTicks());
@@ -529,31 +637,26 @@ public final class FighterRadarClient {
         }
         float yaw = (scope.heading() - 180F) * Mth.DEG_TO_RAD;
         Vec3 at = scope.at();
-        float ox = scope.fighter() ? JET_X : MID, oy = scope.fighter() ? JET_Y : MID;
-        float radius = scope.fighter() ? JET_Y : GROUND_RADIUS;
+        float ox = MID, oy = MID, radius = GROUND_RADIUS;
         float blocksPerPixel = (float) scope.range() / radius;
         View view = new View(at.x, at.z, Mth.sin(yaw), Mth.cos(yaw), ox, oy, blocksPerPixel);
         lastView = view;
         drawMap(view, scope.range());
-        VehicleEntity piloted = scope.fighter() ? pilotedJet() : null;
-        textured(overlay(scope.fighter(), scope.on(), piloted == null ? FighterRadar.CONE : FighterRadar.cone(piloted)), 0, 0, SIZE, SIZE);
+        textured(overlay(scope.on()), 0, 0, SIZE, SIZE);
 
         BufferBuilder buffer = Tesselator.getInstance().getBuilder();
         RenderSystem.setShader(GameRenderer::getPositionColorShader);
         buffer.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
 
-        if (scope.on()) {
-            // the beam (fighter) or the antenna's sector (ground radars), as a fan of thin wedges
-            float from = scope.beam() - scope.heading() - scope.beamHalf(), to = from + 2 * scope.beamHalf();
-            int color = (scope.fighter() ? 0x40000000 : 0x28000000) | GREEN & 0xFFFFFF;
-            for (float a = from; a < to; a += 5F) {
-                float a0 = a * Mth.DEG_TO_RAD, a1 = Math.min(a + 5F, to) * Mth.DEG_TO_RAD;
-                quad(buffer, color, ox, oy, ox + radius * Mth.sin(a0), oy - radius * Mth.cos(a0),
-                        ox + radius * Mth.sin(a1), oy - radius * Mth.cos(a1), ox, oy);
-            }
+        // the antenna's sector, as a fan of thin wedges
+        float start = scope.beam() - scope.heading() - scope.beamHalf(), end = start + 2 * scope.beamHalf();
+        for (float a = start; a < end; a += 5F) {
+            float a0 = a * Mth.DEG_TO_RAD, a1 = Math.min(a + 5F, end) * Mth.DEG_TO_RAD;
+            quad(buffer, 0x28000000 | GREEN & 0xFFFFFF, ox, oy, ox + radius * Mth.sin(a0), oy - radius * Mth.cos(a0),
+                    ox + radius * Mth.sin(a1), oy - radius * Mth.cos(a1), ox, oy);
         }
 
-        // dashed circle: how far the server shows the world around the scope (the fighter picture's bottom edge cuts it)
+        // dashed circle: how far the server shows the world around the scope
         float viewRadius = ((OptionsAccessor) Minecraft.getInstance().options).ultimaratio$serverRenderDistance() * 16
                 / blocksPerPixel;
         for (int deg = 0; deg < 360; deg += 8) {
@@ -580,14 +683,6 @@ public final class FighterRadarClient {
                 }
             }
         }
-        // where the selected bomb would land if released now: SBW's own computation for its bomb sight
-        Vec3 release = ClientEventHandler.bombHitPos;
-        if (scope.fighter() && !release.equals(Vec3.ZERO)) {
-            float x = view.screenX(release.x, release.z), y = view.screenY(release.x, release.z);
-            dashed(buffer, JET_X, JET_Y, x, y, GREEN);
-            cross(buffer, x, y, GREEN);
-            diamond(buffer, x, y, 5 * UI, GREEN);
-        }
         // radar blocks: the bare picture, no heading tape
         if (scope.vehicle()) {
             compass(buffer, scope.heading());
@@ -595,7 +690,7 @@ public final class FighterRadarClient {
         frame(buffer);
         if (scope.vehicle()) {
             // own vehicle, GTA style: a white arrow head notched at the back, nose up (the picture is heading up)
-            float h = 2.5F * UI, w = 1.75F * UI, o = 0.5F * UI, y = scope.fighter() ? oy - 0.6F * h : oy;
+            float h = 2.5F * UI, w = 1.75F * UI, o = 0.5F * UI, y = oy;
             quad(buffer, 0xFF000000, ox, y - h - o, ox - w - o, y + h + 0.6F * o, ox, y + 0.4F * h, ox + w + o, y + h + 0.6F * o);
             quad(buffer, 0xFFFFFFFF, ox, y - h, ox - w, y + h, ox, y + 0.4F * h, ox + w, y + h);
         } else {
@@ -622,7 +717,177 @@ public final class FighterRadarClient {
         if (scope.vehicle()) {
             position(at);
         }
-        graduation(scope.range(), ox, oy, radius, scope.fighter() ? -30F : -45F);
+        graduation(scope.range(), ox, oy, radius, -45F);
+    }
+
+    /**
+     * The fighter's picture: a black sector {@code cone} degrees each side of the nose, the RWR's size and style (on the
+     * HUD nothing around it), with air contacts and the pilot's own missiles only.
+     */
+    private static void drawSector(Scope scope, boolean hud) {
+        VehicleEntity jet = pilotedJet();
+        if (jet == null) {
+            return;
+        }
+        float cone = FighterRadar.cone(jet);
+        int width = hud ? HUD_SECTOR_WIDTH : RWR_SIZE;
+        apexX = width / 2F;
+        sectorRadius = hud ? 112F : Math.min(110F, (RWR_SIZE / 2F - 2) / Mth.sin(cone * Mth.DEG_TO_RAD));
+        // under the range on the HUD (level with the RWR); on the cockpit display, between its two rows of figures
+        apexY = sectorRadius + (hud ? 8 : 22);
+        boolean booting = scope.boot() >= 0;
+        BufferBuilder buffer = Tesselator.getInstance().getBuilder();
+        RenderSystem.setShader(GameRenderer::getPositionColorShader);
+        buffer.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
+        if (booting) {
+            sectorBoot(buffer, scope.boot(), cone);
+        } else if (scope.on()) {
+            sector(buffer, cone, 1F);
+        }
+        float yaw = (scope.heading() - 180F) * Mth.DEG_TO_RAD;
+        float blocksPerPixel = (float) scope.range() / sectorRadius;
+        View view = new View(scope.at().x, scope.at().z, Mth.sin(yaw), Mth.cos(yaw), apexX, apexY, blocksPerPixel);
+        FighterRadar.Contact held = null;
+        int tracks = 0;
+        if (!booting && scope.on()) {
+            // a mechanical antenna (other mods' jets) shows where it is looking; an AESA sees the whole sector at once
+            if (!FighterRadar.aesa(jet)) {
+                ray(buffer, scope.beam() - scope.heading(), 0, sectorRadius, GREEN);
+            }
+            var locked = ClientEventHandler.lockingEntityVehicle != null
+                    ? ClientEventHandler.lockingEntityVehicle
+                    : ClientEventHandler.seekingEntityVehicle;
+            for (var c : contacts) {
+                if (c.kind() == FighterRadar.BOMB || c.kind() == FighterRadar.IMPACT) {
+                    continue;
+                }
+                float x = view.screenX(c.x(), c.z()), y = view.screenY(c.x(), c.z());
+                float right = x - apexX, ahead = apexY - y;
+                // a held track may have left the sector since its last sweep (or the zoom leaves it out)
+                if (Mth.sqrt(right * right + ahead * ahead) > sectorRadius
+                        || Math.abs(Mth.atan2(right, ahead) * Mth.RAD_TO_DEG) > cone + 1) {
+                    continue;
+                }
+                if (c.kind() <= FighterRadar.FRIENDLY) {
+                    tracks++;
+                }
+                switch (c.kind()) {
+                    case FighterRadar.HOSTILE -> rect(buffer, x - 2.5F, y - 2.5F, x + 2.5F, y + 2.5F, 0xFFFF4040);
+                    case FighterRadar.NEUTRAL -> rect(buffer, x - 2.5F, y - 2.5F, x + 2.5F, y + 2.5F, 0xFFB0B0B0);
+                    case FighterRadar.FRIENDLY -> disc(buffer, x, y, 3F, GREEN);
+                    default -> diamond(buffer, x, y, 3F, 0xFF40E0FF);
+                }
+                if (locked != null && locked.getId() == c.id()) {
+                    diamond(buffer, x, y, 7F, 0xFFFFFFFF);
+                    held = c;
+                }
+            }
+        }
+        if (!hud) {
+            RwrClient.frame(buffer, RWR_SIZE);
+        }
+        BufferUploader.drawWithShader(buffer.end());
+
+        var buffers = Minecraft.getInstance().renderBuffers().bufferSource();
+        FogRenderer.setupNoFog();
+        var font = Minecraft.getInstance().font;
+        if (booting) {
+            if (scope.boot() < 0.9F || System.currentTimeMillis() / 200 % 2 == 0) {
+                String step = scope.boot() < 0.6F ? "RDR BIT" : scope.boot() < 0.9F ? "ANTENNA" : "READY";
+                text(buffers, step, 4, apexY - 8, 1F);
+                String percent = (int) (scope.boot() * 100) + "%";
+                text(buffers, percent, width - 4 - font.width(percent), apexY - 8, 1F);
+            }
+        } else if (!scope.on()) {
+            text(buffers, "RADAR OFF", 6, 6, 1F);
+        } else {
+            String range = distance(scope.range());
+            if (hud) {
+                text(buffers, range, width - 3 - font.width(range), 3, 1F);
+            } else {
+                // the cockpit display is small on screen and has no HUD around it: bigger figures, more of them
+                float k = 1.5F;
+                text(buffers, String.format(Locale.ROOT, "CAP %03d", Math.floorMod(Math.round(scope.heading()), 360)), 4, 4, k);
+                text(buffers, range, RWR_SIZE - 4 - font.width(range) * k, 4, k);
+                if (held != null) {
+                    text(buffers, distance(scope.at().distanceTo(new Vec3(held.x(), held.y(), held.z()))), 4, 99, k);
+                    String altitude = "ALT " + Math.round(held.y());
+                    text(buffers, altitude, RWR_SIZE - 4 - font.width(altitude) * k, 99, k);
+                    Integer speed = speeds.get(held.id());
+                    if (speed != null) {
+                        String kmh = speed + " km/h";
+                        text(buffers, kmh, (RWR_SIZE - font.width(kmh) * k) / 2, 113, k);
+                    }
+                } else if (tracks > 0) {
+                    String count = tracks + (tracks == 1 ? " CONTACT" : " CONTACTS");
+                    text(buffers, count, (RWR_SIZE - font.width(count) * k) / 2, 106, k);
+                }
+            }
+        }
+        buffers.endBatch();
+    }
+
+    /** "640 m", "1.2 km", "2 km". */
+    private static String distance(double blocks) {
+        return blocks >= 1000
+                ? String.format(Locale.ROOT, "%.1f km", blocks / 1000).replace(".0 ", " ") : Math.round(blocks) + " m";
+    }
+
+    /** The sector's dark face, a range arc every quarter and a line every 15 degrees; {@code grow} 0 to 1 opens it. */
+    private static void sector(BufferBuilder buffer, float cone, float grow) {
+        int line = 0x90000000 | GREEN & 0xFFFFFF;
+        float open = cone * grow;
+        for (float a = -open; a < open; a += 5F) {
+            float a0 = a * Mth.DEG_TO_RAD, a1 = Math.min(a + 5F, open) * Mth.DEG_TO_RAD;
+            quad(buffer, RwrClient.BACKING, apexX, apexY,
+                    apexX + sectorRadius * Mth.sin(a0), apexY - sectorRadius * Mth.cos(a0),
+                    apexX + sectorRadius * Mth.sin(a1), apexY - sectorRadius * Mth.cos(a1), apexX, apexY);
+        }
+        for (int k = 1; k <= 4; k++) {
+            arc(buffer, sectorRadius * k / 4, -open, open, line);
+        }
+        for (float a = -cone; a <= cone; a += 15F) {
+            if (Math.abs(a) <= open) {
+                ray(buffer, a, 0, sectorRadius, line);
+            }
+        }
+    }
+
+    /**
+     * Start-up of the sector: it opens from the nose like a fan, its arcs light up from the apex, then a test beam goes
+     * from edge to edge and back.
+     */
+    private static void sectorBoot(BufferBuilder buffer, float progress, float cone) {
+        sector(buffer, cone, Mth.clamp(progress / 0.3F, 0F, 1F));
+        for (int k = 1; k <= 4; k++) {
+            float lit = (progress - 0.3F - (k - 1) * 0.07F) / 0.07F;
+            if (lit > 0 && lit < 1) {
+                arc(buffer, sectorRadius * k / 4, -cone, cone, 0xFFFFFFFF);
+            }
+        }
+        if (progress > 0.6F && progress < 0.9F) {
+            float phase = (progress - 0.6F) / 0.3F * 2;
+            ray(buffer, -cone + 2 * cone * (phase < 1 ? phase : 2 - phase), 0, sectorRadius, GREEN);
+        }
+    }
+
+    private static void ray(BufferBuilder buffer, float degrees, float from, float to, int argb) {
+        float sin = Mth.sin(degrees * Mth.DEG_TO_RAD), cos = Mth.cos(degrees * Mth.DEG_TO_RAD);
+        line(buffer, apexX + from * sin, apexY - from * cos, apexX + to * sin, apexY - to * cos, argb);
+    }
+
+    private static void arc(BufferBuilder buffer, float r, float from, float to, int argb) {
+        for (float a = from; a < to; a += 5F) {
+            float a0 = a * Mth.DEG_TO_RAD, a1 = Math.min(a + 5F, to) * Mth.DEG_TO_RAD;
+            line(buffer, apexX + r * Mth.sin(a0), apexY - r * Mth.cos(a0), apexX + r * Mth.sin(a1), apexY - r * Mth.cos(a1), argb);
+        }
+    }
+
+    private static void disc(BufferBuilder buffer, float x, float y, float r, int argb) {
+        for (int deg = 0; deg < 360; deg += 45) {
+            float a = deg * Mth.DEG_TO_RAD, b = (deg + 45) * Mth.DEG_TO_RAD;
+            quad(buffer, argb, x, y, x + r * Mth.sin(a), y - r * Mth.cos(a), x + r * Mth.sin(b), y - r * Mth.cos(b), x, y);
+        }
     }
 
     /** Radar off: nothing but the frame and "RADAR OFF" in the top left corner. */
@@ -642,7 +907,7 @@ public final class FighterRadarClient {
     private static final String[] BOOT_LINES = {"POWER", "CPU", "MEMORY", "ANTENNA", "TX / RX", "COOLING", "IFF"};
 
     /**
-     * Warm-up screen ({@code progress} 0 to 1 over {@code ticks}: the fighter's warm-up, a truck's deploy clip): a flash at power on, the self test lines
+     * A truck's warm-up screen ({@code progress} 0 to 1 over {@code ticks}, its deploy clip): a flash at power on, the self test lines
      * coming one by one, a bar and the seconds left.
      */
     private static void boot(float progress, int ticks) {
@@ -752,7 +1017,7 @@ public final class FighterRadarClient {
             if (Math.abs(off) > 55) {
                 continue;
             }
-            float x = JET_X + off * perDegree;
+            float x = MID + off * perDegree;
             if (bearing % 90 == 0) {
                 line(buffer, x - UI, 0, x - UI, 7 * UI, color);
                 line(buffer, x + UI, 0, x + UI, 7 * UI, color);
@@ -766,8 +1031,8 @@ public final class FighterRadarClient {
             }
         }
         // the nose's own heading
-        line(buffer, JET_X, 17 * UI, JET_X - 2 * UI, 20 * UI, color);
-        line(buffer, JET_X, 17 * UI, JET_X + 2 * UI, 20 * UI, color);
+        line(buffer, MID, 17 * UI, MID - 2 * UI, 20 * UI, color);
+        line(buffer, MID, 17 * UI, MID + 2 * UI, 20 * UI, color);
     }
 
     /** SBW's tactical map tiles (256 x 256 blocks, 1 pixel per block), turned and scaled by their four corners. */
@@ -790,27 +1055,18 @@ public final class FighterRadarClient {
         }
     }
 
-    /**
-     * The fixed shading, drawn once per kind and state: a range ring every quarter; fighter with the radar on, its cone too
-     * (darker outside, its two edges, rings only inside it); ground radar on, darker outside the range.
-     */
-    private static ResourceLocation overlay(boolean fighter, boolean on, float cone) {
-        int state = (fighter ? 2 : 0) + (on ? 1 : 0) + (cone > FighterRadar.CONE ? 4 : 0);
+    /** The ground radars' fixed shading, drawn once per state: a range ring every quarter; radar on, darker outside the range. */
+    private static ResourceLocation overlay(boolean on) {
+        int state = on ? 1 : 0;
         if (OVERLAYS[state] != null) {
             return OVERLAYS[state];
         }
-        float ox = fighter ? JET_X : MID, oy = fighter ? JET_Y : MID, radius = fighter ? JET_Y : GROUND_RADIUS;
         DynamicTexture overlay = new DynamicTexture(SIZE, SIZE, false);
         float width = LINE;
         for (int i = 0; i < SIZE * SIZE; i++) {
-            float right = i % SIZE - ox, ahead = oy - i / SIZE;
-            float range = Mth.sqrt(right * right + ahead * ahead);
-            float angle = (float) (Mth.atan2(right, ahead) * Mth.RAD_TO_DEG);
-            boolean inAngle = !fighter || !on || Math.abs(angle) <= cone;
-            float light = !on || inAngle && range <= radius ? 0.75F : 0.3F;
-            boolean line = inAngle && range > width && range <= radius + width && range % (radius / 4) < width
-                    || fighter && on && range <= radius
-                    && Math.abs(Math.abs(angle) - cone) * Mth.DEG_TO_RAD * range < width / 2;
+            float range = Mth.sqrt((i % SIZE - MID) * (i % SIZE - MID) + (MID - i / SIZE) * (MID - i / SIZE));
+            float light = !on || range <= GROUND_RADIUS ? 0.75F : 0.3F;
+            boolean line = range > width && range <= GROUND_RADIUS + width && range % (GROUND_RADIUS / 4) < width;
             float alpha = line ? 1 - 0.4F * light : 1 - light;
             float green = line ? 0.6F / alpha : 0F;
             // NativeImage is ABGR
@@ -824,7 +1080,7 @@ public final class FighterRadarClient {
         return OVERLAYS[state];
     }
 
-    private static ResourceLocation dot(int index) {
+    static ResourceLocation dot(int index) {
         if (dots == null) {
             dots = new ResourceLocation[DOTS.length * 2];
             for (int i = 0; i < dots.length; i++) {
@@ -835,12 +1091,12 @@ public final class FighterRadarClient {
         return dots[index];
     }
 
-    private static void textured(ResourceLocation texture, float x, float y, float width, float height) {
+    static void textured(ResourceLocation texture, float x, float y, float width, float height) {
         textured(texture, x, y, x, y + height, x + width, y + height, x + width, y);
     }
 
     /** One textured quad; corners in the order top left, bottom left, bottom right, top right of the texture. */
-    private static void textured(ResourceLocation texture, float ax, float ay, float bx, float by,
+    static void textured(ResourceLocation texture, float ax, float ay, float bx, float by,
                                  float cx, float cy, float dx, float dy) {
         RenderSystem.setShader(GameRenderer::getPositionTexShader);
         RenderSystem.setShaderTexture(0, texture);
@@ -854,7 +1110,7 @@ public final class FighterRadarClient {
     }
 
     /** One quad of an ARGB colour. */
-    private static void quad(BufferBuilder buffer, int argb, float... xy) {
+    static void quad(BufferBuilder buffer, int argb, float... xy) {
         for (int i = 0; i < 8; i += 2) {
             buffer.vertex(xy[i], xy[i + 1], 0).color(argb >> 16 & 255, argb >> 8 & 255, argb & 255, argb >>> 24).endVertex();
         }
@@ -867,7 +1123,7 @@ public final class FighterRadarClient {
     }
 
     /** Dashed, so the map stays readable under it. */
-    private static void dashed(BufferBuilder buffer, float x0, float y0, float x1, float y1, int argb) {
+    static void dashed(BufferBuilder buffer, float x0, float y0, float x1, float y1, int argb) {
         float length = Mth.sqrt((x1 - x0) * (x1 - x0) + (y1 - y0) * (y1 - y0));
         float dash = 2 * UI;
         // capped: a point far off the picture must not emit thousands of dashes
@@ -877,7 +1133,7 @@ public final class FighterRadarClient {
         }
     }
 
-    private static void cross(BufferBuilder buffer, float x, float y, int argb) {
+    static void cross(BufferBuilder buffer, float x, float y, int argb) {
         float r = 3 * UI;
         line(buffer, x - r, y - r, x + r, y + r, argb);
         line(buffer, x - r, y + r, x + r, y - r, argb);
@@ -891,12 +1147,14 @@ public final class FighterRadarClient {
         line(buffer, x, y + r, x - r, y, argb);
     }
 
-    /** What an aircraft's screen (cockpit display, HUD picture) shows; F held steps through them. */
-    private static final int SCREEN_NONE = 0, SCREEN_RADAR = 1, SCREEN_RWR = 2;
+    /** What a jet's cockpit display shows; an F tap switches. */
+    private static final int SCREEN_RADAR = 1, SCREEN_RWR = 2;
     /** shortcut: the choice lasts until the game closes, move it to a client config if that annoys. */
     private static int screen = SCREEN_RADAR;
     /** shortcut: like screen, the radar trucks' picture on/off lasts until the game closes. */
     private static boolean groundDisplay = false;
+    /** shortcut: like screen, hiding the aircraft's RWR and radar on the HUD lasts until the game closes. */
+    private static boolean hudHidden;
 
     /**
      * Where the A400M's ramp button is, under a vehicle's inventory: radar switch and third-person picture for the jet
@@ -1047,11 +1305,6 @@ public final class FighterRadarClient {
     /** Radar (radar jets only) and RWR, back and forth; the screen is never blank. */
     private static void nextScreen() {
         screen = screen == SCREEN_RWR && pilotedJet() != null ? SCREEN_RADAR : SCREEN_RWR;
-    }
-
-    /** The screen as this aircraft shows it: radar without a radar is nothing. */
-    private static int shownScreen() {
-        return screen == SCREEN_RADAR && pilotedJet() == null ? SCREEN_NONE : screen;
     }
 
     /** The battery's auto fire as it stands (-1: off, else MambaEntity.AUTO_*); a press steps to the next. */
@@ -1238,8 +1491,7 @@ public final class FighterRadarClient {
     }
 
     /**
-     * Right of the HUD: the fighter's picture in third person only (in first person it is on the cockpit screen, if any),
-     * a radar truck's unless hidden. Fighter: a green box on screen over every track.
+     * On the HUD: the aircraft's RWR and radar (see onHud), a radar truck's picture unless hidden. Fighter: a green box on screen over every track.
      */
     @SubscribeEvent
     public static void onRenderGui(RenderGuiEvent.Post event) {
@@ -1253,22 +1505,41 @@ public final class FighterRadarClient {
         if (jet != null && radarOn(jet)) {
             trackBoxes(graphics, event.getPartialTick());
         }
-        // aircraft: in first person the Rafale and F-35A show it on their cockpit display instead
+        // aircraft: RWR top left, radar top right (in first person the Rafale and F-35A use their cockpit display instead)
         VehicleEntity aircraft = RwrClient.aircraft();
-        // radar fully off (not even warming up): no picture in third person, the RWR is off with it
+        // radar fully off (not even warming up): no picture, the RWR is off with it
         boolean radarOff = aircraft instanceof RadarCarrier carrier && carrier.ultimaratio$hasRadar() && !carrier.ultimaratio$radarOn() && !carrier.ultimaratio$radarWarming();
-        boolean airPicture = aircraft != null && !radarOff && shownScreen() != SCREEN_NONE
-                && (!options.getCameraType().isFirstPerson() || !(aircraft instanceof RafaleEntity));
+        boolean air = aircraft != null && !radarOff && !hudHidden && onHud(aircraft);
+        boolean truck = aircraft == null && groundDisplay
+                && minecraft.player.getVehicle() instanceof RadarVehicleEntity radar && radar.isRadarDeployed();
         int width = event.getWindow().getGuiScaledWidth(), height = event.getWindow().getGuiScaledHeight();
-        int size = Math.round(height * 0.335F);
-        int left = width - size - Math.round(height * 0.025F), top = Math.round(height * 0.325F);
-        if (!(airPicture
-                || aircraft == null && groundDisplay && minecraft.player.getVehicle() instanceof RadarVehicleEntity truck && truck.isRadarDeployed())) {
-            return;
+        int size = Math.round(height * 0.335F / 1.75F), margin = Math.round(height * 0.025F);
+        double scale = event.getWindow().getGuiScale();
+        int crisp = (int) Math.round(height * 0.335F / 1.75F * scale);
+        int edge = (int) Math.round(margin * scale);
+        graphics.pose().pushPose();
+        graphics.pose().scale((float) (1 / scale), (float) (1 / scale), 1F);
+        if (air && rwrPicture != null) {
+            hudPicture(graphics, RWR_TEXTURE, edge, edge, crisp);
         }
+        if (air && jet != null) {
+            // same pixel size as the RWR, on its wider picture
+            int wide = crisp * HUD_SECTOR_WIDTH / RWR_SIZE;
+            RenderSystem.enableBlend();
+            graphics.setColor(1F, 1F, 1F, 0.75F);
+            graphics.blit(texture(), event.getWindow().getWidth() - wide - edge, edge, 0, 0, wide, crisp, wide, crisp);
+            graphics.setColor(1F, 1F, 1F, 1F);
+        }
+        graphics.pose().popPose();
+        if (truck) {
+            hudPicture(graphics, texture(), width - size - margin, margin, size);
+        }
+    }
+
+    private static void hudPicture(GuiGraphics graphics, ResourceLocation picture, int x, int y, int size) {
         RenderSystem.enableBlend();
         graphics.setColor(1F, 1F, 1F, 0.75F);
-        graphics.blit(texture(), left, top, 0, 0, size, size, size, size);
+        graphics.blit(picture, x, y, 0, 0, size, size, size, size);
         graphics.setColor(1F, 1F, 1F, 1F);
     }
 

@@ -1295,7 +1295,7 @@
       "Transform": "Vehicle",
       "Position": [
         0,
-        2.85,
+        2.7113,
         4.075
       ],
       "UseFixedCameraPos": true,
@@ -1330,6 +1330,8 @@
   "HudType": "@Aircraft",
   "Weapons": {
     "Cannon": {
+      "Magazine": 258,
+      "EmptyReloadTime": 200,
       "Icon": "superbwarfare:textures/overlay/vehicle/weapon/icons/cannon_30mm_ap.png",
       "DefaultFireMode": "Auto",
       "AvailableFireModes": "Auto",

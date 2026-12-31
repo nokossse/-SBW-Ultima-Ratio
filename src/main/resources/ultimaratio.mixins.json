@@ -42,6 +42,7 @@
     "KeyboardInputMixin",
     "CommonOverlayMixin",
     "HelicopterHudMixin",
+    "AircraftHudMixin",
     "VehicleSeekFilterMixin",
     "LevelRendererMixin",
     "LevelRendererSetupMixin",

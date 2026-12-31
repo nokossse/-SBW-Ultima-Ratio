@@ -158,6 +158,7 @@ public abstract class RadarVehicleEntity extends VehicleEntity {
         } else {
             this.entityData.set(LOCK_POS, e.position().toVector3f());
         }
+        Rwr.track(e);
         return e;
     }
 

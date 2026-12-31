@@ -1,8 +1,10 @@
 package com.nokosse.ultimaratio.mixin;
 
 import com.atsuishio.superbwarfare.client.overlay.CommonOverlay;
+import com.atsuishio.superbwarfare.client.overlay.VehicleCrosshairOverlay;
 import com.atsuishio.superbwarfare.client.overlay.VehicleHudOverlay;
 import com.atsuishio.superbwarfare.client.overlay.VehicleMainWeaponHudOverlay;
+import com.nokosse.ultimaratio.client.JetHud;
 import com.nokosse.ultimaratio.entity.LoganSwarmEntity;
 import com.nokosse.ultimaratio.entity.Vsr700Entity;
 import net.minecraft.client.Minecraft;
@@ -30,6 +32,11 @@ public abstract class CommonOverlayMixin {
         if (Vsr700Entity.clientPiloted != null
                 && !((Object) this instanceof VehicleMainWeaponHudOverlay)
                 && !((Object) this instanceof VehicleHudOverlay)) {
+            ci.cancel();
+        }
+        // the glass HUD (JetHud) draws its own gun cross; SBW's hit/kill marker stays
+        if ((Object) this instanceof VehicleCrosshairOverlay && JetHud.replacesScreenHud()) {
+            VehicleHudOverlay.INSTANCE.renderKillIndicatorDynamic(graphics, width / 2F - 7.5F, height / 2F - 7.5F);
             ci.cancel();
         }
         var player = Minecraft.getInstance().player;

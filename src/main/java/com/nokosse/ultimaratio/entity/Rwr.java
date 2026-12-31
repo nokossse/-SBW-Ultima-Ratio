@@ -16,6 +16,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.entity.Entity;
+import net.minecraftforge.event.PlayLevelSoundEvent;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
@@ -68,6 +69,54 @@ public final class Rwr {
     private record Transmitting(Vec3 at, long last) {}
 
     private Rwr() {
+    }
+
+    /** What the RWR shouts, by threat: a radar locked on the aircraft, a missile on its way. */
+    public static final byte NONE = 0, TRACK = 1, LAUNCH = 2;
+    /** Game time until which each aircraft stays tracked, and under launch: warnings repeat, this bridges the gaps. */
+    private static final Map<Entity, Long> TRACKED = new WeakHashMap<>(), LAUNCHED = new WeakHashMap<>();
+    /** SBW repeats the missile warning every distance / 25 ticks: 4 s covers it out to the radar range. */
+    private static final int TRACK_HOLD = 20, LAUNCH_HOLD = 85;
+
+    public static void track(Entity e) {
+        if (e != null && e.getRootVehicle() instanceof VehicleEntity aircraft && fitted(aircraft)) {
+            TRACKED.put(aircraft, aircraft.level().getGameTime() + TRACK_HOLD);
+        }
+    }
+
+    /**
+     * SBW's own "locked" and "missile" warnings, which every addon plays on its target: they light TRACK and LAUNCH, and
+     * the RWR's sounds take their place in an aircraft whose RWR is on.
+     * shortcut: the sound does not say what guides the missile, so an IR one lights LAUNCH too; tell them apart if it matters.
+     */
+    @SubscribeEvent
+    public static void onWarning(PlayLevelSoundEvent.AtPosition event) {
+        if (!(event.getLevel() instanceof ServerLevel level) || event.getSound() == null) {
+            return;
+        }
+        var sound = event.getSound().value();
+        boolean launch = sound == com.atsuishio.superbwarfare.init.ModSounds.MISSILE_WARNING.get();
+        if (!launch && sound != com.atsuishio.superbwarfare.init.ModSounds.LOCKED_WARNING.get()) {
+            return;
+        }
+        for (ServerPlayer player : level.players()) {
+            // the warning is played at the block under its target (the aircraft or whoever rides it)
+            if (player.getRootVehicle() instanceof VehicleEntity aircraft && fitted(aircraft) && on(aircraft)
+                    && (aircraft.position().distanceToSqr(event.getPosition()) < 16 || player.position().distanceToSqr(event.getPosition()) < 16)) {
+                (launch ? LAUNCHED : TRACKED).put(aircraft, level.getGameTime() + (launch ? LAUNCH_HOLD : TRACK_HOLD));
+                event.setCanceled(true);
+            }
+        }
+    }
+
+    /** The RWR follows the aircraft's radar switch. */
+    private static boolean on(VehicleEntity aircraft) {
+        return !(aircraft instanceof RadarCarrier radar && radar.ultimaratio$hasRadar() && !radar.ultimaratio$radarOn());
+    }
+
+    private static byte warning(VehicleEntity aircraft) {
+        long now = aircraft.level().getGameTime();
+        return LAUNCHED.getOrDefault(aircraft, 0L) > now ? LAUNCH : TRACKED.getOrDefault(aircraft, 0L) > now ? TRACK : NONE;
     }
 
     /** Airplanes and helicopters, except the AS350 Ecureuil (a utility helicopter with no RWR). */
@@ -229,8 +278,8 @@ public final class Rwr {
                 continue;
             }
             // the RWR follows the aircraft's radar switch: radar off or still warming up, RWR off (nothing sent, so no scope, beep or HARM targets)
-            if (aircraft instanceof RadarCarrier radar && radar.ultimaratio$hasRadar() && !radar.ultimaratio$radarOn()) {
-                ModNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new RwrMessage(List.of(), List.of()));
+            if (!on(aircraft)) {
+                ModNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new RwrMessage(List.of(), List.of(), NONE));
                 continue;
             }
             List<Emitter> emitters = new ArrayList<>();
@@ -248,7 +297,7 @@ public final class Rwr {
                     }
                 }
             }
-            ModNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new RwrMessage(emitters, grounds));
+            ModNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new RwrMessage(emitters, grounds, warning(aircraft)));
         }
     }
 }

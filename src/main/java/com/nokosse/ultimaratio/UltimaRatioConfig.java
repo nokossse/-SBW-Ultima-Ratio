@@ -19,6 +19,7 @@ public final class UltimaRatioConfig {
     public static final ForgeConfigSpec.IntValue MISSILE_SELF_DESTRUCT_SECONDS;
     public static final ForgeConfigSpec.BooleanValue LAND_TO_RELOAD_AIRCRAFT;
     public static final ForgeConfigSpec.BooleanValue CAN_AIRCRAFT_USE_BATTERY;
+    public static final ForgeConfigSpec.BooleanValue ENABLE_LOADOUT;
 
     static {
         ForgeConfigSpec.Builder b = new ForgeConfigSpec.Builder();
@@ -84,6 +85,10 @@ public final class UltimaRatioConfig {
                         "it can still be charged from outside (charging station). true: unchanged.",
                         "Read by the server: on a multiplayer server, set it there.")
                 .define("can_aircraft_use_battery", true);
+        ENABLE_LOADOUT = b
+                .comment("false: no Loadout tab in the jets' inventory, the pylons cannot be changed (loadouts already set are kept).",
+                        "On a multiplayer server, set it on both the server and the players' games.")
+                .define("enableLoadout", true);
         SPEC = b.build();
     }
 

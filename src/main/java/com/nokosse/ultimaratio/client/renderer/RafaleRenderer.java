@@ -17,6 +17,8 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import com.nokosse.ultimaratio.client.FighterRadarClient;
+import com.nokosse.ultimaratio.client.JetHud;
+import java.util.function.Function;
 import com.nokosse.ultimaratio.entity.Loadout;
 import com.nokosse.ultimaratio.entity.RafaleEntity;
 import net.minecraft.client.Minecraft;
@@ -50,6 +52,11 @@ public class RafaleRenderer extends GeoVehicleRenderer<RafaleEntity> {
 
     private static final String GLASS_BONE = "move_translucent";
     private static final String RADAR_BONE = "move_radar_display";
+    /** Gripen only: its second display and its HUD glass. */
+    private static final String RWR_BONE = "move_rwr_display";
+    private static final String HUD_GLASS_BONE = "move_translucent_hud";
+    /** The HUD picture (JetHud) on that glass. */
+    private static final String HUD_BONE = "move_hud_display";
 
     private static final String[] PETALS = petals();
 
@@ -90,6 +97,9 @@ public class RafaleRenderer extends GeoVehicleRenderer<RafaleEntity> {
         }
         // the F-35A's screen is part of its airframe model: radarScreen draws it, with the radar's texture
         this.hideBone(instance, RADAR_BONE);
+        this.hideBone(instance, RWR_BONE);
+        this.hideBone(instance, HUD_GLASS_BONE);
+        this.hideBone(instance, HUD_BONE);
         // Gripen: the Damocles designation pod is only carried along with AGMs
         BoneState damocles = instance.getBone("move_damocles");
         if (damocles != null) {
@@ -160,6 +170,7 @@ public class RafaleRenderer extends GeoVehicleRenderer<RafaleEntity> {
             this.commandsInstance.resetPose();
             this.hideBone(this.commandsInstance, GLASS_BONE);
             this.hideBone(this.commandsInstance, RADAR_BONE);
+            this.hideBone(this.commandsInstance, HUD_BONE);
             this.commandsInstance.renderToBuffer(
                     poseStack,
                     buffer,
@@ -168,26 +179,40 @@ public class RafaleRenderer extends GeoVehicleRenderer<RafaleEntity> {
                     packedLight,
                     OverlayTexture.NO_OVERLAY
             );
-            this.radarScreen(entity, this.commandsInstance, poseStack, buffer);
+            this.screen(entity, this.commandsInstance, RADAR_BONE, FighterRadarClient.texture(), poseStack, buffer);
         }
 
-        this.radarScreen(entity, instance, poseStack, buffer);
+        this.screen(entity, instance, RADAR_BONE, FighterRadarClient.texture(), poseStack, buffer);
+        this.screen(entity, instance, RWR_BONE, FighterRadarClient.rwrTexture(), poseStack, buffer);
         this.stores(entity, instance, poseStack, entityYaw, partialTicks, buffer, packedLight);
 
         // Glass and HUD planes last, in a translucent pass that does not write depth.
-        this.glass(instance, this.getTextureLocation(entity), poseStack, buffer, packedLight);
+        this.glass(instance, GLASS_BONE, this.getTextureLocation(entity), poseStack, buffer, packedLight);
+        this.glass(instance, HUD_GLASS_BONE, this.getTextureLocation(entity), poseStack, buffer, packedLight);
         if (this.commandsInstance != null) {
-            this.glass(this.commandsInstance, this.commandsTexture(), poseStack, buffer, packedLight);
+            this.glass(this.commandsInstance, GLASS_BONE, this.commandsTexture(), poseStack, buffer, packedLight);
+        }
+
+        // over the glass; same condition as the screen HUD it replaces
+        if (JetHud.replacesScreenHud()) {
+            this.screen(entity, instance, HUD_BONE, JetHud.TEXTURE, UrRenderTypes.HUD, poseStack, buffer);
+            if (this.commandsInstance != null) {
+                this.screen(entity, this.commandsInstance, HUD_BONE, JetHud.TEXTURE, UrRenderTypes.HUD, poseStack, buffer);
+            }
         }
 
         float reheat = Mth.lerp(partialTicks, entity.afterburnerO, entity.afterburner);
-        if (!entity.isWreck() && reheat > 0.01F) {
+        // Hot gas shimmers whenever the engine runs: faint at idle, plain at full dry thrust (power gauge 0..1).
+        float heat = entity.engineSoundOn() ? 0.35F + 0.65F * Mth.clamp(Math.abs(entity.getPower()), 0F, 1F) : 0F;
+        if (!entity.isWreck() && (reheat > 0.01F || heat > 0F)) {
             // Airflow stretches the plume a little at speed: +25% at 900 km/h.
             float speed = 1F + 0.25F * (float) Mth.clamp(entity.getAbsoluteSpeed() * 72 / 900.0, 0, 1);
-            VertexConsumer vc = buffer.getBuffer(UrRenderTypes.AFTERBURNER);
-            float time = entity.tickCount + partialTicks;
-            this.afterburner(instance, "move_reactor_left_rotation", poseStack, vc, reheat, speed, time);
-            this.afterburner(instance, "move_reactor_right_rotation", poseStack, vc, reheat, speed, time + 17.3F);
+            float time = (entity.tickCount % 24000) + partialTicks;
+            float spin = Mth.rotLerp(partialTicks, entity.reactorSpinO, entity.reactorSpin) * Mth.DEG_TO_RAD;
+            // 0..1, the petal animation itself: the plume widens and lengthens exactly as the nozzle opens
+            float open = Mth.lerp(partialTicks, entity.nozzleOpenO, entity.nozzleOpen) / 2F;
+            this.afterburner(entity.getId() * 2, instance, "move_reactor_left_rotation", poseStack, spin, reheat, heat, open, speed, time);
+            this.afterburner(entity.getId() * 2 + 1, instance, "move_reactor_right_rotation", poseStack, -spin, reheat, heat, open, speed, time + 17.3F);
         }
     }
 
@@ -200,7 +225,7 @@ public class RafaleRenderer extends GeoVehicleRenderer<RafaleEntity> {
         return COMMANDS_TEXTURE;
     }
 
-    /** The Rafale's separate dashboard model; the F-35A has none. */
+    /** A separate dashboard model; the F-35A and the Gripen have it in the airframe. */
     protected boolean hasCommands() {
         return true;
     }
@@ -214,16 +239,9 @@ public class RafaleRenderer extends GeoVehicleRenderer<RafaleEntity> {
         return 0.36F;
     }
 
-    private static final int SEGMENTS = 16;
-    private static final int RINGS = 12;
-
-    /**
-     * War Thunder style reheat, driven by the stage (0.2 = min reheat, 1 = full):
-     * min reheat is a short, see-through blue-violet cone; full reheat is a long yellow-orange plume with a white core
-     * and the nozzle opened wider. Nothing at all when unlit.
-     */
-    private void afterburner(VehicleModelInstance instance, String boneName, PoseStack poseStack, VertexConsumer vc,
-                             float reheat, float speed, float time) {
+    /** Records a running nozzle; AfterburnerFx draws it. Stage 0.2 = min reheat (short, blue-violet), 1 = full. */
+    private void afterburner(int key, VehicleModelInstance instance, String boneName, PoseStack poseStack,
+                             float spin, float reheat, float heat, float open, float speed, float time) {
         BoneState bone = instance.getBone(boneName);
         if (bone == null) {
             return;
@@ -233,75 +251,13 @@ public class RafaleRenderer extends GeoVehicleRenderer<RafaleEntity> {
         poseStack.mulPoseMatrix(bone.getGlobalTransform(instance));
         var def = bone.definition();
         poseStack.translate(def.pivotX(), def.pivotY(), def.pivotZ());
-        Matrix4f m = poseStack.last().pose();
-
-        // w: 0 at min reheat (cool blue-violet), 1 at full reheat (hot yellow-orange). a: fade in while lighting up.
-        float w = Mth.clamp((reheat - 0.2F) / 0.8F, 0F, 1F);
-        float a = Mth.clamp(reheat / 0.2F, 0F, 1F) * (0.55F + 0.45F * w);
-
-        disc(vc, m, nozzleZ() - 0.12F, nozzleR(),
-                Mth.lerp(w, 0.8F, 1F), Mth.lerp(w, 0.75F, 0.95F), Mth.lerp(w, 1F, 0.8F), a,
-                Mth.lerp(w, 0.6F, 1F), Mth.lerp(w, 0.35F, 0.55F), Mth.lerp(w, 0.9F, 0.2F), 0.6F * a);
-
-        // Slow flicker so the plume breathes without strobing; full reheat is a bit more turbulent.
-        float flicker = 1F - (0.04F + 0.04F * w) * (1F + Mth.sin(time * 1.9F) * 0.6F + Mth.sin(time * 5.3F) * 0.4F) * 0.5F;
-        float k = (0.25F + 0.75F * reheat) * Mth.clamp(reheat / 0.2F, 0F, 1F) * speed * flicker;
-        float z0 = nozzleZ() - 0.2F;
-        float r = nozzleR() * (0.9F + 0.15F * w); // the nozzle petals open at full reheat
-        plume(vc, m, z0, 3.4F * k, r, 1.25F * r, 0.3F * r,
-                Mth.lerp(w, 0.45F, 1F), Mth.lerp(w, 0.3F, 0.55F), Mth.lerp(w, 0.9F, 0.25F),
-                Mth.lerp(w, 0.35F, 0.55F), 0.2F, 0.6F, 0.28F * a);
-        plume(vc, m, z0, 2.4F * k, 0.85F * r, r, 0.15F * r,
-                Mth.lerp(w, 0.6F, 1F), Mth.lerp(w, 0.4F, 0.7F), Mth.lerp(w, 1F, 0.3F),
-                Mth.lerp(w, 0.7F, 1F), Mth.lerp(w, 0.25F, 0.3F), Mth.lerp(w, 0.6F, 0.1F), 0.45F * a);
-        plume(vc, m, z0, 1.1F * k, 0.7F * r, 0.75F * r, 0.1F * r,
-                Mth.lerp(w, 0.85F, 1F), Mth.lerp(w, 0.8F, 0.95F), 1F - 0.2F * w,
-                Mth.lerp(w, 0.7F, 1F), Mth.lerp(w, 0.5F, 0.75F), Mth.lerp(w, 1F, 0.4F), 0.7F * a);
+        // the bone spins with the turbine: undo it so the turbulence and the nozzle glow do not rotate with it
+        Matrix4f m = new Matrix4f(poseStack.last().pose()).rotateZ(-spin);
+        float full = Mth.clamp((reheat - 0.2F) / 0.8F, 0F, 1F);
+        float length = nozzleR() * (4.5F + 5F * full + 6F * open) * speed;
+        // the metal opens less than the jet swells: the glow keeps to the petals
+        AfterburnerFx.add(key, m, nozzleZ(), nozzleR() * (0.92F + 0.32F * open), nozzleR() * (1F + 0.12F * open), length, reheat, heat, time);
         poseStack.popPose();
-    }
-
-    /** Tapered shell: swells to rPeak at 20% of its length, then closes; colour fades c0 -> c1, alpha -> 0. */
-    private static void plume(VertexConsumer vc, Matrix4f m, float z0, float len, float rStart, float rPeak, float rEnd,
-                              float r0, float g0, float b0, float r1, float g1, float b1, float alpha) {
-        for (int i = 0; i < RINGS; i++) {
-            float t0 = (float) i / RINGS;
-            float t1 = (float) (i + 1) / RINGS;
-            ring(vc, m,
-                    z0 + len * t0, plumeRadius(t0, rStart, rPeak, rEnd), Mth.lerp(t0, r0, r1), Mth.lerp(t0, g0, g1), Mth.lerp(t0, b0, b1), alpha * (float) Math.pow(1F - t0, 1.6F),
-                    z0 + len * t1, plumeRadius(t1, rStart, rPeak, rEnd), Mth.lerp(t1, r0, r1), Mth.lerp(t1, g0, g1), Mth.lerp(t1, b0, b1), alpha * (float) Math.pow(1F - t1, 1.6F));
-        }
-    }
-
-    private static float plumeRadius(float t, float rStart, float rPeak, float rEnd) {
-        return t < 0.2F ? Mth.lerp(t / 0.2F, rStart, rPeak) : Mth.lerp((float) Math.sqrt((t - 0.2F) / 0.8F), rPeak, rEnd);
-    }
-
-    private static void disc(VertexConsumer vc, Matrix4f m, float z, float radius,
-                             float rc, float gc, float bc, float ac, float re, float ge, float be, float ae) {
-        ring(vc, m, z, 0F, rc, gc, bc, ac, z, radius, re, ge, be, ae);
-    }
-
-    /** One band of quads around the Z axis between two rings. */
-    private static void ring(VertexConsumer vc, Matrix4f m,
-                             float za, float ra, float rA, float gA, float bA, float aA,
-                             float zb, float rb, float rB, float gB, float bB, float aB) {
-        for (int s = 0; s < SEGMENTS; s++) {
-            float c0 = COS[s], s0 = SIN[s], c1 = COS[s + 1], s1 = SIN[s + 1];
-            vc.vertex(m, c0 * ra, s0 * ra, za).color(rA, gA, bA, aA).endVertex();
-            vc.vertex(m, c1 * ra, s1 * ra, za).color(rA, gA, bA, aA).endVertex();
-            vc.vertex(m, c1 * rb, s1 * rb, zb).color(rB, gB, bB, aB).endVertex();
-            vc.vertex(m, c0 * rb, s0 * rb, zb).color(rB, gB, bB, aB).endVertex();
-        }
-    }
-
-    private static final float[] COS = new float[SEGMENTS + 1];
-    private static final float[] SIN = new float[SEGMENTS + 1];
-
-    static {
-        for (int i = 0; i <= SEGMENTS; i++) {
-            COS[i] = Mth.cos(i * Mth.TWO_PI / SEGMENTS);
-            SIN[i] = Mth.sin(i * Mth.TWO_PI / SEGMENTS);
-        }
     }
 
     /** True while a pylon store is drawn: its launch animation must not play (BasicProjectileAnimationMixin). */
@@ -459,18 +415,24 @@ public class RafaleRenderer extends GeoVehicleRenderer<RafaleEntity> {
                 LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, rgb[0], rgb[1], rgb[2], 1F, false, false);
     }
 
-    /** The live radar picture, full bright, only on the jet this client sits in. */
-    private void radarScreen(RafaleEntity entity, BakedModelInstance instance, PoseStack poseStack, MultiBufferSource buffer) {
-        BoneState bone = instance.getBone(RADAR_BONE);
+    /** A live radar or RWR picture, full bright, only on the jet this client sits in. */
+    private void screen(RafaleEntity entity, BakedModelInstance instance, String name, ResourceLocation picture,
+                        PoseStack poseStack, MultiBufferSource buffer) {
+        this.screen(entity, instance, name, picture, UrRenderTypes.SCREEN, poseStack, buffer);
+    }
+
+    private void screen(RafaleEntity entity, BakedModelInstance instance, String name, ResourceLocation picture,
+                        Function<ResourceLocation, RenderType> type, PoseStack poseStack, MultiBufferSource buffer) {
+        BoneState bone = instance.getBone(name);
         var player = Minecraft.getInstance().player;
-        if (bone == null || player == null || entity.getFirstPassenger() != player) {
+        if (bone == null || picture == null || player == null || entity.getFirstPassenger() != player) {
             return;
         }
         bone.visible = true;
         instance.renderSingleBonePass(
                 poseStack,
-                instance.getIndex(RADAR_BONE),
-                buffer.getBuffer(UrRenderTypes.SCREEN.apply(FighterRadarClient.texture())),
+                instance.getIndex(name),
+                buffer.getBuffer(type.apply(picture)),
                 LightTexture.FULL_BRIGHT,
                 OverlayTexture.NO_OVERLAY,
                 1F, 1F, 1F, 1F,
@@ -487,8 +449,8 @@ public class RafaleRenderer extends GeoVehicleRenderer<RafaleEntity> {
         }
     }
 
-    private void glass(BakedModelInstance instance, ResourceLocation texture, PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
-        BoneState bone = instance.getBone(GLASS_BONE);
+    private void glass(BakedModelInstance instance, String name, ResourceLocation texture, PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
+        BoneState bone = instance.getBone(name);
         // Thermal paints every quad white, so glass would hide what is behind it: skip it, like a real IR view.
         if (bone == null || ClientEventHandler.activeThermalImaging) {
             return;
@@ -496,7 +458,7 @@ public class RafaleRenderer extends GeoVehicleRenderer<RafaleEntity> {
         bone.visible = true;
         instance.renderSingleBonePass(
                 poseStack,
-                instance.getIndex(GLASS_BONE),
+                instance.getIndex(name),
                 buffer.getBuffer(UrRenderTypes.GLASS.apply(texture)),
                 packedLight,
                 OverlayTexture.NO_OVERLAY,
@@ -505,7 +467,7 @@ public class RafaleRenderer extends GeoVehicleRenderer<RafaleEntity> {
                 false
         );
         // A bone pass draws only one kind: the poly meshes (Gripen canopy) need their own, in triangles.
-        instance.renderSingleBonePass(poseStack, instance.getIndex(GLASS_BONE), buffer.getBuffer(UrRenderTypes.GLASS_POLY.apply(texture)),
+        instance.renderSingleBonePass(poseStack, instance.getIndex(name), buffer.getBuffer(UrRenderTypes.GLASS_POLY.apply(texture)),
                 packedLight, OverlayTexture.NO_OVERLAY, 1F, 1F, 1F, 1F, false, false);
         bone.visible = false;
     }

@@ -39,8 +39,11 @@ public final class FighterRadar {
     public static final int WARMUP = 200;
     /** Half angle of the swept cone, and half width of the beam, in degrees. */
     public static final float CONE = 30F, BEAM = 4F;
-    /** AESA (Rafale, F-35A, Eurofighter, Gripen E): no moving antenna, the whole cone is scanned every tick; 30 deg is where its edges reach the corners of the square scope (asin(half width / radius)). */
-    public static final float AESA_CONE = 30F;
+    /**
+     * AESA (Rafale, F-35A, Eurofighter, Gripen E): no moving antenna, everything is scanned every tick, this far each side of
+     * the nose (the RBE2's +-60) and this far above and below it (a real one reaches higher, but not all at once).
+     */
+    public static final float AESA_CONE = 60F, AESA_ELEVATION = 30F;
     private static final int AESA_TTL = 10;
     /** Degrees the beam travels per tick: one way across the cone in 1.5 s. */
     private static final float SWEEP_SPEED = 2F;
@@ -128,7 +131,6 @@ public final class FighterRadar {
     private void sweep(ServerLevel level, VehicleEntity jet, ServerPlayer pilot, long now) {
         float heading = jet.getYRot() + beamOffset(jet, now);
         float half = beamHalf(jet);
-        float cone = cone(jet);
         // RadarScanner's yaw 0 is north, Minecraft's is south
         var config = new RadarScanner.RadarConfig(pilot, jet.position(), RANGE, 2 * half, heading + 180F, 0,
                 RadarScanner.SearchType.VEHICLES, null, null, true, false, "vehicle_" + jet.getId(), true);
@@ -137,10 +139,10 @@ public final class FighterRadar {
         var result = RadarScanner.INSTANCE.scan(level, config);
         Vec3 nose = jet.getViewVector(1F);
         for (int id : result.getHostileIds()) {
-            paint(level, jet, nose, cone, id, HOSTILE, now);
+            paint(level, jet, nose, id, HOSTILE, now);
         }
         for (int id : result.getNeutralIds()) {
-            paint(level, jet, nose, cone, id, NEUTRAL, now);
+            paint(level, jet, nose, id, NEUTRAL, now);
         }
         // SBW radars only report enemies and neutrals; the jet's IFF shows friends too
         for (var entry : ServerSyncedEntityHandler.getEntries(level.dimension().location())) {
@@ -149,7 +151,7 @@ public final class FighterRadar {
                     && entry.getPos().distanceToSqr(jet.position()) <= RANGE * RANGE
                     && Math.abs(Mth.wrapDegrees((float) (Mth.atan2(v.getZ() - jet.getZ(), v.getX() - jet.getX())
                     * Mth.RAD_TO_DEG) - 90F - heading)) <= half) {
-                paint(level, jet, nose, cone, v.getId(), FRIENDLY, now);
+                paint(level, jet, nose, v.getId(), FRIENDLY, now);
             }
         }
 
@@ -172,15 +174,28 @@ public final class FighterRadar {
     }
 
     /**
-     * The beam is flat in SBW's scan; the cone also limits how far above or below the nose a target can be. Air to air
+     * The beam is flat in SBW's scan; {@link #inView} limits how far above or below the nose a target can be. Air to air
      * only: what is on the ground or the water is lost in the clutter.
      */
-    private void paint(ServerLevel level, VehicleEntity jet, Vec3 nose, float cone, int id, byte kind, long now) {
+    private void paint(ServerLevel level, VehicleEntity jet, Vec3 nose, int id, byte kind, long now) {
         Entity e = level.getEntity(id);
         if ((e instanceof VehicleEntity || e instanceof MissileProjectile) && RealisticRadar.airborne(e)
-                && e.position().subtract(jet.position()).normalize().dot(nose) >= Mth.cos(cone * Mth.DEG_TO_RAD)) {
+                && inView(jet, nose, e.position().subtract(jet.position()).normalize())) {
             this.contacts.put(id, Contact.of(e, kind, now));
         }
+    }
+
+    /** Whether {@code to} (unit vector) is in the radar's volume: a round cone, or the AESA's wide and flatter one. */
+    private static boolean inView(VehicleEntity jet, Vec3 nose, Vec3 to) {
+        if (!aesa(jet)) {
+            return to.dot(nose) >= Mth.cos(CONE * Mth.DEG_TO_RAD);
+        }
+        // shortcut: the jet's roll is ignored (sides stay level), rotate by it if banked turns lose targets
+        float yaw = jet.getYRot() * Mth.DEG_TO_RAD;
+        Vec3 right = new Vec3(-Mth.cos(yaw), 0, -Mth.sin(yaw));
+        double azimuth = Math.toDegrees(Math.atan2(to.dot(right), to.dot(nose)));
+        double elevation = Math.toDegrees(Math.asin(Mth.clamp(to.dot(right.cross(nose)), -1, 1)));
+        return Math.abs(azimuth) <= AESA_CONE && Math.abs(elevation) <= AESA_ELEVATION;
     }
 
     private static List<Integer> ids(List<Contact> contacts, byte kind) {

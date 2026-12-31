@@ -192,6 +192,14 @@ public class ModSounds {
             "rwr_appear_on_radar",
             () -> SoundEvent.createVariableRangeEvent(new ResourceLocation(UltimaRatio.MODID, "rwr_appear_on_radar"))
     );
+    public static final RegistryObject<SoundEvent> RWR_TRACK = REGISTRY.register(
+            "rwr_track",
+            () -> SoundEvent.createVariableRangeEvent(new ResourceLocation(UltimaRatio.MODID, "rwr_track"))
+    );
+    public static final RegistryObject<SoundEvent> RWR_LAUNCH = REGISTRY.register(
+            "rwr_launch",
+            () -> SoundEvent.createVariableRangeEvent(new ResourceLocation(UltimaRatio.MODID, "rwr_launch"))
+    );
 
     public static final RegistryObject<SoundEvent> JAMMER_READY = REGISTRY.register(
             "jammer_ready",
